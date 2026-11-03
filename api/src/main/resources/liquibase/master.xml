@@ -1852,4 +1852,85 @@
       </sql>
     </rollback>
   </changeSet>
+
+  <changeSet id="2026-11-03T1200-allow-unified-data-model-fields"
+             author="Erik Zemčík (zemcik.erik@gmail.com)">
+    <sql dbms="oracle" splitStatements="false">
+      ALTER TABLE data_model_field DROP CONSTRAINT cc_data_model_field_kind
+    </sql>
+    <sql dbms="oracle" splitStatements="false">
+      ALTER TABLE data_model_field
+      ADD CONSTRAINT cc_data_model_field_kind CHECK (kind IN ('N', 'E', 'U'))
+    </sql>
+
+    <rollback>
+      <sql dbms="oracle" splitStatements="false">
+        ALTER TABLE data_model_field DROP CONSTRAINT cc_data_model_field_kind
+      </sql>
+      <sql dbms="oracle" splitStatements="false">
+        ALTER TABLE data_model_field
+        ADD CONSTRAINT cc_data_model_field_kind CHECK (kind IN ('N', 'E'))
+      </sql>
+    </rollback>
+  </changeSet>
+
+  <changeSet id="2026-11-03T1201-add-data-model-unified-field-table"
+             author="Erik Zemčík (zemcik.erik@gmail.com)">
+    <createTable tableName="data_model_unified_field">
+      <column name="field_id" type="BIGINT">
+        <constraints nullable="false"
+                     primaryKey="true"
+                     primaryKeyName="pk_data_model_unified_field" />
+      </column>
+
+      <column name="source_node_field_id" type="BIGINT">
+        <constraints nullable="false" />
+      </column>
+    </createTable>
+
+    <addForeignKeyConstraint baseTableName="data_model_unified_field"
+                             baseColumnNames="field_id"
+                             constraintName="fk_data_model_unified_field_on_field"
+                             referencedTableName="data_model_field"
+                             referencedColumnNames="field_id"
+                             onDelete="CASCADE" />
+
+    <addForeignKeyConstraint baseTableName="data_model_unified_field"
+                             baseColumnNames="source_node_field_id"
+                             constraintName="fk_data_model_unified_field_on_source"
+                             referencedTableName="data_model_node_field"
+                             referencedColumnNames="field_id"
+                             deferrable="true"
+                             initiallyDeferred="true" />
+
+    <createIndex tableName="data_model_unified_field"
+                 indexName="idx_data_model_unified_field_on_source">
+      <column name="source_node_field_id" />
+    </createIndex>
+
+    <addUniqueConstraint tableName="data_model_unified_field"
+                         columnNames="field_id, source_node_field_id"
+                         constraintName="uc_data_model_unified_field_source" />
+  </changeSet>
+
+  <changeSet id="2026-11-03T1202-add-edge-field-unified-membership"
+             author="Erik Zemčík (zemcik.erik@gmail.com)">
+    <addColumn tableName="data_model_edge_field">
+      <column name="unified_field_id" type="BIGINT" />
+    </addColumn>
+
+    <addForeignKeyConstraint baseTableName="data_model_edge_field"
+                             baseColumnNames="unified_field_id, source_node_field_id"
+                             constraintName="fk_data_model_edge_field_on_unified_source"
+                             referencedTableName="data_model_unified_field"
+                             referencedColumnNames="field_id, source_node_field_id"
+                             deferrable="true"
+                             initiallyDeferred="true" />
+
+    <createIndex tableName="data_model_edge_field"
+                 indexName="idx_data_model_edge_field_on_unified_source">
+      <column name="unified_field_id" />
+      <column name="source_node_field_id" />
+    </createIndex>
+  </changeSet>
 </databaseChangeLog>

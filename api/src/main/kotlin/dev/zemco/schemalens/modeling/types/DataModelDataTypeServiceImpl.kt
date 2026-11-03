@@ -48,7 +48,7 @@ class DataModelDataTypeServiceImpl(
     override fun deleteDataType(model: DataModel, typeId: Long) {
         val dataType = model.findDataType(typeId)
 
-        if (model.nodes.any { node -> node.fields.any { it.typeId == typeId } }) {
+        if (model.nodes.any { node -> node.nodeFields.any { it.typeId == typeId } }) {
             throw DataTypeInUseException(typeId)
         }
 

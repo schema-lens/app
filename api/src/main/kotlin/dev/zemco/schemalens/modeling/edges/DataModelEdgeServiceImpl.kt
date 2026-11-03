@@ -76,7 +76,7 @@ class DataModelEdgeServiceImpl(
         }
 
         val requestedNames = requestedFields.associate { it.fieldId to it.name.trim() }
-        val otherFieldNames = edge.toNode.fields.map { it.name } +
+        val otherFieldNames = edge.toNode.nodeFields.map { it.name } +
             model.edges
                 .filter { it.toNodeId == edge.toNodeId && it.id != edgeId }
                 .flatMap { incoming -> incoming.fields.map { it.name } }
