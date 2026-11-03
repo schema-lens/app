@@ -18,7 +18,7 @@ data class DataModelNodeDto(
             DataModelNodeDto(
                 nodeId = node.id!!,
                 name = node.name,
-                fields = node.fields
+                fields = node.nodeFields
                     .sortedBy { it.position }
                     .map { DataModelFieldDto.from(it) },
             )

@@ -203,7 +203,7 @@ class DataModelCascadeServiceImpl : DataModelCascadeService {
     }
 
     private fun getSourcePrimaryKeyFields(node: DataModelNode, incomingEdges: List<DataModelEdge>): List<SourcePrimaryKeyField> {
-        val directPrimaryKeyFields = node.fields
+        val directPrimaryKeyFields = node.nodeFields
             .asSequence()
             .filter { it.isPrimaryKey }
             .map { SourcePrimaryKeyField(parent = it, source = it) }
@@ -243,7 +243,7 @@ class DataModelCascadeServiceImpl : DataModelCascadeService {
         fun targetFields(nodeId: Long): TargetFields =
             targetFieldsByNodeId.getOrPut(nodeId) {
                 TargetFields().also { fields ->
-                    node(nodeId).fields.forEach { fields.add(it) }
+                    node(nodeId).nodeFields.forEach { fields.add(it) }
                     incomingEdgesByNodeId[nodeId].orEmpty().forEach { edge ->
                         edge.fields.forEach { fields.add(it) }
                     }

@@ -21,9 +21,13 @@ class DataModelEdgeField(
     var sourceNodeField: DataModelNodeField,
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "parent_field_id", nullable = false, updatable = false)
+    @JoinColumn(name = "parent_field_id", nullable = false)
     var parentField: DataModelField,
 
     name: String,
     position: Short,
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "unified_field_id")
+    var unifiedField: DataModelUnifiedField? = null,
 ) : DataModelField(id, edge.toNodeId, edge.toNode, name, position)

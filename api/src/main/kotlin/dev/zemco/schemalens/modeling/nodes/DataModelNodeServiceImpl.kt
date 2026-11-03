@@ -45,7 +45,7 @@ class DataModelNodeServiceImpl(
             )
         )
 
-        node.fields = dto.fields.asSequence()
+        node.nodeFields = dto.fields.asSequence()
             .map { it.toEntityWithParameters(model, node) }
             .toMutableSet()
 
@@ -64,7 +64,7 @@ class DataModelNodeServiceImpl(
         val node = model.findNode(nodeId)
         val (toUpdate, toInsert) = dto.fields.partition { it.fieldId != null }
         val updateById = toUpdate.associateBy { it.fieldId!! }
-        val existingFieldIds = node.fields.map { it.id!! }.toSet()
+        val existingFieldIds = node.nodeFields.map { it.id!! }.toSet()
 
         if (updateById.size != toUpdate.size || !existingFieldIds.containsAll(updateById.keys)) {
             throw DataModelNodeFieldEditRequestInvalidException(nodeId)
@@ -73,9 +73,9 @@ class DataModelNodeServiceImpl(
         val editedEdges = updateInheritedFields(model, nodeId, dto)
 
         node.name = normalizedName
-        val primaryKeyChange = detectPrimaryKeyChange(model, node.fields, dto.fields)
+        val primaryKeyChange = detectPrimaryKeyChange(model, node.nodeFields, dto.fields)
 
-        node.fields.forEach { existingField ->
+        node.nodeFields.forEach { existingField ->
             val input = updateById[existingField.id]
 
             if (input != null) {
@@ -97,9 +97,9 @@ class DataModelNodeServiceImpl(
             }
         }
 
-        node.fields.removeAll { it.id !in updateById }
+        node.nodeFields.removeAll { it.id !in updateById }
 
-        node.fields.addAll(
+        node.nodeFields.addAll(
             toInsert.map { it.toEntityWithParameters(model, node) }
         )
 

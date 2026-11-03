@@ -2,6 +2,7 @@ package dev.zemco.schemalens.modeling.nodes
 
 import dev.zemco.schemalens.modeling.edges.DataModelEdge
 import dev.zemco.schemalens.modeling.fields.DataModelNodeField
+import dev.zemco.schemalens.modeling.fields.DataModelUnifiedField
 import dev.zemco.schemalens.modeling.models.DataModel
 import jakarta.persistence.CascadeType
 import jakarta.persistence.Column
@@ -34,7 +35,10 @@ class DataModelNode(
     var name: String,
 
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "node", orphanRemoval = true, cascade = [CascadeType.ALL])
-    var fields: MutableSet<DataModelNodeField> = mutableSetOf(),
+    var nodeFields: MutableSet<DataModelNodeField> = mutableSetOf(),
+
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "node", orphanRemoval = true, cascade = [CascadeType.ALL])
+    var unifiedFields: MutableSet<DataModelUnifiedField> = mutableSetOf(),
 
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "fromNode", cascade = [CascadeType.REMOVE], orphanRemoval = true)
     var outgoingEdges: MutableSet<DataModelEdge> = mutableSetOf(),
