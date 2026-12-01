@@ -1,6 +1,6 @@
 services:
   db:
-    image: gvenzl/oracle-free:slim
+    image: gvenzl/oracle-free:23.26.4-slim
     container_name: schema-lens-test-db
     ports:
       - '1521:1521'

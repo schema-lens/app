@@ -116,7 +116,7 @@ services:
       - no-new-privileges:true
 
   db:
-    image: gvenzl/oracle-free:slim
+    image: gvenzl/oracle-free:23.26.4-slim
     restart: unless-stopped
     volumes:
       - ${DB_DATA_FOLDER_PATH}:/opt/oracle/oradata

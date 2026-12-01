@@ -1,4 +1,4 @@
-FROM nginxinc/nginx-unprivileged:1.31.7-alpine-slim
+FROM nginx/nginx-unprivileged:1.31.10-alpine-slim
 
 USER root
 
