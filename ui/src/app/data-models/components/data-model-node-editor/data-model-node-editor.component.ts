@@ -6,19 +6,31 @@ import {
   effect,
   inject,
   input,
-  signal,
-  untracked,
+  linkedSignal,
+  viewChild,
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
+import { deepEqual } from 'fast-equals';
 import {
   DataModelNodeFieldsTableComponent,
-  DirectFieldReference,
-  EdgeFieldReference,
+  UnifyFieldsRequest,
 } from '../data-model-node-fields-table/data-model-node-fields-table.component';
-import { DataModelEdgeFieldEdit, DataModelField, DataModelNode } from '../../models/data-model-node.model';
-import { EdgeResolvedField, ResolvedField } from '../../models/resolved-field.model';
+import {
+  DataModelEdgeFieldEdit,
+  DataModelField,
+  DataModelNode,
+  DataModelUnifiedFieldInput,
+} from '../../models/data-model-node.model';
+import {
+  DirectResolvedField,
+  EdgeResolvedField,
+  inheritedMembers,
+  InheritedResolvedField,
+  ResolvedField,
+  UnifiedResolvedField,
+} from '../../models/resolved-field.model';
 import { DataModelEdge } from '../../models/data-model-edge.model';
 import { DataModelNodeFieldResolver } from '../../services/data-model-node-field.resolver';
 import { filter, finalize, Observable, tap } from 'rxjs';
@@ -27,15 +39,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconButton } from '@angular/material/button';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatIcon } from '@angular/material/icon';
-import { DataModelDialogService } from '../../services/data-model-dialog.service';
+import { DataModelDialogService, NODE_FIELD_ADD_BUTTON_ID } from '../../services/data-model-dialog.service';
 import { SectionHeaderComponent } from '../../../shared/components/section-header/section-header.component';
 import { TranslatePipe } from '../../../core/translate/translate.pipe';
 import { DataModelEditor } from '../data-model-editor/data-model-editor.component';
 import { DataModelModification } from '../../models/data-model.model';
 import { dataModelNodeNameValidators } from '../../validators/data-model-name.validators';
 import { GO_TO_EDGE_HANDLER } from '../../services/data-model-go-to-edge-handler.service';
-
-export const DEFAULT_NODE_FIELD_ADD_BUTTON_ID = 'node-editor-add-field-button';
 
 @Component({
   selector: 'app-data-model-node-editor',
@@ -57,9 +67,8 @@ export const DEFAULT_NODE_FIELD_ADD_BUTTON_ID = 'node-editor-add-field-button';
 export class DataModelNodeEditorComponent implements DataModelEditor {
   node = input.required<DataModelNode>();
   compact = input<boolean>(false);
-  addFieldButtonId = input<string>(DEFAULT_NODE_FIELD_ADD_BUTTON_ID);
-
-  nodeId = computed(() => this.node().nodeId ?? -1);
+  protected readonly addFieldButtonId = NODE_FIELD_ADD_BUTTON_ID;
+  private readonly addFieldButton = viewChild.required(MatIconButton);
 
   store = inject(DataModelStore);
   private goToEdgeHandler = inject(GO_TO_EDGE_HANDLER);
@@ -71,10 +80,24 @@ export class DataModelNodeEditorComponent implements DataModelEditor {
   form = this.fb.nonNullable.group({
     name: this.fb.nonNullable.control('', []),
   });
-  fields = signal<ResolvedField[]>([]);
 
-  private modified = false;
-  pendingSaveId = signal<number | null>(null);
+  private persistedName = computed(() => {
+    const { nodeId, name } = this.node();
+    return { nodeId, name };
+  }, { equal: deepEqual });
+
+  private readonly persistedFields = computed(() => {
+    const node = this.node();
+    return { nodeId: node.nodeId, fields: this.fieldResolver.resolveFields(node) };
+  }, {
+    equal: (previous, current) => previous.nodeId === current.nodeId && sameResolvedFields(previous.fields, current.fields),
+  });
+
+  private readonly fieldDraft = linkedSignal(() => ({ fields: this.persistedFields().fields, modified: false }));
+  fields = computed(() => this.fieldDraft().fields);
+
+  private nameModified = false;
+  private saving = false;
 
   constructor() {
     effect(() => {
@@ -88,30 +111,15 @@ export class DataModelNodeEditorComponent implements DataModelEditor {
     });
 
     effect(() => {
-      const node = this.node();
-
-      this.form.reset({
-        name: node.name,
-      });
-
-      this.modified = false;
+      this.form.reset({ name: this.persistedName().name });
+      this.nameModified = false;
     });
 
-    effect(() => {
-      if (this.pendingSaveId() !== null) {
-        return;
-      }
-
-      const fields = this.fieldResolver.resolveFields(this.nodeId());
-      untracked(() => this.fields.set(fields()));
-    });
-
-    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => (this.modified = true));
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => (this.nameModified = true));
   }
 
-  orderChanged(fields: ResolvedField[]): void {
-    this.fields.set(fields);
-    this.modified = true;
+  setFields(fields: ResolvedField[]): void {
+    this.fieldDraft.set({ fields, modified: true });
   }
 
   addDirectField(): void {
@@ -125,71 +133,101 @@ export class DataModelNodeEditorComponent implements DataModelEditor {
           return;
         }
 
-        const position = this.nextFieldPosition();
-        const newField = { ...field, fieldId: null, position };
-        this.fields.update(fields => [...fields, { source: 'direct', field: newField, position }]);
-        this.modified = true;
+        const fields = this.fields();
+        const position = fields.reduce((count, row) => count + (row.source === 'unified' ? row.members.length : 1), 0);
+        const newField: DataModelField = { ...field, fieldId: null, position };
+        this.setFields([...fields, { source: 'direct', field: newField }]);
       });
   }
 
-  editDirectField({ index, field }: DirectFieldReference): void {
-    const existingNames = this.getExistingFieldNames(field.name);
+  editDirectField(row: DirectResolvedField): void {
+    const existingNames = this.getExistingFieldNames(row);
 
     this.modelDialogService
-      .openFieldFormDialog(existingNames, field)
+      .openFieldFormDialog(existingNames, row.field)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(updated => {
-        if (!updated) {
-          return;
+        if (updated) {
+          this.replaceField(row, { ...row, field: { ...row.field, ...updated } });
         }
-
-        this.fields.update(fields => {
-          const result = [...fields];
-          result[index] = { source: 'direct', field: updated, position: fields[index].position };
-          return result;
-        });
-
-        this.modified = true;
       });
   }
 
-  deleteDirectField({ index }: DirectFieldReference): void {
+  deleteDirectField(row: DirectResolvedField): void {
     this.modelDialogService
       .openDeleteFieldConfirmationDialog()
       .pipe(
         filter(r => !!r),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(() => {
-        this.fields.update(fields => {
-          const result = [...fields];
-          result.splice(index, 1);
-          return result;
-        });
+      .subscribe(() => this.replaceField(row));
+  }
 
-        this.modified = true;
+  editEdgeField(row: EdgeResolvedField): void {
+    const existingNames = this.getExistingFieldNames(row);
+
+    this.modelDialogService
+      .openEdgeFieldFormDialog(existingNames, row.field)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(updated => {
+        if (updated) {
+          this.replaceField(row, { ...row, field: { ...row.field, ...updated } });
+        }
       });
   }
 
-  editEdgeField({ index, field }: EdgeFieldReference): void {
-    const existingNames = this.getExistingFieldNames(field.name);
+  unifyFields({ first, second }: UnifyFieldsRequest): void {
+    const fields = this.fields();
 
+    if (this.saving || first.field.sourceNodeFieldId !== second.field.sourceNodeFieldId) {
+      return;
+    }
+
+    const orderedRows = fields.filter((row): row is InheritedResolvedField => row === first || row === second);
+    if (orderedRows.length !== 2) {
+      return;
+    }
+
+    const groups = [first, second].filter(row => row.source === 'unified');
+    const group = groups.find(row => row.field.fieldId !== null) ?? groups[0];
+    const { name, sourceNodeFieldId } = (group ?? first).field;
+    const members = orderedRows.flatMap(inheritedMembers);
+    const unified = this.fieldResolver.resolveUnifiedField({
+      fieldId: group?.field.fieldId ?? null,
+      name,
+      sourceNodeFieldId,
+      position: orderedRows[0].field.position,
+    }, members);
+
+    const [keep, remove] = orderedRows;
+    const updated = fields.filter(row => row !== remove).map(row => row === keep ? unified : row);
+    this.addFieldButton().focus();
+    this.setFields(updated);
+  }
+
+  renameUnifiedField(field: UnifiedResolvedField): void {
+    if (this.saving || !this.fields().includes(field)) {
+      return;
+    }
+
+    this.addFieldButton().focus();
     this.modelDialogService
-      .openEdgeFieldFormDialog(existingNames, field)
+      .openRenameUnifiedFieldDialog(field.field.name, this.getExistingFieldNames(field))
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(updated => {
-        if (!updated) {
-          return;
+      .subscribe(name => {
+        if (name !== null && name !== field.field.name) {
+          this.replaceField(field, { ...field, field: { ...field.field, name } });
         }
-
-        this.fields.update(fields => {
-          const result = [...fields];
-          result[index] = { ...(result[index] as EdgeResolvedField), field: updated };
-          return result;
-        });
-
-        this.modified = true;
       });
+  }
+
+  splitField(field: UnifiedResolvedField): void {
+    if (this.saving || !this.fields().includes(field)) {
+      return;
+    }
+
+    this.addFieldButton().focus();
+    this.replaceField(field, ...field.members);
   }
 
   goToEdge(edge: DataModelEdge): void {
@@ -197,7 +235,7 @@ export class DataModelNodeEditorComponent implements DataModelEditor {
   }
 
   save(): Observable<DataModelModification> | null {
-    if (!this.modified || this.pendingSaveId() !== null) {
+    if (this.saving || (!this.nameModified && !this.fieldDraft().modified)) {
       return null;
     }
 
@@ -209,33 +247,64 @@ export class DataModelNodeEditorComponent implements DataModelEditor {
     const { name } = this.form.getRawValue();
     const fields: DataModelField[] = [];
     const edgeFields: DataModelEdgeFieldEdit[] = [];
+    const unifiedFields: DataModelUnifiedFieldInput[] = [];
 
-    this.fields().forEach((resolved, position) => {
-      if (resolved.source === 'direct') {
-        fields.push({ ...resolved.field, position });
-      } else {
-        edgeFields.push({ fieldId: resolved.field.fieldId, name: resolved.field.name, position });
+    let position = 0;
+    for (const row of this.fields()) {
+      if (row.source === 'direct') {
+        fields.push({ ...row.field, position: position++ });
+        continue;
       }
-    });
 
-    const nodeId = this.nodeId();
-    this.pendingSaveId.set(nodeId);
+      const members = inheritedMembers(row);
+      if (row.source === 'unified') {
+        const memberFieldIds = members.map(member => member.field.fieldId);
+        const { fieldId, sourceNodeFieldId, name } = row.field;
+        unifiedFields.push({ fieldId, sourceNodeFieldId, name, memberFieldIds, position });
+      }
 
-    return this.store.updateNodeDefinition({ nodeId, name, fields, edgeFields }).pipe(
-      tap(() => this.modified = false),
-      finalize(() => this.pendingSaveId.set(null)),
+      for (const { field: { fieldId, name } } of members) {
+        edgeFields.push({ fieldId, name, position: position++ });
+      }
+    }
+
+    const nodeId = this.node().nodeId ?? -1;
+    this.saving = true;
+
+    return this.store.updateNodeDefinition({ nodeId, name, fields, edgeFields, unifiedFields }).pipe(
+      tap(() => {
+        this.nameModified = false;
+        this.fieldDraft.update(draft => ({ ...draft, modified: false }));
+      }),
+      finalize(() => this.saving = false),
     );
   }
 
-  private nextFieldPosition(): number {
-    return this.fields().reduce((max, field) => Math.max(max, field.position), 0) + 1;
+  private replaceField(original: ResolvedField, ...replacements: ResolvedField[]): void {
+    const fields = this.fields();
+    if (fields.includes(original)) {
+      this.setFields(fields.flatMap(row => row === original ? replacements : [row]));
+    }
   }
 
-  private getExistingFieldNames(excludeName?: string): string[] {
-    const names = this.fields().map(f => f.field.name);
-
-    return excludeName !== undefined
-      ? names.filter(n => n !== excludeName)
-      : names;
+  private getExistingFieldNames(exclude?: ResolvedField): string[] {
+    return this.fields().filter(row => row !== exclude).flatMap(row =>
+      row.source === 'unified' ? [row.field.name, ...row.members.map(member => member.field.name)] : [row.field.name],
+    );
   }
+}
+
+function sameResolvedFields(previous: ResolvedField[], current: ResolvedField[]): boolean {
+  return previous.length === current.length && previous.every((row, index) => {
+    const next = current[index];
+    if (row.source !== next.source || !deepEqual(row.field, next.field)) {
+      return false;
+    }
+
+    if (row.source === 'unified' && next.source === 'unified') {
+      return sameResolvedFields(row.members, next.members);
+    }
+
+    return row.source !== 'edge' || (next.source === 'edge' && row.edge.edgeId === next.edge.edgeId);
+  });
 }

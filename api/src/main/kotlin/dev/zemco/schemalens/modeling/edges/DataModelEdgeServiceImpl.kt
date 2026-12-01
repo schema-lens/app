@@ -1,11 +1,13 @@
 package dev.zemco.schemalens.modeling.edges
 
 import dev.zemco.schemalens.modeling.fields.DataModelEdgeReferencedFieldsImmutableException
-import dev.zemco.schemalens.modeling.fields.validateFieldNames
+import dev.zemco.schemalens.modeling.fields.validateNodeFieldNames
+import dev.zemco.schemalens.modeling.models.CascadeChanges
 import dev.zemco.schemalens.modeling.models.DataModel
 import dev.zemco.schemalens.modeling.models.DataModelCascadeService
 import dev.zemco.schemalens.modeling.models.DataModelEdgeCascadeMutationService
 import dev.zemco.schemalens.modeling.models.DataModelModificationDto
+import dev.zemco.schemalens.modeling.nodes.DataModelNodeDto
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -41,12 +43,12 @@ class DataModelEdgeServiceImpl(
         val saved = edgeRepository.save(edge)
         model.edges.add(saved)
 
-        return persistUpdatedEdges(
-            model = model,
-            edge = saved,
-            syncEdgeFields = true,
-            syncCascade = saved.isIdentifying,
+        val cascade = edgeCascadeMutationService.collectCascadeEdgesAndSync(
+            model,
+            fromNodes = if (saved.isIdentifying) listOf(saved.toNode) else emptyList(),
+            newEdge = saved,
         )
+        return persistUpdatedEdges(saved, cascade)
     }
 
     @Transactional
@@ -56,9 +58,9 @@ class DataModelEdgeServiceImpl(
 
         val requestedFields = dto.fields.orEmpty()
         val existingFieldsById = edge.fields.associateBy { it.id!! }
-        val requestedFieldIds = requestedFields.map { it.fieldId }.toSet()
+        val requestedFieldsById = requestedFields.associateBy { it.fieldId }
 
-        if (requestedFieldIds.size != requestedFields.size || existingFieldsById.keys != requestedFieldIds) {
+        if (requestedFieldsById.size != requestedFields.size || existingFieldsById.keys != requestedFieldsById.keys) {
             throw DataModelEdgeReferencedFieldsImmutableException(edgeId)
         }
 
@@ -66,40 +68,33 @@ class DataModelEdgeServiceImpl(
             cascadeService.checkNoIdentifyingCycle(model, edge.fromNodeId, edge.toNodeId, excludeEdgeId = edge.id)
         }
 
-        requestedFields.forEach { field ->
-            val existingField = existingFieldsById.getValue(field.fieldId)
+        for ((id, field) in requestedFieldsById) {
+            val existingField = existingFieldsById.getValue(id)
             if (existingField.sourceNodeField.id != field.sourceNodeFieldId ||
-                existingField.parentField.id != field.parentFieldId
+                existingField.storedParentFieldId != field.parentFieldId
             ) {
                 throw DataModelEdgeReferencedFieldsImmutableException(edgeId)
             }
-        }
-
-        val requestedNames = requestedFields.associate { it.fieldId to it.name.trim() }
-        val otherFieldNames = edge.toNode.nodeFields.map { it.name } +
-            model.edges
-                .filter { it.toNodeId == edge.toNodeId && it.id != edgeId }
-                .flatMap { incoming -> incoming.fields.map { it.name } }
-
-        validateFieldNames(otherFieldNames + requestedNames.values)
-
-        edge.apply {
-            type = dto.type
-            isMandatory = dto.isMandatory
-            isIdentifying = dto.isIdentifying
-        }
-        requestedFields.forEach { field ->
-            val existingField = existingFieldsById.getValue(field.fieldId)
-            existingField.name = requestedNames.getValue(field.fieldId)
+            existingField.name = field.name.trim()
             existingField.position = field.position
         }
 
-        return persistUpdatedEdges(
-            model = model,
-            edge = edge,
-            syncEdgeFields = false,
-            syncCascade = wasIdentifying != edge.isIdentifying,
+        edge.type = dto.type
+        edge.isMandatory = dto.isMandatory
+        edge.isIdentifying = dto.isIdentifying
+
+        validateNodeFieldNames(
+            edge.toNode.nodeFields.map { it.name },
+            model.edges.filter { it.toNodeId == edge.toNodeId }.flatMap { it.fields },
+            edge.toNode.unifiedFields,
         )
+
+        val cascade = if (wasIdentifying != edge.isIdentifying) {
+            edgeCascadeMutationService.collectCascadeEdgesAndSync(model, listOf(edge.toNode))
+        } else {
+            CascadeChanges()
+        }
+        return persistUpdatedEdges(edge, cascade)
     }
 
     @Transactional
@@ -112,51 +107,29 @@ class DataModelEdgeServiceImpl(
         model.edges.removeIf { it.id == deletedEdgeId }
         edgeRepository.delete(edge)
 
-        if (!wasIdentifying) {
-            return DataModelModificationDto(
-                deletedEdgeIds = listOf(deletedEdgeId),
-                visuallyStaleNodeIds = listOf(toNodeId),
-            )
-        }
-
-        val cascadeEdges = edgeCascadeMutationService.collectCascadeEdgesAndSync(model, edge.toNode)
-        val updatedEdges = edgeWriteService.persistAndMapEdges(cascadeEdges)
+        val cascade = edgeCascadeMutationService.collectCascadeEdgesAndSync(
+            model,
+            fromNodes = if (wasIdentifying) listOf(edge.toNode) else emptyList(),
+            removedEdges = listOf(edge),
+        )
+        val updatedEdges = edgeWriteService.persistAndMapEdges(cascade.updatedEdges, cascade.parentChanges)
         val visuallyStaleNodeIds = (listOf(toNodeId) + updatedEdges.map { it.toNodeId }).distinct()
 
         return DataModelModificationDto(
             updatedEdges = updatedEdges,
+            updatedNodes = cascade.updatedNodes.map(DataModelNodeDto::from),
             deletedEdgeIds = listOf(deletedEdgeId),
             visuallyStaleNodeIds = visuallyStaleNodeIds,
         )
     }
 
-    private fun persistUpdatedEdges(
-        model: DataModel,
-        edge: DataModelEdge,
-        syncEdgeFields: Boolean,
-        syncCascade: Boolean,
-    ): DataModelModificationDto {
-        if (syncEdgeFields) {
-            edgeCascadeMutationService.syncReferencedFieldsFromPrimaryKey(model, edge)
-        }
-
-        if (!syncCascade) {
-            return DataModelModificationDto(
-                updatedEdges = edgeWriteService.persistAndMapEdges(listOf(edge)),
-                visuallyStaleNodeIds = listOf(edge.toNodeId),
-            )
-        }
-
-        val cascadeEdges = edgeCascadeMutationService.collectCascadeEdgesAndSync(model, edge.toNode)
-
-        val edgesToPersist = (sequenceOf(edge) + cascadeEdges.asSequence())
-            .distinctBy { it.id }
-            .toList()
-
-        val updatedEdges = edgeWriteService.persistAndMapEdges(edgesToPersist)
+    private fun persistUpdatedEdges(edge: DataModelEdge, cascade: CascadeChanges): DataModelModificationDto {
+        val edgesToPersist = (listOf(edge) + cascade.updatedEdges).distinctBy { it.id }
+        val updatedEdges = edgeWriteService.persistAndMapEdges(edgesToPersist, cascade.parentChanges)
         val visuallyStaleNodeIds = updatedEdges.map { it.toNodeId }.distinct()
 
         return DataModelModificationDto(
+            updatedNodes = cascade.updatedNodes.map(DataModelNodeDto::from),
             updatedEdges = updatedEdges,
             visuallyStaleNodeIds = visuallyStaleNodeIds,
         )

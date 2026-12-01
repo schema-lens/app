@@ -1,6 +1,7 @@
 package dev.zemco.schemalens.modeling.nodes
 
 import dev.zemco.schemalens.modeling.edges.DataModelEdge
+import dev.zemco.schemalens.modeling.fields.DataModelField
 import dev.zemco.schemalens.modeling.fields.DataModelNodeField
 import dev.zemco.schemalens.modeling.fields.DataModelUnifiedField
 import dev.zemco.schemalens.modeling.models.DataModel
@@ -46,3 +47,6 @@ class DataModelNode(
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "toNode", cascade = [CascadeType.REMOVE], orphanRemoval = true)
     var incomingEdges: MutableSet<DataModelEdge> = mutableSetOf(),
 )
+
+internal fun DataModelNode.fieldsAwaitingInsert(): Sequence<DataModelField> =
+    (unifiedFields.asSequence() + nodeFields.asSequence()).filter { it.id == null }

@@ -19,6 +19,8 @@ export interface DataModelNodeFieldFormDialogData {
   existingFieldNames: string[];
 }
 
+export type DataModelNodeFieldFormValue = Omit<DataModelField, 'fieldId' | 'position'>;
+
 type DataTypeParameterFormGroup = FormGroup<{
   name: FormControl<string>;
   value: FormControl<string>;
@@ -45,7 +47,7 @@ type DataTypeParameterFormGroup = FormGroup<{
   ],
 })
 export class DataModelNodeFieldFormDialogComponent {
-  private matDialogRef = inject(MatDialogRef<DataModelNodeFieldFormDialogComponent, DataModelField>);
+  private matDialogRef = inject(MatDialogRef<DataModelNodeFieldFormDialogComponent, DataModelNodeFieldFormValue>);
   readonly data = inject<DataModelNodeFieldFormDialogData>(MAT_DIALOG_DATA);
 
   private fb = inject(FormBuilder);
@@ -97,7 +99,6 @@ export class DataModelNodeFieldFormDialogComponent {
     }
 
     this.matDialogRef.close({
-      ...this.data.field,
       name,
       typeId: type.typeId,
       isPrimaryKey,

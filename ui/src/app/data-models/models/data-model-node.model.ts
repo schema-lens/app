@@ -5,6 +5,7 @@ export interface DataModelNodeSummary {
 
 export interface DataModelNode extends DataModelNodeSummary {
   fields: DataModelField[];
+  unifiedFields: DataModelUnifiedField[];
 }
 
 export interface DataModelField {
@@ -22,8 +23,22 @@ export interface DataModelFieldDataTypeParameter {
   value: string | null;
 }
 
-export interface DataModelNodeDefinitionUpdate extends DataModelNode {
+export interface DataModelUnifiedFieldInput {
+  fieldId: number | null;
+  sourceNodeFieldId: number;
+  name: string;
+  position: number;
+  memberFieldIds: number[];
+}
+
+export interface DataModelUnifiedField extends DataModelUnifiedFieldInput {
+  fieldId: number;
+}
+
+export interface DataModelNodeDefinitionUpdate extends DataModelNodeSummary {
+  fields: DataModelField[];
   edgeFields?: DataModelEdgeFieldEdit[];
+  unifiedFields?: DataModelUnifiedFieldInput[];
 }
 
 export interface DataModelEdgeFieldEdit {

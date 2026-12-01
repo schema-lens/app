@@ -9,7 +9,8 @@
   <app-section-header [title]="('DATA_MODEL.NODE.FIELDS_LABEL' | translate)()">
     <button
       mat-icon-button
-      [id]="addFieldButtonId()"
+      type="button"
+      [id]="addFieldButtonId"
       [matTooltip]="('DATA_MODEL.NODE.ADD_FIELD_LABEL' | translate)()"
       (click)="addDirectField()"
     >
@@ -21,9 +22,12 @@
     [fields]="fields()"
     [dataTypes]="store.dataTypes()"
     [compact]="compact()"
-    (orderChanged)="orderChanged($event)"
+    (orderChanged)="setFields($event)"
     (editDirectField)="editDirectField($event)"
     (deleteDirectField)="deleteDirectField($event)"
     (editEdgeField)="editEdgeField($event)"
+    (unifyFields)="unifyFields($event)"
+    (renameUnifiedField)="renameUnifiedField($event)"
+    (splitField)="splitField($event)"
     (goToEdge)="goToEdge($event)" />
 </form>

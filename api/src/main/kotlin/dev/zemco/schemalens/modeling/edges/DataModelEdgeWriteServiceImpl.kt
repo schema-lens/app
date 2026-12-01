@@ -1,6 +1,7 @@
 package dev.zemco.schemalens.modeling.edges
 
 import dev.zemco.schemalens.modeling.fields.DataModelEdgeField
+import dev.zemco.schemalens.modeling.fields.DataModelField
 import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Service
 
@@ -10,29 +11,36 @@ class DataModelEdgeWriteServiceImpl(
     private val edgeRepository: DataModelEdgeRepository,
 ) : DataModelEdgeWriteService {
 
-    override fun persistAndMapEdges(edges: List<DataModelEdge>): List<DataModelEdgeDto> {
+    override fun persistAndMapEdges(
+        edges: List<DataModelEdge>,
+        parentChanges: Map<DataModelEdgeField, DataModelField>,
+    ): List<DataModelEdgeDto> {
         if (edges.isEmpty()) {
             return emptyList()
         }
 
-        edges.forEach { edge ->
-            edge.fields.forEach { persistFieldWithParents(it) }
+        for ((field, parent) in parentChanges) {
+            persistFieldWithParent(field, parent, parentChanges)
         }
 
         val persistedById = edgeRepository.saveAll(edges).associateBy { it.id!! }
         return edges.map { DataModelEdgeDto.from(persistedById.getValue(it.id!!)) }
     }
 
-    private fun persistFieldWithParents(field: DataModelEdgeField) {
-        if (field.id != null) {
-            return
+    private fun persistFieldWithParent(
+        field: DataModelEdgeField,
+        parent: DataModelField,
+        parentChanges: Map<DataModelEdgeField, DataModelField>,
+    ) {
+        if (parent is DataModelEdgeField && parent.id == null) {
+            persistFieldWithParent(parent, parentChanges.getValue(parent), parentChanges)
         }
 
-        val parent = field.parentField
-        if (parent is DataModelEdgeField) {
-            persistFieldWithParents(parent)
+        field.storedParentFieldId = checkNotNull(parent.id) {
+            "Parent field must be persisted before its dependent edge field"
         }
-
-        entityManager.persist(field)
+        if (field.id == null) {
+            entityManager.persist(field)
+        }
     }
 }

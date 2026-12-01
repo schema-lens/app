@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { DataModelDataType } from '../models/data-model-data-type.model';
 import { DataModelEdge } from '../models/data-model-edge.model';
-import { DataModelField, DataModelNode } from '../models/data-model-node.model';
+import { DataModelField, DataModelNode, DataModelUnifiedField } from '../models/data-model-node.model';
 import { SchemaDiagramNode } from '../../diagrams/schema/model/schema-diagram-node.model';
 import { EDGE_TYPE_ONE_TO_MANY, EDGE_TYPE_ONE_TO_ONE, SchemaDiagramEdge } from '../../diagrams/schema/model/schema-diagram-edge.model';
 import { SchemaDiagramField } from '../../diagrams/schema/model/schema-diagram-field.model';
@@ -20,12 +20,12 @@ export class DataModelerDiagramMapper {
       fields: node.fields.map(f => this.fieldToDiagramField(f, dataTypes)),
       parentEdges: parentEdges
         .filter(e => e.toNodeId === node.nodeId)
-        .map(e => this.edgeToDiagramEdge(e)),
+        .map(e => this.edgeToDiagramEdge(e, node.unifiedFields)),
       uniqueFieldGroups: [],
     };
   }
 
-  edgeToDiagramEdge(edge: DataModelEdge): SchemaDiagramEdge {
+  edgeToDiagramEdge(edge: DataModelEdge, unifiedFields: DataModelUnifiedField[] = []): SchemaDiagramEdge {
     return {
       id: edge.edgeId as number,
       fromNode: edge.fromNodeId,
@@ -33,9 +33,9 @@ export class DataModelerDiagramMapper {
       type: edge.type === '1:1' ? EDGE_TYPE_ONE_TO_ONE : EDGE_TYPE_ONE_TO_MANY,
       mandatory: edge.isMandatory,
       identifying: edge.isIdentifying,
-      references: edge.fields.map(a => ({
-        fromFieldName: a.name,
-        toFieldName: a.name,
+      references: edge.fields.map(field => ({
+        fromFieldName: field.name,
+        toFieldName: unifiedFields.find(unified => unified.memberFieldIds.includes(field.fieldId))?.name ?? field.name,
       })),
     };
   }
