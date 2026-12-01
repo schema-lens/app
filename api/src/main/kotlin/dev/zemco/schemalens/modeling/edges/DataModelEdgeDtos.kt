@@ -32,7 +32,7 @@ data class DataModelEdgeDto(
                         DataModelEdgeFieldDto(
                             fieldId = it.id!!,
                             sourceNodeFieldId = it.sourceNodeField.id!!,
-                            parentFieldId = it.parentField.id!!,
+                            parentFieldId = it.storedParentFieldId!!,
                             name = it.name,
                             position = it.position,
                         )

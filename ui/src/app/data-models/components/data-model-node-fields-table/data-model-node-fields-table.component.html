@@ -12,16 +12,16 @@
     <mat-header-cell *matHeaderCellDef>{{ ('DATA_MODEL.NODE.FIELD_PROPERTIES.NAME' | translate)() }}</mat-header-cell>
     <mat-cell *matCellDef="let row">
       <span class="text-code">{{ row.field.name }}</span>
-      @if (row.source === 'direct' && row.field.isPrimaryKey) {
+      @if (row.field.isPrimaryKey) {
         <mat-icon class="data-model-node-editor__fields-table__primary-key-icon"
                   [matTooltip]="('DATA_MODEL.NODE.FIELD_PROPERTIES.PRIMARY_KEY' | translate)()">key
         </mat-icon>
+      }
+      @if (row.source === 'unified') {
+        <mat-icon class="data-model-node-editor__fields-table__edge-icon"
+                  [matTooltip]="('DATA_MODEL.NODE.FIELDS_TABLE.UNIFIED_FIELD' | translate)()">call_merge
+        </mat-icon>
       } @else if (row.source === 'edge') {
-        @if (row.edge.isIdentifying) {
-          <mat-icon class="data-model-node-editor__fields-table__primary-key-icon"
-                    [matTooltip]="('DATA_MODEL.NODE.FIELD_PROPERTIES.PRIMARY_KEY' | translate)()">key
-          </mat-icon>
-        }
         <mat-icon class="data-model-node-editor__fields-table__edge-icon"
                   [matTooltip]="('DATA_MODEL.NODE.FIELDS_TABLE.FROM_EDGE' | translate)()">link
         </mat-icon>
@@ -32,31 +32,25 @@
   <ng-container matColumnDef="type">
     <mat-header-cell *matHeaderCellDef>{{ ('DATA_MODEL.NODE.FIELD_PROPERTIES.DATA_TYPE' | translate)() }}</mat-header-cell>
     <mat-cell *matCellDef="let row">
-      @let typeId = row.source === 'direct' ? row.field.typeId : row.referencedField.typeId;
-      @let parameters = row.source === 'direct' ? row.field.typeParameters : row.referencedField.typeParameters;
-      <span class="text-code">{{ (typeId | dataModelDataType: { types: dataTypes(), parameters })() }}</span>
+      <span class="text-code">{{ (row.field.typeId | dataModelDataType: { types: dataTypes(), parameters: row.field.typeParameters })() }}</span>
     </mat-cell>
   </ng-container>
 
   <ng-container matColumnDef="nullable">
     <mat-header-cell *matHeaderCellDef>{{ ('DATA_MODEL.NODE.FIELD_PROPERTIES.NULLABLE' | translate)() }}</mat-header-cell>
     <mat-cell *matCellDef="let row" class="data-model-node-editor__fields-table__nullable-status">
-      <app-status-icon [status]="row.source === 'direct' ? row.field.isNullable : !row.edge.isMandatory" />
+      <app-status-icon [status]="row.field.isNullable" />
     </mat-cell>
   </ng-container>
 
   <ng-container matColumnDef="actions">
     <mat-header-cell *matHeaderCellDef/>
-    <mat-cell *matCellDef="let row; let i = index">
-      @if (row.source === 'direct') {
-        <button mat-icon-button [matMenuTriggerFor]="directFieldMenu" [matMenuTriggerData]="{ index: i, row }">
-          <mat-icon>more_vert</mat-icon>
-        </button>
-      } @else {
-        <button mat-icon-button [matMenuTriggerFor]="edgeFieldMenu" [matMenuTriggerData]="{ index: i, row }">
-          <mat-icon>more_vert</mat-icon>
-        </button>
-      }
+    <mat-cell *matCellDef="let row">
+      <button mat-icon-button #trigger="matMenuTrigger"
+              [matMenuTriggerFor]="row.source === 'direct' ? directFieldMenu : inheritedFieldMenu"
+              [matMenuTriggerData]="{ row, trigger }">
+        <mat-icon>more_vert</mat-icon>
+      </button>
     </mat-cell>
   </ng-container>
 
@@ -74,27 +68,56 @@
 </mat-table>
 
 <mat-menu #directFieldMenu xPosition="before">
-  <ng-template matMenuContent let-index="index" let-row="row">
-    <button mat-menu-item (click)="editDirectField.emit({ index: index, field: row.field })">
+  <ng-template matMenuContent let-row="row">
+    <button mat-menu-item (click)="editDirectField.emit(row)">
       <mat-icon>edit</mat-icon>
       {{ ('DATA_MODEL.NODE.FIELDS_TABLE.EDIT_FIELD' | translate)() }}
     </button>
-    <button mat-menu-item (click)="deleteDirectField.emit({ index: index, field: row.field })">
+    <button mat-menu-item (click)="deleteDirectField.emit(row)">
       <mat-icon>delete</mat-icon>
       {{ ('DATA_MODEL.NODE.FIELDS_TABLE.DELETE_FIELD' | translate)() }}
     </button>
   </ng-template>
 </mat-menu>
 
-<mat-menu #edgeFieldMenu xPosition="before">
-  <ng-template matMenuContent let-index="index" let-row="row">
-    <button mat-menu-item (click)="editEdgeField.emit({ index: index, field: row.field, edge: row.edge })">
-      <mat-icon>edit</mat-icon>
-      {{ ('DATA_MODEL.NODE.FIELDS_TABLE.EDIT_EDGE_FIELD' | translate)() }}
-    </button>
-    <button mat-menu-item (click)="goToEdge.emit(row.edge)">
-      <mat-icon>link</mat-icon>
-      {{ ('DATA_MODEL.NODE.FIELDS_TABLE.GO_TO_EDGE' | translate)() }}
-    </button>
+<mat-menu #inheritedFieldMenu xPosition="before">
+  <ng-template matMenuContent let-row="row" let-trigger="trigger">
+    @if (row.source === 'edge') {
+      <button mat-menu-item (click)="editEdgeField.emit(row)">
+        <mat-icon>edit</mat-icon>
+        {{ ('DATA_MODEL.NODE.FIELDS_TABLE.EDIT_EDGE_FIELD' | translate)() }}
+      </button>
+      <button mat-menu-item (click)="goToEdge.emit(row.edge)">
+        <mat-icon>link</mat-icon>
+        {{ ('DATA_MODEL.NODE.FIELDS_TABLE.GO_TO_EDGE' | translate)() }}
+      </button>
+    } @else {
+      <button mat-menu-item (click)="emitValueAfterRowMenuRestoresFocus(trigger, renameUnifiedField, row)">
+        <mat-icon>edit</mat-icon>
+        {{ ('DATA_MODEL.NODE.FIELDS_TABLE.RENAME_UNIFIED_FIELD' | translate)() }}
+      </button>
+      <button mat-menu-item (click)="emitValueAfterRowMenuRestoresFocus(trigger, splitField, row)">
+        <mat-icon>call_split</mat-icon>
+        {{ ('DATA_MODEL.NODE.FIELDS_TABLE.SPLIT_FIELD' | translate)() }}
+      </button>
+    }
+    @let options = unificationOptions(row);
+    @if (options.length) {
+      <button mat-menu-item [matMenuTriggerFor]="unifyFieldMenu" [matMenuTriggerData]="{ row, options, trigger }">
+        <mat-icon>call_merge</mat-icon>
+        {{ ('DATA_MODEL.NODE.FIELDS_TABLE.UNIFY_WITH' | translate)() }}
+      </button>
+    }
+  </ng-template>
+</mat-menu>
+
+<mat-menu #unifyFieldMenu>
+  <ng-template matMenuContent let-row="row" let-options="options" let-trigger="trigger">
+    @for (option of options; track option) {
+      <button mat-menu-item
+              (click)="emitValueAfterRowMenuRestoresFocus(trigger, unifyFields, { first: row, second: option })">
+        <span class="text-code">{{ option.field.name }}</span>
+      </button>
+    }
   </ng-template>
 </mat-menu>

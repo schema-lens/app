@@ -3,22 +3,30 @@ package dev.zemco.schemalens.modeling.nodes
 import dev.zemco.schemalens.modeling.edges.DataModelEdge
 import dev.zemco.schemalens.modeling.edges.DataModelEdgeDto
 import dev.zemco.schemalens.modeling.edges.DataModelEdgeWriteService
+import dev.zemco.schemalens.modeling.fields.DataModelEdgeField
+import dev.zemco.schemalens.modeling.fields.DataModelField
 import dev.zemco.schemalens.modeling.fields.DataModelFieldDataTypeParameterService
 import dev.zemco.schemalens.modeling.fields.DataModelFieldInputDto
 import dev.zemco.schemalens.modeling.fields.DataModelNodeField
 import dev.zemco.schemalens.modeling.fields.DataModelNodeFieldEditRequestInvalidException
+import dev.zemco.schemalens.modeling.fields.DataModelUnifiedField
+import dev.zemco.schemalens.modeling.fields.DataModelUnifiedFieldInputDto
 import dev.zemco.schemalens.modeling.fields.validateFieldNames
+import dev.zemco.schemalens.modeling.fields.validateNodeFieldNames
+import dev.zemco.schemalens.modeling.models.CascadeChanges
 import dev.zemco.schemalens.modeling.models.DataModel
 import dev.zemco.schemalens.modeling.models.DataModelCascadeService
 import dev.zemco.schemalens.modeling.models.DataModelEdgeCascadeMutationService
 import dev.zemco.schemalens.modeling.models.DataModelModificationDto
 import dev.zemco.schemalens.modeling.types.DataModelDataType
+import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 @Service
 class DataModelNodeServiceImpl(
     private val nodeRepository: DataModelNodeRepository,
+    private val entityManager: EntityManager,
     private val cascadeService: DataModelCascadeService,
     private val edgeCascadeMutationService: DataModelEdgeCascadeMutationService,
     private val edgeWriteService: DataModelEdgeWriteService,
@@ -70,10 +78,21 @@ class DataModelNodeServiceImpl(
             throw DataModelNodeFieldEditRequestInvalidException(nodeId)
         }
 
-        val editedEdges = updateInheritedFields(model, nodeId, dto)
+        val incomingEdges = model.edges.filter { it.toNodeId == nodeId }
+        val identifyingFields = incomingEdges.filter { it.isIdentifying }.flatMap { it.fields }
+        fun inheritedKeyParents() = identifyingFields.associateWith { it.unifiedField ?: it }
+
+        val previousParents = inheritedKeyParents()
+        val editedEdges = updateInheritedFields(node, incomingEdges, dto)
+        val currentParents = inheritedKeyParents()
 
         node.name = normalizedName
-        val primaryKeyChange = detectPrimaryKeyChange(model, node.nodeFields, dto.fields)
+
+        val primaryKeyChange = if (previousParents.values.toSet() != currentParents.values.toSet()) {
+            PrimaryKeyChange.STRUCTURAL
+        } else {
+            detectPrimaryKeyChange(model, node.nodeFields, dto.fields)
+        }
 
         node.nodeFields.forEach { existingField ->
             val input = updateById[existingField.id]
@@ -103,30 +122,36 @@ class DataModelNodeServiceImpl(
             toInsert.map { it.toEntityWithParameters(model, node) }
         )
 
-        val savedNode = nodeRepository.save(node)
-        val cascadeEdges = when (primaryKeyChange) {
-            PrimaryKeyChange.NONE -> emptyList()
-            PrimaryKeyChange.TYPE_ONLY -> cascadeService.edgesInCascadeScope(savedNode)
-            PrimaryKeyChange.STRUCTURAL -> edgeCascadeMutationService.collectCascadeEdgesAndSync(model, savedNode)
-        }
-
-        val updatedCascadeEdges = if (primaryKeyChange == PrimaryKeyChange.STRUCTURAL) {
-            edgeWriteService.persistAndMapEdges(cascadeEdges)
+        val cascade = if (primaryKeyChange == PrimaryKeyChange.STRUCTURAL) {
+            edgeCascadeMutationService.collectCascadeEdgesAndSync(
+                model, listOf(node),
+                previousParents = findPreviousParents(previousParents, currentParents),
+            )
         } else {
-            emptyList()
+            CascadeChanges()
         }
 
-        val updatedEdges = (updatedCascadeEdges + editedEdges.map { DataModelEdgeDto.from(it) })
+        node.fieldsAwaitingInsert().forEach(entityManager::persist)
+        val savedNode = nodeRepository.save(node)
+
+        val visuallyAffectedEdges = if (primaryKeyChange == PrimaryKeyChange.TYPE_ONLY) {
+            cascadeService.edgesInCascadeScope(savedNode)
+        } else {
+            cascade.updatedEdges
+        }
+        val updatedCascadeEdges = edgeWriteService.persistAndMapEdges(cascade.updatedEdges, cascade.parentChanges)
+
+        val updatedEdges = (updatedCascadeEdges + editedEdges.map(DataModelEdgeDto::from))
             .distinctBy { it.edgeId }
 
-        val cascadeNodeIds = cascadeEdges
+        val cascadeNodeIds = visuallyAffectedEdges
             .map { it.toNodeId }
             .filter { it != savedNode.id }
 
         val visuallyStaleNodeIds = (cascadeNodeIds + editedEdges.map { it.toNodeId }).distinct()
 
         return DataModelModificationDto(
-            updatedNodes = listOf(DataModelNodeDto.from(savedNode)),
+            updatedNodes = (setOf(savedNode) + cascade.updatedNodes).map(DataModelNodeDto::from),
             updatedEdges = updatedEdges,
             visuallyStaleNodeIds = visuallyStaleNodeIds,
         )
@@ -136,33 +161,22 @@ class DataModelNodeServiceImpl(
     override fun deleteNode(model: DataModel, nodeId: Long): DataModelModificationDto {
         val node = model.findNode(nodeId)
 
-        val nodeEdges = model.edges
-            .asSequence()
-            .filter { it.fromNodeId == nodeId || it.toNodeId == nodeId }
-            .toSet()
-
-        val cascadeStartNodes = nodeEdges
-            .asSequence()
-            .filter { it.fromNodeId == nodeId && it.isIdentifying }
-            .map { it.toNodeId }
-            .distinct()
-            .map { model.findNode(it) }
-            .toList()
-
+        val nodeEdges = model.edges.filter { it.fromNodeId == nodeId || it.toNodeId == nodeId }
+        val outgoingEdges = nodeEdges.filter { it.fromNodeId == nodeId }
+        val cascadeStartNodes = outgoingEdges.filter { it.isIdentifying }.map { it.toNode }.distinct()
         val deletedEdgeIds = nodeEdges.map { it.id!! }
-
-        val directlyAffectedNodeIds = nodeEdges
-            .asSequence()
-            .filter { it.fromNodeId == nodeId }
-            .map { it.toNodeId }
-            .toList()
+        val directlyAffectedNodeIds = outgoingEdges.map { it.toNodeId }
 
         model.edges.removeAll(nodeEdges)
         model.nodes.remove(node)
         nodeRepository.delete(node)
 
-        val cascadeEdges = edgeCascadeMutationService.collectCascadeEdgesAndSync(model, cascadeStartNodes)
-        val updatedEdges = edgeWriteService.persistAndMapEdges(cascadeEdges)
+        val cascade = edgeCascadeMutationService.collectCascadeEdgesAndSync(
+            model,
+            fromNodes = cascadeStartNodes,
+            removedEdges = nodeEdges,
+        )
+        val updatedEdges = edgeWriteService.persistAndMapEdges(cascade.updatedEdges, cascade.parentChanges)
 
         val visuallyStaleNodeIds = (directlyAffectedNodeIds + updatedEdges.map { it.toNodeId })
             .filter { it != nodeId }
@@ -170,18 +184,38 @@ class DataModelNodeServiceImpl(
 
         return DataModelModificationDto(
             updatedEdges = updatedEdges,
+            updatedNodes = cascade.updatedNodes.map(DataModelNodeDto::from),
             deletedNodeIds = listOf(nodeId),
             deletedEdgeIds = deletedEdgeIds,
             visuallyStaleNodeIds = visuallyStaleNodeIds,
         )
     }
 
+    private fun findPreviousParents(
+        before: Map<DataModelEdgeField, DataModelField>,
+        after: Map<DataModelEdgeField, DataModelField>,
+    ): Map<DataModelField, DataModelField> {
+        val previousKeys = before.values.toSet()
+        val currentKeys = after.values.toSet()
+
+        val replacements = before.map { (member, previous) -> after.getValue(member) to previous }
+            .filter { (current, previous) -> current !in previousKeys && previous !in currentKeys }
+            .distinct()
+
+        val previousCounts = replacements.groupingBy { it.second }.eachCount()
+        val currentCounts = replacements.groupingBy { it.first }.eachCount()
+
+        return replacements.filter { (current, previous) ->
+            previousCounts.getValue(previous) == 1 && currentCounts.getValue(current) == 1
+        }.toMap()
+    }
+
     private fun updateInheritedFields(
-        model: DataModel,
-        nodeId: Long,
+        node: DataModelNode,
+        incomingEdges: List<DataModelEdge>,
         dto: DataModelNodeDefinitionInputDto,
     ): List<DataModelEdge> {
-        val incomingEdges = model.edges.filter { it.toNodeId == nodeId }
+        val nodeId = node.id!!
         val existingFieldsById = incomingEdges
             .flatMap { it.fields }
             .associateBy { it.id!! }
@@ -193,9 +227,6 @@ class DataModelNodeServiceImpl(
             throw DataModelNodeFieldEditRequestInvalidException(nodeId)
         }
 
-        val edgeFieldNames = existingFieldsById.map { (id, field) -> requestedFieldsById[id]?.name ?: field.name }
-        validateFieldNames(dto.fields.map { it.name } + edgeFieldNames)
-
         requestedFieldsById.forEach { (id, input) ->
             existingFieldsById.getValue(id).apply {
                 name = input.name.trim()
@@ -203,7 +234,58 @@ class DataModelNodeServiceImpl(
             }
         }
 
+        dto.unifiedFields?.let { updateUnifiedFields(node, existingFieldsById, it) }
+        validateNodeFieldNames(dto.fields.map { it.name }, existingFieldsById.values, node.unifiedFields)
+
         return incomingEdges.filter { edge -> edge.fields.any { it.id in requestedFieldsById } }
+    }
+
+    private fun updateUnifiedFields(
+        node: DataModelNode,
+        edgeFields: Map<Long, DataModelEdgeField>,
+        inputs: List<DataModelUnifiedFieldInputDto>,
+    ) {
+        val nodeId = node.id!!
+        val existingGroupsById = node.unifiedFields.associateBy { it.id!! }
+        val retainedGroups = mutableSetOf<DataModelUnifiedField>()
+        val assignedMemberIds = mutableSetOf<Long>()
+
+        fun invalid(): Nothing = throw DataModelNodeFieldEditRequestInvalidException(nodeId)
+
+        for ((fieldId, sourceNodeFieldId, name1, position, memberFieldIds) in inputs) {
+            if (memberFieldIds.size < 2) invalid()
+            val members = memberFieldIds.map { id ->
+                val member = edgeFields[id] ?: invalid()
+                if (!assignedMemberIds.add(id) || member.sourceNodeField.id != sourceNodeFieldId) invalid()
+                member
+            }
+
+            val name = name1.trim()
+            val group = fieldId?.let { existingGroupsById[it] ?: invalid() } ?: DataModelUnifiedField(
+                nodeId = nodeId,
+                node = node,
+                name = name,
+                position = position,
+                sourceNodeField = members.first().sourceNodeField,
+            )
+
+            if (!retainedGroups.add(group) || group.sourceNodeField.id != sourceNodeFieldId) invalid()
+
+            group.name = name
+            group.position = position
+            group.members.clear()
+            group.members.addAll(members)
+
+            members.forEach { it.unifiedField = group }
+        }
+
+        edgeFields.forEach { (id, field) ->
+            if (id !in assignedMemberIds) {
+                field.unifiedField = null
+            }
+        }
+        node.unifiedFields.retainAll(retainedGroups)
+        node.unifiedFields.addAll(retainedGroups)
     }
 
     private fun detectPrimaryKeyChange(

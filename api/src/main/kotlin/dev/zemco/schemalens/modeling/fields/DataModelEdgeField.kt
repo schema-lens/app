@@ -1,6 +1,7 @@
 package dev.zemco.schemalens.modeling.fields
 
 import dev.zemco.schemalens.modeling.edges.DataModelEdge
+import jakarta.persistence.Column
 import jakarta.persistence.DiscriminatorValue
 import jakarta.persistence.Entity
 import jakarta.persistence.FetchType
@@ -14,20 +15,23 @@ class DataModelEdgeField(
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "edge_id", nullable = false, updatable = false)
-    var edge: DataModelEdge,
+    private var edge: DataModelEdge,
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "source_node_field_id", nullable = false, updatable = false)
     var sourceNodeField: DataModelNodeField,
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "parent_field_id", nullable = false)
-    var parentField: DataModelField,
-
+    storedParentFieldId: Long? = null,
     name: String,
     position: Short,
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "unified_field_id")
     var unifiedField: DataModelUnifiedField? = null,
-) : DataModelField(id, edge.toNodeId, edge.toNode, name, position)
+) : DataModelField(id, edge.toNodeId, edge.toNode, name, position) {
+
+    // preserve id when deleting both fields in the same flush
+    @Column(name = "parent_field_id", nullable = false)
+    var storedParentFieldId: Long? = storedParentFieldId
+        internal set
+}

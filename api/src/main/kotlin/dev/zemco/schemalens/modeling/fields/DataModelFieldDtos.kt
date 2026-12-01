@@ -68,6 +68,33 @@ data class DataModelEdgeFieldDto(
     val position: Short,
 )
 
+data class DataModelUnifiedFieldDto(
+    val fieldId: Long,
+    val sourceNodeFieldId: Long,
+    val name: String,
+    val position: Short,
+    val memberFieldIds: List<Long>,
+) {
+    companion object {
+        fun from(field: DataModelUnifiedField): DataModelUnifiedFieldDto =
+            DataModelUnifiedFieldDto(
+                fieldId = field.id!!,
+                sourceNodeFieldId = field.sourceNodeField.id!!,
+                name = field.name,
+                position = field.position,
+                memberFieldIds = field.members.map { it.id!! }.sorted(),
+            )
+    }
+}
+
+data class DataModelUnifiedFieldInputDto(
+    val fieldId: Long? = null,
+    val sourceNodeFieldId: Long,
+    val name: String,
+    val position: Short,
+    val memberFieldIds: List<Long>,
+)
+
 data class DataModelEdgeFieldEditDto(
     val fieldId: Long,
     val name: String,

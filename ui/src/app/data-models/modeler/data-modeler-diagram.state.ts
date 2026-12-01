@@ -6,10 +6,12 @@ import { DataModelNodeFieldResolver } from '../services/data-model-node-field.re
 import { DataModelerState } from './data-modeler.state';
 import { SchemaDiagramPatch } from '../../diagrams/schema/model/schema-diagram-patches.model';
 import { SchemaDiagramNode } from '../../diagrams/schema/model/schema-diagram-node.model';
+import { SchemaDiagramEdge } from '../../diagrams/schema/model/schema-diagram-edge.model';
 import { SchemaDiagramPositionSnapshot } from '../../diagrams/schema/model/schema-diagram-position-snapshot.model';
 import { DataModelDetails, DataModelModification } from '../models/data-model.model';
-import { DataModelNode, DataModelField } from '../models/data-model-node.model';
+import { DataModelNode } from '../models/data-model-node.model';
 import { DataModelDiagram } from '../models/data-model-diagram.model';
+import { DataModelEdge } from '../models/data-model-edge.model';
 
 @Injectable()
 export class DataModelerDiagramState {
@@ -58,13 +60,14 @@ export class DataModelerDiagramState {
       }
 
       const position = this.edgePosition(edge.edgeId as number, diagram);
-      this._patches$.next({ type: 'edge:add', edge: this.mapper.edgeToDiagramEdge(edge), position });
+      this._patches$.next({ type: 'edge:add', edge: this.mapEdge(edge), position });
       this.visibleEdgeIds.add(edge.edgeId as number);
     }
   }
 
   applyModification(modification: DataModelModification): void {
     let diagramStructureChanged = false;
+    const patchedNodeIds = new Set<number>();
 
     for (const edgeId of modification.deletedEdgeIds) {
       if (!this.visibleEdgeIds.has(edgeId)) {
@@ -87,10 +90,14 @@ export class DataModelerDiagramState {
     }
 
     for (const node of modification.updatedNodes) {
-      if (node.nodeId && this.visibleNodeIds.has(node.nodeId)) {
-        this._patches$.next({ type: 'node:update', node: this.resolveAndMapNode(node) });
-        diagramStructureChanged = true;
+      const { nodeId } = node;
+      if (nodeId === null || !this.visibleNodeIds.has(nodeId) || patchedNodeIds.has(nodeId)) {
+        continue;
       }
+
+      patchedNodeIds.add(nodeId);
+      this._patches$.next({ type: 'node:update', node: this.resolveAndMapNode(node) });
+      diagramStructureChanged = true;
     }
 
     for (const edge of modification.updatedEdges) {
@@ -99,21 +106,22 @@ export class DataModelerDiagramState {
       }
 
       if (this.visibleEdgeIds.has(edge.edgeId)) {
-        this._patches$.next({ type: 'edge:update', edge: this.mapper.edgeToDiagramEdge(edge) });
+        this._patches$.next({ type: 'edge:update', edge: this.mapEdge(edge) });
       } else if (this.visibleNodeIds.has(edge.fromNodeId) && this.visibleNodeIds.has(edge.toNodeId)) {
         this.visibleEdgeIds.add(edge.edgeId);
-        this._patches$.next({ type: 'edge:add', edge: this.mapper.edgeToDiagramEdge(edge) });
+        this._patches$.next({ type: 'edge:add', edge: this.mapEdge(edge) });
         diagramStructureChanged = true;
       }
     }
 
     for (const nodeId of modification.visuallyStaleNodeIds) {
-      if (!this.visibleNodeIds.has(nodeId)) {
+      if (!this.visibleNodeIds.has(nodeId) || patchedNodeIds.has(nodeId)) {
         continue;
       }
 
       const node = this.store.nodes().find(n => n.nodeId === nodeId);
       if (node) {
+        patchedNodeIds.add(nodeId);
         this._patches$.next({ type: 'node:update', node: this.resolveAndMapNode(node) });
       }
     }
@@ -221,28 +229,14 @@ export class DataModelerDiagramState {
     this._hasUnsavedPositions.set(false);
   }
 
-
   private resolveAndMapNode(node: DataModelNode): SchemaDiagramNode {
-    const resolved = this.fieldResolver.resolveFields(node.nodeId as number)();
+    const fields = this.fieldResolver.resolveFields(node).map(row => row.field);
+    return this.mapper.nodeToDiagramNode({ ...node, fields }, this.store.dataTypes(), this.store.edges());
+  }
 
-    const fields: DataModelField[] = resolved.map(r => {
-      if (r.source === 'direct') {
-        return r.field;
-      }
-
-      return {
-        fieldId: null,
-        name: r.field.name,
-        typeId: r.referencedField.typeId,
-        isPrimaryKey: r.edge.isIdentifying,
-        isNullable: !r.edge.isMandatory,
-        position: r.position,
-        typeParameters: r.referencedField.typeParameters,
-      };
-    });
-
-    const parentEdges = this.store.edges().filter(edge => edge.toNodeId === node.nodeId);
-    return this.mapper.nodeToDiagramNode({ ...node, fields }, this.store.dataTypes(), parentEdges);
+  private mapEdge(edge: DataModelEdge): SchemaDiagramEdge {
+    const target = this.store.nodes().find(node => node.nodeId === edge.toNodeId);
+    return this.mapper.edgeToDiagramEdge(edge, target?.unifiedFields);
   }
 
   private emitNewlyVisibleEdges(newNodeId: number): void {
@@ -258,7 +252,7 @@ export class DataModelerDiagramState {
 
       if (connectsNew && bothVisible) {
         this.visibleEdgeIds.add(edge.edgeId as number);
-        this._patches$.next({ type: 'edge:add', edge: this.mapper.edgeToDiagramEdge(edge) });
+        this._patches$.next({ type: 'edge:add', edge: this.mapEdge(edge) });
       }
     }
   }

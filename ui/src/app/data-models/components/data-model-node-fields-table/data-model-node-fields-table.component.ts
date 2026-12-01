@@ -1,27 +1,31 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  input,
+  output,
+  OutputEmitterRef,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatFooterCellDef, MatFooterCell, MatFooterRowDef, MatFooterRow } from '@angular/material/table';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { CdkDrag, CdkDragHandle, CdkDropList, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
+import { take } from 'rxjs';
 import { TranslatePipe } from '../../../core/translate/translate.pipe';
-import { ResolvedField } from '../../models/resolved-field.model';
-import { DataModelField } from '../../models/data-model-node.model';
-import { DataModelEdge, DataModelEdgeField } from '../../models/data-model-edge.model';
+import { DirectResolvedField, EdgeResolvedField, InheritedResolvedField, ResolvedField, UnifiedResolvedField } from '../../models/resolved-field.model';
+import { DataModelEdge } from '../../models/data-model-edge.model';
 import { StatusIconComponent } from '../../../shared/components/status-icon/status-icon.component';
 import { DataModelDataType } from '../../models/data-model-data-type.model';
 import { DataModelDataTypePipe } from '../../pipes/data-model-data-type.pipe';
 
-export interface DirectFieldReference {
-  index: number;
-  field: DataModelField;
-}
-
-export interface EdgeFieldReference {
-  index: number;
-  field: DataModelEdgeField;
-  edge: DataModelEdge;
+export interface UnifyFieldsRequest {
+  first: InheritedResolvedField;
+  second: InheritedResolvedField;
 }
 
 @Component({
@@ -63,14 +67,31 @@ export class DataModelNodeFieldsTableComponent {
   dataTypes = input.required<DataModelDataType[]>();
   compact = input<boolean>(false);
   orderChanged = output<ResolvedField[]>();
-  editDirectField = output<DirectFieldReference>();
-  deleteDirectField = output<DirectFieldReference>();
-  editEdgeField = output<EdgeFieldReference>();
+  editDirectField = output<DirectResolvedField>();
+  deleteDirectField = output<DirectResolvedField>();
+  editEdgeField = output<EdgeResolvedField>();
+  unifyFields = output<UnifyFieldsRequest>();
+  renameUnifiedField = output<UnifiedResolvedField>();
+  splitField = output<UnifiedResolvedField>();
   goToEdge = output<DataModelEdge>();
+
+  private readonly destroyRef = inject(DestroyRef);
 
   displayedColumns = computed(() =>
     this.compact() ? ['drag', 'name', 'actions'] : ['drag', 'name', 'type', 'nullable', 'actions'],
   );
+
+  unificationOptions(field: InheritedResolvedField): InheritedResolvedField[] {
+    return this.fields().filter((row): row is InheritedResolvedField =>
+      row.source !== 'direct' && row !== field && row.field.sourceNodeFieldId === field.field.sourceNodeFieldId,
+    );
+  }
+
+  emitValueAfterRowMenuRestoresFocus<T>(rowMenuTrigger: MatMenuTrigger, action: OutputEmitterRef<T>, value: T): void {
+    rowMenuTrigger.menuClosed
+      .pipe(take(1), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => action.emit(value));
+  }
 
   onDrop(event: CdkDragDrop<ResolvedField[]>): void {
     if (event.previousIndex === event.currentIndex) {

@@ -7,6 +7,7 @@ import { MatDialog } from '@angular/material/dialog';
 import {
   DataModelNodeFieldFormDialogComponent,
   DataModelNodeFieldFormDialogData,
+  DataModelNodeFieldFormValue,
 } from '../components/data-model-node-field-form-dialog/data-model-node-field-form-dialog.component';
 import {
   DataModelEdgeFieldFormDialogComponent,
@@ -16,11 +17,11 @@ import { DataModelEdgeField } from '../models/data-model-edge.model';
 import {
   dataModelDataTypeNameValidators,
   dataModelDiagramNameValidators,
+  dataModelFieldNameValidators,
   dataModelNodeNameValidators,
 } from '../validators/data-model-name.validators';
-import {
-  DEFAULT_NODE_FIELD_ADD_BUTTON_ID
-} from '../components/data-model-node-editor/data-model-node-editor.component';
+
+export const NODE_FIELD_ADD_BUTTON_ID = 'node-editor-add-field-button';
 
 @Injectable({ providedIn: 'root' })
 export class DataModelDialogService {
@@ -56,7 +57,7 @@ export class DataModelDialogService {
     this.dialogService.openErrorDialog('DATA_MODEL.CREATION_ERROR_TITLE', 'GENERIC.ERROR_LABEL');
   }
 
-  openFieldFormDialog(existingFieldNames: string[], field?: DataModelField): Observable<DataModelField | null> {
+  openFieldFormDialog(existingFieldNames: string[], field?: DataModelField): Observable<DataModelNodeFieldFormValue | null> {
     const data: DataModelNodeFieldFormDialogData = {
       field: field ?? null,
       dataTypes: this.store.dataTypes(),
@@ -64,7 +65,9 @@ export class DataModelDialogService {
     };
 
     return this.matDialog
-      .open(DataModelNodeFieldFormDialogComponent, { data, restoreFocus: `#${DEFAULT_NODE_FIELD_ADD_BUTTON_ID}` })
+      .open<DataModelNodeFieldFormDialogComponent, DataModelNodeFieldFormDialogData, DataModelNodeFieldFormValue>(
+        DataModelNodeFieldFormDialogComponent, { data, restoreFocus: `#${NODE_FIELD_ADD_BUTTON_ID}` },
+      )
       .afterClosed()
       .pipe(map(result => result ?? null));
   }
@@ -73,9 +76,18 @@ export class DataModelDialogService {
     const data: DataModelEdgeFieldFormDialogData = { field, existingFieldNames };
 
     return this.matDialog
-      .open(DataModelEdgeFieldFormDialogComponent, { data, restoreFocus: `#${DEFAULT_NODE_FIELD_ADD_BUTTON_ID}` })
+      .open(DataModelEdgeFieldFormDialogComponent, { data, restoreFocus: `#${NODE_FIELD_ADD_BUTTON_ID}` })
       .afterClosed()
       .pipe(map(result => result ?? null));
+  }
+
+  openRenameUnifiedFieldDialog(name: string, existingFieldNames: string[]): Observable<string | null> {
+    return this.dialogService.openInputDialog({
+      titleKey: 'DATA_MODEL.NODE.FIELDS_TABLE.RENAME_UNIFIED_FIELD',
+      labelKey: 'DATA_MODEL.NODE.FIELD_PROPERTIES.NAME',
+      initialValue: name,
+      validators: dataModelFieldNameValidators(existingFieldNames),
+    });
   }
 
   openDeleteNodeConfirmationDialog(): Observable<boolean | null> {
@@ -99,7 +111,7 @@ export class DataModelDialogService {
       'DATA_MODEL.NODE.DELETE_FIELD_TITLE',
       'DATA_MODEL.NODE.DELETE_FIELD_DESCRIPTION',
       'danger',
-      { restoreFocus: `#${DEFAULT_NODE_FIELD_ADD_BUTTON_ID}` },
+      { restoreFocus: `#${NODE_FIELD_ADD_BUTTON_ID}` },
     );
   }
 }

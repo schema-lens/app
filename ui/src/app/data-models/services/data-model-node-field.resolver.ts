@@ -1,51 +1,99 @@
-﻿import { computed, inject, Injectable, Signal } from '@angular/core';
+﻿import { computed, inject, Injectable } from '@angular/core';
 import { DataModelStore } from '../data-model.store';
-import { DirectResolvedField, EdgeResolvedField, ResolvedField } from '../models/resolved-field.model';
-import { DataModelField } from '../models/data-model-node.model';
+import { DataModelNode, DataModelUnifiedField, DataModelUnifiedFieldInput } from '../models/data-model-node.model';
+import { DirectResolvedField, EdgeResolvedField, ResolvedField, UnifiedResolvedField } from '../models/resolved-field.model';
 
 @Injectable({ providedIn: 'root' })
 export class DataModelNodeFieldResolver {
   private readonly store = inject(DataModelStore);
 
-  resolveFields(nodeId: number): Signal<ResolvedField[]> {
-    return computed(() => {
-      const nodes = this.store.nodes();
-      const edges = this.store.edges();
+  private readonly sourceFieldsById = computed(() => {
+    const fields = this.store.nodes().flatMap(node => node.fields);
+    return new Map(fields.map(field => [field.fieldId, field]));
+  });
 
-      const node = nodes.find(n => n.nodeId === nodeId);
+  resolveFields(node: DataModelNode): ResolvedField[] {
+    const directFields = node.fields.map<DirectResolvedField>(field => ({ source: 'direct', field }));
+    const edgeFields = this.resolveEdgeFields(node.nodeId);
+    const unifiedFields = this.resolveUnifiedFields(node.unifiedFields, edgeFields);
 
-      const direct: DirectResolvedField[] = (node?.fields ?? []).map(field => ({
-        source: 'direct' as const,
-        field: field,
-        position: field.position,
-      }));
+    const groupedMembers = new Set(unifiedFields.flatMap(row => row.members));
+    const standaloneEdgeFields = edgeFields.filter(row => !groupedMembers.has(row));
 
-      const allFields = nodes.flatMap(n => n.fields);
+    return [...directFields, ...standaloneEdgeFields, ...unifiedFields].sort(this.compareFields);
+  }
 
-      const fromEdges: EdgeResolvedField[] = edges
-        .filter(e => e.toNodeId === nodeId)
-        .flatMap(e => {
-          return e.fields.map(field => ({
-            source: 'edge' as const,
-            field: field,
-            edge: e,
-            referencedField: allFields.find(f => f.fieldId === field.sourceNodeFieldId) as DataModelField,
-            position: field.position,
-          }));
+  private resolveEdgeFields(nodeId: number | null): EdgeResolvedField[] {
+    const sourceFieldsById = this.sourceFieldsById();
+    const rows: EdgeResolvedField[] = [];
+
+    for (const edge of this.store.edges()) {
+      if (edge.toNodeId !== nodeId) {
+        continue;
+      }
+
+      for (const field of edge.fields) {
+        const source = sourceFieldsById.get(field.sourceNodeFieldId);
+        if (!source) {
+          continue;
+        }
+
+        rows.push({
+          source: 'edge',
+          edge,
+          field: { ...source, ...field, isPrimaryKey: edge.isIdentifying, isNullable: !edge.isMandatory },
         });
+      }
+    }
 
-      return [...direct, ...fromEdges].sort((a, b) => {
-        if (a.position !== b.position) {
-          return a.position - b.position;
-        }
-        if (a.source !== b.source) {
-          return a.source === 'direct' ? -1 : 1;
-        }
+    return rows;
+  }
 
-        const idA = a.field.fieldId ?? 0;
-        const idB = b.field.fieldId ?? 0;
-        return idA - idB;
-      });
+  private resolveUnifiedFields(fields: DataModelUnifiedField[], edgeFields: EdgeResolvedField[]): UnifiedResolvedField[] {
+    const edgeFieldsById = new Map(edgeFields.map(row => [row.field.fieldId, row]));
+
+    return fields.flatMap<UnifiedResolvedField>(field => {
+      const members = field.memberFieldIds
+        .map(id => edgeFieldsById.get(id))
+        .filter(member => member !== undefined)
+        .sort(this.compareFields);
+
+      return members.length ? [this.resolveUnifiedField(field, members)] : [];
     });
+  }
+
+  resolveUnifiedField(
+    { fieldId, name, position, sourceNodeFieldId }: Omit<DataModelUnifiedFieldInput, 'memberFieldIds'>,
+    members: EdgeResolvedField[],
+  ): UnifiedResolvedField {
+    const { typeId, typeParameters } = members[0].field;
+    return {
+      source: 'unified',
+      members,
+      field: {
+        fieldId,
+        name,
+        position,
+        sourceNodeFieldId,
+        typeId,
+        typeParameters,
+        isPrimaryKey: members.some(member => member.field.isPrimaryKey),
+        isNullable: members.every(member => member.field.isNullable),
+      },
+    };
+  }
+
+  private compareFields(a: ResolvedField, b: ResolvedField): number {
+    if (a.field.position !== b.field.position) {
+      return a.field.position - b.field.position;
+    }
+
+    const aIsEdge = a.source === 'edge';
+    const bIsEdge = b.source === 'edge';
+    if (aIsEdge !== bIsEdge) {
+      return aIsEdge ? 1 : -1;
+    }
+
+    return (a.field.fieldId ?? 0) - (b.field.fieldId ?? 0);
   }
 }

@@ -11,6 +11,7 @@ import { MatSelect } from '@angular/material/select';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
+import { deepEqual } from 'fast-equals';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { DataModelStore } from '../../data-model.store';
 import { DataModelEdgeCycleService } from '../../services/data-model-edge-cycle.service';
@@ -53,6 +54,11 @@ export class DataModelEdgeEditorComponent implements DataModelEditor {
 
   edgeModified = false;
 
+  private persistedProperties = computed(() => {
+    const { modelId, edgeId, type, isMandatory, isIdentifying } = this.edge();
+    return { modelId, edgeId, type, isMandatory, isIdentifying };
+  }, { equal: deepEqual });
+
   private fromNodeId = computed(() => this.edge().fromNodeId);
   private toNodeId = computed(() => this.edge().toNodeId);
   fromNodeName = computed(() => this.store.nodes().find(n => n.nodeId === this.fromNodeId())?.name ?? '');
@@ -72,13 +78,8 @@ export class DataModelEdgeEditorComponent implements DataModelEditor {
 
   constructor() {
     effect(() => {
-      const edge = this.edge();
-
-      this.form.reset({
-        type: edge.type,
-        isMandatory: edge.isMandatory,
-        isIdentifying: edge.isIdentifying,
-      });
+      const { type, isMandatory, isIdentifying } = this.persistedProperties();
+      this.form.reset({ type, isMandatory, isIdentifying });
 
       this.edgeModified = false;
     });

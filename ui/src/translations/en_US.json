@@ -246,7 +246,7 @@
     "ENTITY_RELATIONSHIP": {
       "PRIMARY_KEY": "Primary Key",
       "FOREIGN_KEY": "Foreign Key{count, plural, =1 {} other { '#'{position}}}",
-      "NO_FIELDS": "no fields"
+      "NO_FIELDS": "no {layer, select, logical {attributes} other {columns}}"
     },
     "EXPORT": {
       "LABEL": "Export",
@@ -396,7 +396,11 @@
         "DELETE_FIELD": "Delete {layer, select, logical {attribute} other {column}}",
         "GO_TO_EDGE": "Go to relationship",
         "FROM_EDGE": "From relationship",
-        "EDIT_EDGE_FIELD": "Edit {layer, select, logical {attribute} other {column}}"
+        "EDIT_EDGE_FIELD": "Edit {layer, select, logical {attribute} other {column}}",
+        "UNIFIED_FIELD": "Unified {layer, select, logical {attribute} other {column}}",
+        "UNIFY_WITH": "Unify with",
+        "RENAME_UNIFIED_FIELD": "Rename unified {layer, select, logical {attribute} other {column}}",
+        "SPLIT_FIELD": "Split {layer, select, logical {attribute} other {column}}"
       }
     },
     "EDGE_FIELD": {
@@ -416,7 +420,7 @@
       "IDENTIFYING_CYCLE_TOOLTIP": "Cannot mark this edge as identifying because it would create a cycle in identifying relationships.",
       "MANDATORY_LABEL": "Mandatory",
       "DELETE_TITLE": "Delete Relationship",
-      "DELETE_DESCRIPTION": "Are you sure you want to delete this relationship? It will also remove all of its fields that are inherited by {layer, select, logical {entities} other {tables}}."
+      "DELETE_DESCRIPTION": "Are you sure you want to delete this relationship? It will also remove all of its {layer, select, logical {attributes} other {columns}} that are inherited by {layer, select, logical {entities} other {tables}}."
     },
     "MODELER": {
       "ACTIONS": {
