@@ -30,9 +30,9 @@ import Canvas from 'diagram-js/lib/core/Canvas';
 import type { Connection, Element, ElementLike, Parent, Root, Shape } from 'diagram-js/lib/model/Types';
 import { getBBox } from 'diagram-js/lib/util/Elements';
 import { AngularHostContextModuleFactory } from './angular/angular-host-context.module';
-import GridSnappingModule from 'diagram-js/lib/features/grid-snapping';
 import type GridSnapping from 'diagram-js/lib/features/grid-snapping/GridSnapping';
 import { GridBackground, GridBackgroundModule } from './util/grid-background.module';
+import { GridControlledSnappingModule } from './util/grid-controlled-snapping.module';
 import EventBus from 'diagram-js/lib/core/EventBus';
 import { CroppingConnectionDockingModule } from './util/cropping-connection-docking.module';
 import { CropWaypointsAfterLayoutModule } from './util/crop-waypoints-after-layout.module';
@@ -82,7 +82,7 @@ export class DiagramHostComponent implements AfterViewInit, OnDestroy {
           BendpointsModule,
           ConnectionPreviewModule,
           GridBackgroundModule,
-          GridSnappingModule,
+          GridControlledSnappingModule,
           ModelingModule,
           MoveModule,
           MoveCanvasModule,
