@@ -1,6 +1,5 @@
 package dev.zemco.schemalens.tables
 
-import dev.zemco.schemalens.meta.models.TableRelationshipsMetadata
 import dev.zemco.schemalens.projects.Project
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -19,14 +18,14 @@ class TableRelationshipController(
     fun getRelationshipsOfTable(
         @PathVariable project: Project,
         @PathVariable tableName: String
-    ): ResponseEntity<TableRelationshipsMetadata> =
-        ResponseEntity.ofNullable(tableService.getRelationshipsOfTable(project, tableName))
+    ): ResponseEntity<TableRelationshipsDto> =
+        ResponseEntity.ofNullable(tableService.getRelationshipsOfTable(project, tableName)?.let { TableRelationshipsDto.from(it) })
 
     @GetMapping("table-relationships")
     fun getRelationshipsOfTables(
         @PathVariable project: Project,
         @RequestParam(required = true) tableNames: List<String>
-    ): ResponseEntity<TableRelationshipsMetadata> =
-        ResponseEntity.ofNullable(tableService.getRelationshipsOfTables(project, tableNames))
+    ): ResponseEntity<TableRelationshipsDto> =
+        ResponseEntity.ofNullable(tableService.getRelationshipsOfTables(project, tableNames)?.let { TableRelationshipsDto.from(it) })
 
 }
