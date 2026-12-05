@@ -63,6 +63,7 @@ export class DataModelEdgeEditorComponent implements DataModelEditor {
   private toNodeId = computed(() => this.edge().toNodeId);
   fromNodeName = computed(() => this.store.nodes().find(n => n.nodeId === this.fromNodeId())?.name ?? '');
   toNodeName = computed(() => this.store.nodes().find(n => n.nodeId === this.toNodeId())?.name ?? '');
+  isSelfRelationship = computed(() => this.fromNodeId() === this.toNodeId());
 
   private isIdentifyingValue = toSignal(this.form.controls.isIdentifying.valueChanges, {
     initialValue: this.form.controls.isIdentifying.value,
@@ -96,9 +97,10 @@ export class DataModelEdgeEditorComponent implements DataModelEditor {
 
     this.form.controls.isIdentifying.valueChanges.pipe(takeUntilDestroyed()).subscribe(isIdentifying => {
       const mandatory = this.form.controls.isMandatory;
+      const selfRelationship = this.isSelfRelationship();
 
-      if (isIdentifying) {
-        mandatory.setValue(true, { emitEvent: false });
+      if (isIdentifying || selfRelationship) {
+        mandatory.setValue(!selfRelationship, { emitEvent: false });
         mandatory.disable({ emitEvent: false });
       } else {
         mandatory.enable({ emitEvent: false });

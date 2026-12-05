@@ -432,6 +432,7 @@
       "IDENTIFYING_LABEL": "Identifying",
       "IDENTIFYING_CYCLE_TOOLTIP": "Cannot mark this edge as identifying because it would create a cycle in identifying relationships.",
       "MANDATORY_LABEL": "Mandatory",
+      "MANDATORY_SELF_RELATIONSHIP_TOOLTIP": "A relationship to the same {layer, select, logical {entity} other {table}} cannot be mandatory.",
       "DELETE_TITLE": "Delete Relationship",
       "DELETE_DESCRIPTION": "Are you sure you want to delete this relationship? It will also remove all of its {layer, select, logical {attributes} other {columns}} that are inherited by {layer, select, logical {entities} other {tables}}."
     },

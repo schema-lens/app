@@ -20,6 +20,15 @@
       stroke: mat.get-theme-color(t.$theme, surface);
       stroke-width: 1px;
     }
+
+    &.invalid-edge-drag {
+      display: block;
+
+      .djs-visual {
+        display: block;
+        fill: mat.get-theme-color(t.$theme, error);
+      }
+    }
   }
 
   .djs-snap-line {

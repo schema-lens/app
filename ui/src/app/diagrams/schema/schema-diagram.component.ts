@@ -17,7 +17,7 @@ import { AngularSelectionSupportModuleFactory } from '../angular/angular-selecti
 import { SchemaDiagramNodeComponent } from './node/schema-diagram-node.component';
 import { SchemaDiagramNodeModule } from './node/schema-diagram-node.module';
 import { NoMultiSelectModule } from '../util/no-multi-select.module';
-import { KeepSelectionOnReclickModule } from '../util/keep-selection-on-reclick.module';
+import { AngularKeepSelectionOnReclickModuleFactory } from '../angular/angular-keep-selection-on-reclick.module';
 import { EMPTY, Observable, switchMap } from 'rxjs';
 import {
   AddEdgePatch,
@@ -36,6 +36,7 @@ import { SchemaDiagramNode } from './model/schema-diagram-node.model';
 import { isNodeElement, SchemaDiagramNodeShape } from './node/schema-diagram-node.shape';
 import { SchemaDiagramEdge } from './model/schema-diagram-edge.model';
 import { isEdgeConnection, SchemaDiagramEdgeConnection } from './edge/schema-diagram-edge.connection';
+import { withRequestedPins } from '../connection/anchored-waypoint.model';
 import { DiagramLayoutService, LayoutEdge, LayoutNode } from '../diagram-layout.service';
 import { Connection, ElementLike } from 'diagram-js/lib/model/Types';
 import { isConnection } from 'diagram-js/lib/util/ModelUtil';
@@ -99,7 +100,11 @@ export class SchemaDiagramComponent implements AfterViewInit {
     SchemaDiagramNodeModule,
     SchemaDiagramEdgeModule,
     NoMultiSelectModule,
-    KeepSelectionOnReclickModule,
+    AngularKeepSelectionOnReclickModuleFactory.create(element => {
+      if (this.connectMode() && isNodeElement(element)) {
+        this.connectNodeShapes(element, element);
+      }
+    }),
   ];
 
   allModules = computed(() => [...this.MODULES, ...this.additionalModules()]);
@@ -200,23 +205,16 @@ export class SchemaDiagramComponent implements AfterViewInit {
       throw new Error('Node does not exist');
     }
 
-    const minDimensions = SchemaDiagramNodeComponent.estimateDimensions(node);
-    const width = Math.max(entry.shape.width, minDimensions.width);
-    const height = Math.max(entry.shape.height, minDimensions.height);
-    const dimensionsChanged = entry.shape.width !== width || entry.shape.height !== height;
+    const { shape } = entry;
+    shape.minDimensions = SchemaDiagramNodeComponent.estimateDimensions(node);
+    const width = Math.max(shape.width, shape.minDimensions.width);
+    const height = Math.max(shape.height, shape.minDimensions.height);
 
-    this.diagramHost().updateAll([entry.shape], {
-      [entry.shape.id]: { width, height, minDimensions },
-    });
-
-    if (dimensionsChanged) {
-      this.diagramHost().recropConnections([
-        ...(entry.shape.incoming ?? []),
-        ...(entry.shape.outgoing ?? []),
-      ]);
+    if (shape.width !== width || shape.height !== height) {
+      this.diagramHost().resizeShape(shape, { x: shape.x, y: shape.y, width, height });
     }
 
-    this.angularRenderer.setShapeInput(entry.shape, 'node', node);
+    this.angularRenderer.setShapeInput(shape, 'node', node);
     this.nodes[node.id] = { ...entry, node };
   }
 
@@ -325,12 +323,16 @@ export class SchemaDiagramComponent implements AfterViewInit {
     const newNode = newSelection.length === 1 && isNodeElement(newSelection[0]) ? newSelection[0] : null;
 
     if (oldNode && newNode && oldNode !== newNode) {
-      const fromNode = this.nodes[+oldNode.id.substring('node_'.length)]?.node;
-      const toNode = this.nodes[+newNode.id.substring('node_'.length)]?.node;
+      this.connectNodeShapes(oldNode, newNode);
+    }
+  }
 
-      if (fromNode && toNode) {
-        this.connectNodes.emit({ from: fromNode, to: toNode });
-      }
+  private connectNodeShapes(fromShape: SchemaDiagramNodeShape, toShape: SchemaDiagramNodeShape): void {
+    const fromNode = this.nodes[+fromShape.id.substring('node_'.length)]?.node;
+    const toNode = this.nodes[+toShape.id.substring('node_'.length)]?.node;
+
+    if (fromNode && toNode) {
+      this.connectNodes.emit({ from: fromNode, to: toNode });
     }
   }
 
@@ -394,7 +396,7 @@ export class SchemaDiagramComponent implements AfterViewInit {
         return [id, { x, y, width, height }];
       })),
       edges: Object.fromEntries(Object.entries(this.edges).map(([id, { connection }]) => {
-        return [id, { points: [...connection.waypoints] }];
+        return [id, { points: withRequestedPins(connection.waypoints) }];
       })),
     };
   }

@@ -1,4 +1,4 @@
-import { DataModelingContext } from "../data-model-context.state";
+import { DataModelingContext } from '../data-model-context.state';
 
 export type DataModelDiagramType = 'logical' | 'oracle';
 
@@ -41,5 +41,9 @@ export interface DataModelDiagramEdgePosition {
   points: {
     x: number;
     y: number;
+    anchor?: {
+      x: number;
+      y: number;
+    } | null;
   }[];
 }

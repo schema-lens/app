@@ -3,6 +3,7 @@ package dev.zemco.schemalens
 import dev.zemco.schemalens.auth.ResourceAccessDeniedException
 import dev.zemco.schemalens.backup.BackupAlreadyRunningException
 import dev.zemco.schemalens.modeling.edges.DataModelEdgeIdentifyingCycleException
+import dev.zemco.schemalens.modeling.edges.DataModelEdgeMandatorySelfRelationshipException
 import dev.zemco.schemalens.modeling.fields.FieldDataTypeParameterExistsException
 import dev.zemco.schemalens.modeling.fields.FieldDataTypeParameterUnknownException
 import dev.zemco.schemalens.modeling.fields.FieldNameInvalidException
@@ -45,6 +46,7 @@ class GlobalControllerAdvice {
         FieldDataTypeParameterExistsException::class,
         FieldDataTypeParameterUnknownException::class,
         DataModelEdgeIdentifyingCycleException::class,
+        DataModelEdgeMandatorySelfRelationshipException::class,
         BackupAlreadyRunningException::class,
     )
     fun handleConflictException(ex: RuntimeException) =

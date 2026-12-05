@@ -24,6 +24,7 @@ class DataModelEdgeServiceImpl(
         val fromNode = model.findNode(dto.fromNodeId)
         val toNode = model.findNode(dto.toNodeId)
 
+        checkMandatorySelfRelationship(dto.fromNodeId, dto.toNodeId, dto.isMandatory)
         if (dto.isIdentifying) {
             cascadeService.checkNoIdentifyingCycle(model, fromNode.id!!, toNode.id!!, excludeEdgeId = null)
         }
@@ -54,6 +55,7 @@ class DataModelEdgeServiceImpl(
     @Transactional
     override fun updateEdge(model: DataModel, edgeId: Long, dto: DataModelEdgeInputDto): DataModelModificationDto {
         val edge = model.findEdge(edgeId)
+        checkMandatorySelfRelationship(edge.fromNodeId, edge.toNodeId, dto.isMandatory)
         val wasIdentifying = edge.isIdentifying
 
         val requestedFields = dto.fields.orEmpty()
@@ -121,6 +123,12 @@ class DataModelEdgeServiceImpl(
             deletedEdgeIds = listOf(deletedEdgeId),
             visuallyStaleNodeIds = visuallyStaleNodeIds,
         )
+    }
+
+    private fun checkMandatorySelfRelationship(fromNodeId: Long, toNodeId: Long, isMandatory: Boolean) {
+        if (isMandatory && fromNodeId == toNodeId) {
+            throw DataModelEdgeMandatorySelfRelationshipException()
+        }
     }
 
     private fun persistUpdatedEdges(edge: DataModelEdge, cascade: CascadeChanges): DataModelModificationDto {
