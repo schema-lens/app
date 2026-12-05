@@ -13,7 +13,8 @@ export default {
       },
     ],
   },
-  transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$)'],
+  // diagram-js and its dependencies are published as ES modules only
+  transformIgnorePatterns: ['node_modules/(?!(diagram-js|didi|domify|min-dash|min-dom|path-intersection|tiny-svg)/|.*\\.mjs$)'],
   snapshotSerializers: [
     'jest-preset-angular/build/serializers/no-ng-attributes',
     'jest-preset-angular/build/serializers/ng-snapshot',

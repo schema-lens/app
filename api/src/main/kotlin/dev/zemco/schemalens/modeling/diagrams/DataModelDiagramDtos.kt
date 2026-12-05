@@ -15,6 +15,28 @@ data class DataModelDiagramNodeDto(
 data class DataModelDiagramEdgePointDto(
     val x: Double,
     val y: Double,
+    val anchor: DataModelDiagramEdgeAnchorDto? = null,
+) {
+    companion object {
+        fun from(point: DataModelDiagramEdge.Point): DataModelDiagramEdgePointDto =
+            DataModelDiagramEdgePointDto(
+                x = point.x,
+                y = point.y,
+                anchor = point.anchor?.let { DataModelDiagramEdgeAnchorDto(x = it.x, y = it.y) },
+            )
+    }
+
+    fun toEntity(): DataModelDiagramEdge.Point =
+        DataModelDiagramEdge.Point(
+            x = x,
+            y = y,
+            anchor = anchor?.let { DataModelDiagramEdge.Anchor(x = it.x, y = it.y) },
+        )
+}
+
+data class DataModelDiagramEdgeAnchorDto(
+    val x: Double,
+    val y: Double,
 )
 
 data class DataModelDiagramEdgeDto(
@@ -63,9 +85,7 @@ data class DataModelDiagramDto(
                 edges = diagram.edges.map {
                     DataModelDiagramEdgeDto(
                         edgeId = it.id.edgeId,
-                        points = it.points.map { point ->
-                            DataModelDiagramEdgePointDto(x = point.x, y = point.y)
-                        },
+                        points = it.points.map(DataModelDiagramEdgePointDto::from),
                     )
                 },
             )

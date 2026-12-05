@@ -84,7 +84,7 @@ class DataModelDiagramServiceImpl(
                 id = DataModelDiagramEdge.Id(diagramId = diagram.id ?: 0L, edgeId = edge.id!!),
                 diagram = diagram,
                 edge = edge,
-                points = it.points.map { point -> DataModelDiagramEdge.Point(point.x, point.y) },
+                points = it.points.map(DataModelDiagramEdgePointDto::toEntity),
             )
         })
     }

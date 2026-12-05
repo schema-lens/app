@@ -45,7 +45,8 @@ class DataModelDiagramEdge(
         var edgeId: Long,
     )
 
-    data class Point(val x: Double, val y: Double)
+    data class Point(val x: Double, val y: Double, val anchor: Anchor? = null)
+    data class Anchor(val x: Double, val y: Double)
 
     @Converter
     class PointsConverter : AttributeConverter<List<Point>, String> {

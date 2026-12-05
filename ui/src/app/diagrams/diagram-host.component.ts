@@ -18,6 +18,7 @@ import Diagram from 'diagram-js';
 import BendpointsModule from 'diagram-js/lib/features/bendpoints';
 import ConnectionPreviewModule from 'diagram-js/lib/features/connection-preview';
 import ModelingModule from 'diagram-js/lib/features/modeling';
+import Modeling from 'diagram-js/lib/features/modeling/Modeling';
 import MoveModule from 'diagram-js/lib/features/move';
 import MoveCanvasModule from 'diagram-js/lib/navigation/movecanvas';
 import ResizeModule from 'diagram-js/lib/features/resize';
@@ -35,8 +36,8 @@ import { GridBackground, GridBackgroundModule } from './util/grid-background.mod
 import { GridControlledSnappingModule } from './util/grid-controlled-snapping.module';
 import EventBus from 'diagram-js/lib/core/EventBus';
 import { CroppingConnectionDockingModule } from './util/cropping-connection-docking.module';
-import { CropWaypointsAfterLayoutModule } from './util/crop-waypoints-after-layout.module';
-import type { Point } from 'diagram-js/lib/util/Types';
+import { cropWaypoints, CropWaypointsAfterLayoutModule } from './util/crop-waypoints-after-layout.module';
+import type { Point, Rect } from 'diagram-js/lib/util/Types';
 import Selection from 'diagram-js/lib/features/selection/Selection';
 import BaseLayouter from 'diagram-js/lib/layout/BaseLayouter';
 import ConnectionDocking from 'diagram-js/lib/layout/ConnectionDocking';
@@ -64,6 +65,7 @@ export class DiagramHostComponent implements AfterViewInit, OnDestroy {
   private selection: Selection = null!;
   private layouter: BaseLayouter = null!;
   private connectionDocking: ConnectionDocking = null!;
+  private modeling: Modeling = null!;
 
   private elementRef = inject(ElementRef);
   private viewContainerRef = inject(ViewContainerRef);
@@ -109,6 +111,7 @@ export class DiagramHostComponent implements AfterViewInit, OnDestroy {
       this.selection = this.diagram.get<Selection>('selection');
       this.layouter = this.diagram.get<BaseLayouter>('layouter');
       this.connectionDocking = this.diagram.get<ConnectionDocking>('connectionDocking');
+      this.modeling = this.diagram.get<Modeling>('modeling');
 
       this.eventBus.on('elements.changed', 100, (_event, { elements }: { elements: ElementLike[] }) => {
         this.ngZone.run(() => this.elementsChanged.emit(elements));
@@ -166,9 +169,8 @@ export class DiagramHostComponent implements AfterViewInit, OnDestroy {
       }
 
       const template = { ...connection, source: from, target: to, parent };
-      template.waypoints ??= this.layouter.layoutConnection(template as Connection);
-      template.waypoints = this.connectionDocking.getCroppedWaypoints(template as Connection);
-      template.waypoints.forEach(point => delete (point as Point & { original?: Point }).original);
+      template.waypoints = this.layouter.layoutConnection(template as Connection);
+      template.waypoints = cropWaypoints(this.connectionDocking, template as Connection);
 
       const createdConnection = this.elementFactory.createConnection(template);
       this.canvas.addConnection(createdConnection);
@@ -185,20 +187,8 @@ export class DiagramHostComponent implements AfterViewInit, OnDestroy {
     });
   }
 
-  recropConnections(connections: Connection[]): void {
-    if (connections.length === 0) {
-      return;
-    }
-
-    this.runInDiagramContext(() => {
-      connections.forEach(connection => {
-        const cropped = this.connectionDocking.getCroppedWaypoints(connection);
-        cropped.forEach(point => delete point.original);
-        connection.waypoints = cropped;
-      });
-
-      this.eventBus.fire('elements.changed', { elements: [...connections] });
-    });
+  resizeShape(shape: Shape, bounds: Rect): void {
+    this.runInDiagramContext(() => this.modeling.resizeShape(shape, bounds));
   }
 
   removeShape(shape: Shape): void {

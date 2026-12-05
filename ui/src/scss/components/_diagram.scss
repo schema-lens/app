@@ -18,6 +18,7 @@
 .djs-segment-dragger {
   .djs-visual {
     display: none;
+    pointer-events: none;
   }
 
   &:hover .djs-visual {

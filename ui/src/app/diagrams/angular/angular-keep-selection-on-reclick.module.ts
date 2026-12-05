@@ -1,3 +1,4 @@
+import type { NgZone } from '@angular/core';
 import type EventBus from 'diagram-js/lib/core/EventBus';
 import type Selection from 'diagram-js/lib/features/selection/Selection';
 import type Canvas from 'diagram-js/lib/core/Canvas';
@@ -12,10 +13,12 @@ interface ElementClickEvent extends MouseEvent {
   stopPropagation(): void;
 }
 
-export class KeepSelectionOnReclickHandler {
-  static readonly $inject = ['eventBus', 'selection', 'canvas'];
+type ReclickHandler = (element: ElementLike) => void;
 
-  constructor(eventBus: EventBus, selection: Selection, canvas: Canvas) {
+export class KeepSelectionOnReclickHandler {
+  static readonly $inject = ['eventBus', 'selection', 'canvas', 'reclickHandler', 'ngZone'];
+
+  constructor(eventBus: EventBus, selection: Selection, canvas: Canvas, onReclick: ReclickHandler, ngZone: NgZone) {
     eventBus.on('element.click', HIGH_PRIORITY, (event: ElementClickEvent) => {
       if (!isPrimaryButton(event) || hasSecondaryModifier(event)) {
         return;
@@ -29,12 +32,19 @@ export class KeepSelectionOnReclickHandler {
       const selected = selection.get();
       if (selected.length === 1 && selected[0] === element) {
         event.stopPropagation();
+        ngZone.run(() => onReclick(element));
       }
     });
   }
 }
 
-export const KeepSelectionOnReclickModule = {
-  __init__: ['keepSelectionOnReclick'],
-  keepSelectionOnReclick: ['type', KeepSelectionOnReclickHandler],
-} satisfies ModuleDeclaration;
+export class AngularKeepSelectionOnReclickModuleFactory {
+
+  static create(onReclick: ReclickHandler): ModuleDeclaration {
+    return {
+      __init__: ['keepSelectionOnReclick'],
+      keepSelectionOnReclick: ['type', KeepSelectionOnReclickHandler],
+      reclickHandler: ['value', onReclick],
+    };
+  }
+}
