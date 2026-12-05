@@ -1,20 +1,6 @@
 package dev.zemco.schemalens.meta.models
 
-import com.fasterxml.jackson.annotation.JsonSubTypes
-import com.fasterxml.jackson.annotation.JsonTypeInfo
-
-@JsonTypeInfo(
-    use = JsonTypeInfo.Id.NAME,
-    include = JsonTypeInfo.As.PROPERTY,
-    property = "type"
-)
-@JsonSubTypes(value = [
-    JsonSubTypes.Type(value = PrimaryKeyConstraintMetadata::class, name = "PRIMARY_KEY"),
-    JsonSubTypes.Type(value = ForeignKeyConstraintMetadata::class, name = "FOREIGN_KEY"),
-    JsonSubTypes.Type(value = UniqueConstraintMetadata::class, name = "UNIQUE"),
-    JsonSubTypes.Type(value = CheckConstraintMetadata::class, name = "CHECK"),
-])
-abstract class ConstraintMetadata {
+sealed class ConstraintMetadata {
     abstract val name: String
     abstract val columnNames: List<String>
     abstract val enabled: Boolean

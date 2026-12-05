@@ -1,6 +1,5 @@
 package dev.zemco.schemalens.tables
 
-import dev.zemco.schemalens.meta.models.TableMetadata
 import dev.zemco.schemalens.projects.Project
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -19,8 +18,8 @@ class TableController(
         tableService.getTableList(project)
 
     @GetMapping("{tableName}")
-    fun tableDetail(@PathVariable project: Project, @PathVariable tableName: String): ResponseEntity<TableMetadata> =
-        ResponseEntity.ofNullable(tableService.getTableDetails(project, tableName))
+    fun tableDetail(@PathVariable project: Project, @PathVariable tableName: String): ResponseEntity<TableDto> =
+        ResponseEntity.ofNullable(tableService.getTableDetails(project, tableName)?.let { TableDto.from(it) })
 
     @GetMapping("{tableName}/ddl", produces = ["application/sql"])
     fun generateDdl(@PathVariable project: Project, @PathVariable tableName: String): ResponseEntity<String> =
