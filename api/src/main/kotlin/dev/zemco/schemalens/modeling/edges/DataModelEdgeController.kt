@@ -1,8 +1,8 @@
 package dev.zemco.schemalens.modeling.edges
 
 import dev.zemco.schemalens.modeling.fields.DataModelEdgeReferencedFieldsImmutableException
-import dev.zemco.schemalens.modeling.models.DataModel
 import dev.zemco.schemalens.modeling.models.DataModelModificationDto
+import dev.zemco.schemalens.modeling.models.OwnedDataModel
 import dev.zemco.schemalens.validation.OnCreate
 import dev.zemco.schemalens.validation.OnUpdate
 import org.springframework.http.HttpStatus
@@ -26,25 +26,25 @@ class DataModelEdgeController(
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     fun createEdge(
-        @PathVariable model: DataModel,
+        @PathVariable model: OwnedDataModel,
         @RequestBody @Validated(OnCreate::class) dto: DataModelEdgeInputDto,
-    ): DataModelModificationDto = edgeService.createEdge(model, dto)
+    ): DataModelModificationDto = edgeService.createEdge(model.id, dto)
 
     @PutMapping("/{edgeId}")
     fun updateEdge(
-        @PathVariable model: DataModel,
+        @PathVariable model: OwnedDataModel,
         @PathVariable edgeId: Long,
         @RequestBody @Validated(OnUpdate::class) dto: DataModelEdgeInputDto,
     ): ResponseEntity<DataModelModificationDto> =
         try {
-            ResponseEntity.ok(edgeService.updateEdge(model, edgeId, dto))
+            ResponseEntity.ok(edgeService.updateEdge(model.id, edgeId, dto))
         } catch (_: DataModelEdgeReferencedFieldsImmutableException) {
             ResponseEntity.badRequest().build()
         }
 
     @DeleteMapping("/{edgeId}")
     fun deleteEdge(
-        @PathVariable model: DataModel,
+        @PathVariable model: OwnedDataModel,
         @PathVariable edgeId: Long,
-    ): DataModelModificationDto = edgeService.deleteEdge(model, edgeId)
+    ): DataModelModificationDto = edgeService.deleteEdge(model.id, edgeId)
 }

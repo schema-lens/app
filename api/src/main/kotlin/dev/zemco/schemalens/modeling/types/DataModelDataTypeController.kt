@@ -1,6 +1,6 @@
 package dev.zemco.schemalens.modeling.types
 
-import dev.zemco.schemalens.modeling.models.DataModel
+import dev.zemco.schemalens.modeling.models.OwnedDataModel
 import dev.zemco.schemalens.validation.OnCreate
 import dev.zemco.schemalens.validation.OnUpdate
 import org.springframework.http.HttpStatus
@@ -15,23 +15,23 @@ class DataModelDataTypeController(
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     fun createDataType(
-        @PathVariable model: DataModel,
+        @PathVariable model: OwnedDataModel,
         @RequestBody @Validated(OnCreate::class) dto: DataModelDataTypeInputDto
-    ): DataModelDataTypeDto = service.createDataType(model, dto)
+    ): DataModelDataTypeDto = service.createDataType(model.id, dto)
 
     @PutMapping("/{typeId}")
     fun updateDataType(
-        @PathVariable model: DataModel,
+        @PathVariable model: OwnedDataModel,
         @PathVariable typeId: Long,
         @RequestBody @Validated(OnUpdate::class) dto: DataModelDataTypeInputDto
-    ): DataModelDataTypeDto = service.updateDataType(model, typeId, dto)
+    ): DataModelDataTypeDto = service.updateDataType(model.id, typeId, dto)
 
     @DeleteMapping("/{typeId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun deleteDataType(
-        @PathVariable model: DataModel,
+        @PathVariable model: OwnedDataModel,
         @PathVariable typeId: Long
     ) {
-        service.deleteDataType(model, typeId)
+        service.deleteDataType(model.id, typeId)
     }
 }

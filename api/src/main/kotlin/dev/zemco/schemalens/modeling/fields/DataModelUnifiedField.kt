@@ -7,9 +7,12 @@ import jakarta.persistence.FetchType
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.OneToMany
+import org.hibernate.annotations.OnDelete
+import org.hibernate.annotations.OnDeleteAction
 
 @Entity
 @DiscriminatorValue("U")
+@OnDelete(action = OnDeleteAction.CASCADE)
 class DataModelUnifiedField(
     id: Long? = null,
     nodeId: Long,

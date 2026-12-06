@@ -21,8 +21,8 @@ class DataModelController(
     }
 
     @GetMapping("/{model}")
-    fun getModel(@PathVariable model: DataModel): DataModelDetailsDto =
-        service.getModelDetails(model)
+    fun getModel(@PathVariable model: OwnedDataModel): DataModelDetailsDto =
+        service.getModelDetails(model.id)
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -33,13 +33,13 @@ class DataModelController(
 
     @PutMapping("/{model}")
     fun updateModel(
-        @PathVariable model: DataModel,
+        @PathVariable model: OwnedDataModel,
         @RequestBody @Validated(OnUpdate::class) dto: DataModelInputDto
-    ): DataModelDto = service.updateModel(model, dto)
+    ): DataModelDto = service.updateModel(model.id, dto)
     
     @DeleteMapping("/{model}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    fun deleteModel(@PathVariable model: DataModel) {
-        service.deleteModel(model.id!!)
+    fun deleteModel(@PathVariable model: OwnedDataModel) {
+        service.deleteModel(model.id)
     }
 }

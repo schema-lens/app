@@ -1,36 +1,40 @@
 package dev.zemco.schemalens.modeling.types
 
-import dev.zemco.schemalens.modeling.models.DataModel
+import dev.zemco.schemalens.modeling.models.DataModelAccess
+import dev.zemco.schemalens.modeling.models.DataModelLoader
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 @Service
 class DataModelDataTypeServiceImpl(
+    private val modelLoader: DataModelLoader,
     private val dataTypeRepository: DataModelDataTypeRepository,
     private val oracleService: DataModelDataTypeOracleService,
     private val parameterService: DataModelDataTypeParameterService,
 ) : DataModelDataTypeService {
 
     @Transactional
-    override fun createDataType(model: DataModel, dto: DataModelDataTypeInputDto): DataModelDataTypeDto {
-        val modelId = model.id!!
+    override fun createDataType(modelId: Long, dto: DataModelDataTypeInputDto): DataModelDataTypeDto {
+        val model = modelLoader.loadTree(modelId, DataModelAccess.WRITE)
         val normalizedName = dto.name.trim()
 
         if (model.findDataTypeByNameOrNull(normalizedName) != null) {
             throw DataTypeExistsException(normalizedName)
         }
 
-        val dataType = DataModelDataType(
+        val dataType = dataTypeRepository.save(DataModelDataType(
             modelId = modelId,
             model = model,
             name = normalizedName,
-        )
+        ))
+        model.dataTypes.add(dataType)
 
-        return dataTypeRepository.save(dataType).syncAndMap(dto)
+        return dataType.syncAndMap(dto)
     }
 
     @Transactional
-    override fun updateDataType(model: DataModel, typeId: Long, dto: DataModelDataTypeInputDto): DataModelDataTypeDto {
+    override fun updateDataType(modelId: Long, typeId: Long, dto: DataModelDataTypeInputDto): DataModelDataTypeDto {
+        val model = modelLoader.loadTree(modelId, DataModelAccess.WRITE)
         val normalizedName = dto.name.trim()
         val dataType = model.findDataType(typeId)
         val existingType = model.findDataTypeByNameOrNull(normalizedName)
@@ -41,17 +45,19 @@ class DataModelDataTypeServiceImpl(
 
         dataType.name = normalizedName
 
-        return dataTypeRepository.save(dataType).syncAndMap(dto)
+        return dataType.syncAndMap(dto)
     }
 
     @Transactional
-    override fun deleteDataType(model: DataModel, typeId: Long) {
+    override fun deleteDataType(modelId: Long, typeId: Long) {
+        val model = modelLoader.loadTree(modelId, DataModelAccess.WRITE)
         val dataType = model.findDataType(typeId)
 
         if (model.nodes.any { node -> node.nodeFields.any { it.typeId == typeId } }) {
             throw DataTypeInUseException(typeId)
         }
 
+        model.dataTypes.remove(dataType)
         dataTypeRepository.delete(dataType)
     }
 

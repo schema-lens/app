@@ -1,6 +1,6 @@
 package dev.zemco.schemalens.modeling.diagrams
 
-import dev.zemco.schemalens.modeling.models.DataModel
+import dev.zemco.schemalens.modeling.models.OwnedDataModel
 import dev.zemco.schemalens.validation.OnCreate
 import dev.zemco.schemalens.validation.OnUpdate
 import org.springframework.http.HttpStatus
@@ -22,35 +22,35 @@ class DataModelDiagramController(
 ) {
 
     @GetMapping
-    fun getAllDiagrams(@PathVariable model: DataModel): List<DataModelDiagramSimpleDto> =
-        diagramService.getAllDiagrams(model)
+    fun getAllDiagrams(@PathVariable model: OwnedDataModel): List<DataModelDiagramSimpleDto> =
+        diagramService.getAllDiagrams(model.id)
 
     @GetMapping("/{diagramId}")
     fun getDiagram(
-        @PathVariable model: DataModel,
+        @PathVariable model: OwnedDataModel,
         @PathVariable diagramId: Long,
-    ): DataModelDiagramDto = diagramService.getDiagram(model, diagramId)
+    ): DataModelDiagramDto = diagramService.getDiagram(model.id, diagramId)
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     fun createDiagram(
-        @PathVariable model: DataModel,
+        @PathVariable model: OwnedDataModel,
         @RequestBody @Validated(OnCreate::class) dto: DataModelDiagramInputDto,
-    ): DataModelDiagramDto = diagramService.createDiagram(model, dto)
+    ): DataModelDiagramDto = diagramService.createDiagram(model.id, dto)
 
     @PutMapping("/{diagramId}")
     fun updateDiagram(
-        @PathVariable model: DataModel,
+        @PathVariable model: OwnedDataModel,
         @PathVariable diagramId: Long,
         @RequestBody @Validated(OnUpdate::class) dto: DataModelDiagramInputDto,
-    ): DataModelDiagramDto = diagramService.updateDiagram(model, diagramId, dto)
+    ): DataModelDiagramDto = diagramService.updateDiagram(model.id, diagramId, dto)
 
     @DeleteMapping("/{diagramId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun deleteDiagram(
-        @PathVariable model: DataModel,
+        @PathVariable model: OwnedDataModel,
         @PathVariable diagramId: Long,
     ) {
-        diagramService.deleteDiagram(model, diagramId)
+        diagramService.deleteDiagram(model.id, diagramId)
     }
 }

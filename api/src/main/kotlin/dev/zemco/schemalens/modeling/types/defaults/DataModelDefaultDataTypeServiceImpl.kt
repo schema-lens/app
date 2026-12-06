@@ -19,7 +19,7 @@ class DataModelDefaultDataTypeServiceImpl(
 
     @Transactional(readOnly = true)
     override fun getDataTypes(): List<AdminDataTypeDto> =
-        repository.findAll().sortedBy { it.name.uppercase() }.map { it.toDto() }
+        repository.findAllWithDetailsBy().sortedBy { it.name.uppercase() }.map { it.toDto() }
 
     @Transactional
     override fun createDataType(dto: AdminDataTypeInputDto): AdminDataTypeDto {
@@ -31,7 +31,7 @@ class DataModelDefaultDataTypeServiceImpl(
 
         val type = repository.save(DataModelDefaultDataType(name = name))
         type.sync(dto)
-        return repository.save(type).toDto()
+        return type.toDto()
     }
 
     @Transactional
@@ -45,7 +45,7 @@ class DataModelDefaultDataTypeServiceImpl(
 
         type.name = name
         type.sync(dto)
-        return repository.save(type).toDto()
+        return type.toDto()
     }
 
     @Transactional

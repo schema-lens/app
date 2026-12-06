@@ -10,9 +10,12 @@ import jakarta.persistence.FetchType
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.OneToMany
+import org.hibernate.annotations.OnDelete
+import org.hibernate.annotations.OnDeleteAction
 
 @Entity
 @DiscriminatorValue("N")
+@OnDelete(action = OnDeleteAction.CASCADE)
 class DataModelNodeField(
     id: Long? = null,
     nodeId: Long,
@@ -35,5 +38,6 @@ class DataModelNodeField(
     position: Short,
 
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "field", cascade = [CascadeType.ALL], orphanRemoval = true)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     var typeParameters: MutableSet<DataModelFieldDataTypeParameter> = mutableSetOf(),
 ) : DataModelField(id, nodeId, node, name, position)

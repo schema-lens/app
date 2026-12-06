@@ -1,8 +1,8 @@
 package dev.zemco.schemalens.modeling.nodes
 
 import dev.zemco.schemalens.modeling.fields.DataModelNodeFieldEditRequestInvalidException
-import dev.zemco.schemalens.modeling.models.DataModel
 import dev.zemco.schemalens.modeling.models.DataModelModificationDto
+import dev.zemco.schemalens.modeling.models.OwnedDataModel
 import dev.zemco.schemalens.validation.OnCreate
 import dev.zemco.schemalens.validation.OnUpdate
 import org.springframework.http.HttpStatus
@@ -26,25 +26,25 @@ class DataModelNodeController(
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     fun createNode(
-        @PathVariable model: DataModel,
+        @PathVariable model: OwnedDataModel,
         @RequestBody @Validated(OnCreate::class) dto: DataModelNodeDefinitionInputDto,
-    ): DataModelNodeDto = service.createNode(model, dto)
+    ): DataModelNodeDto = service.createNode(model.id, dto)
 
     @PutMapping("/{nodeId}/definition")
     fun updateNodeDefinition(
-        @PathVariable model: DataModel,
+        @PathVariable model: OwnedDataModel,
         @PathVariable nodeId: Long,
         @RequestBody @Validated(OnUpdate::class) dto: DataModelNodeDefinitionInputDto,
     ): ResponseEntity<DataModelModificationDto> =
         try {
-            ResponseEntity.ok(service.updateNodeDefinition(model, nodeId, dto))
+            ResponseEntity.ok(service.updateNodeDefinition(model.id, nodeId, dto))
         } catch (_: DataModelNodeFieldEditRequestInvalidException) {
             ResponseEntity.badRequest().build()
         }
 
     @DeleteMapping("/{nodeId}")
     fun deleteNode(
-        @PathVariable model: DataModel,
+        @PathVariable model: OwnedDataModel,
         @PathVariable nodeId: Long,
-    ): DataModelModificationDto = service.deleteNode(model, nodeId)
+    ): DataModelModificationDto = service.deleteNode(model.id, nodeId)
 }

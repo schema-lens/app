@@ -1,44 +1,15 @@
 package dev.zemco.schemalens.modeling.models
 
 import org.springframework.data.jpa.repository.JpaRepository
-import org.springframework.data.jpa.repository.EntityGraph
+import org.springframework.data.jpa.repository.Modifying
+import org.springframework.data.jpa.repository.Query
 
 interface DataModelRepository : JpaRepository<DataModel, Long> {
     fun findAllByOwnerId(ownerId: Long): List<DataModel>
 
-    @EntityGraph(attributePaths = [
-        "dataTypes",
-        "dataTypes.oracle",
-        "dataTypes.parameters",
-        "nodes",
-        "nodes.nodeFields",
-        "nodes.nodeFields.type",
-        "nodes.nodeFields.type.parameters",
-        "nodes.nodeFields.typeParameters",
-        "nodes.unifiedFields",
-        "nodes.unifiedFields.sourceNodeField",
-        "nodes.unifiedFields.members",
-        "edges",
-        "edges.fields",
-        "diagrams",
-    ])
-    fun findModelTreeById(id: Long): DataModel?
+    fun existsByIdAndOwnerId(id: Long, ownerId: Long): Boolean
 
-    @EntityGraph(attributePaths = [
-        "dataTypes",
-        "dataTypes.oracle",
-        "dataTypes.parameters",
-        "nodes",
-        "nodes.nodeFields",
-        "nodes.nodeFields.type",
-        "nodes.nodeFields.type.parameters",
-        "nodes.nodeFields.typeParameters",
-        "nodes.unifiedFields",
-        "nodes.unifiedFields.sourceNodeField",
-        "nodes.unifiedFields.members",
-        "edges",
-        "edges.fields",
-        "diagrams",
-    ])
-    fun findModelTreeByIdAndOwnerId(id: Long, ownerId: Long): DataModel?
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("delete from DataModel m where m.id = ?1")
+    fun bulkDeleteById(id: Long): Int
 }

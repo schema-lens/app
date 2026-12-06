@@ -1,6 +1,5 @@
 package dev.zemco.schemalens.modeling.nodes
 
-import dev.zemco.schemalens.modeling.edges.DataModelEdge
 import dev.zemco.schemalens.modeling.fields.DataModelField
 import dev.zemco.schemalens.modeling.fields.DataModelNodeField
 import dev.zemco.schemalens.modeling.fields.DataModelUnifiedField
@@ -16,6 +15,8 @@ import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.OneToMany
 import jakarta.validation.constraints.NotBlank
+import org.hibernate.annotations.OnDelete
+import org.hibernate.annotations.OnDeleteAction
 
 @Entity
 class DataModelNode(
@@ -36,16 +37,12 @@ class DataModelNode(
     var name: String,
 
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "node", orphanRemoval = true, cascade = [CascadeType.ALL])
+    @OnDelete(action = OnDeleteAction.CASCADE)
     var nodeFields: MutableSet<DataModelNodeField> = mutableSetOf(),
 
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "node", orphanRemoval = true, cascade = [CascadeType.ALL])
+    @OnDelete(action = OnDeleteAction.CASCADE)
     var unifiedFields: MutableSet<DataModelUnifiedField> = mutableSetOf(),
-
-    @OneToMany(fetch = FetchType.LAZY, mappedBy = "fromNode", cascade = [CascadeType.REMOVE], orphanRemoval = true)
-    var outgoingEdges: MutableSet<DataModelEdge> = mutableSetOf(),
-
-    @OneToMany(fetch = FetchType.LAZY, mappedBy = "toNode", cascade = [CascadeType.REMOVE], orphanRemoval = true)
-    var incomingEdges: MutableSet<DataModelEdge> = mutableSetOf(),
 )
 
 internal fun DataModelNode.fieldsAwaitingInsert(): Sequence<DataModelField> =
