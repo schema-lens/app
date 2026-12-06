@@ -1,26 +1,32 @@
 package dev.zemco.schemalens.modeling.edges
 
+import dev.zemco.schemalens.modeling.diagrams.removeEdgesFromLoadedDiagrams
 import dev.zemco.schemalens.modeling.fields.DataModelEdgeReferencedFieldsImmutableException
 import dev.zemco.schemalens.modeling.fields.validateNodeFieldNames
 import dev.zemco.schemalens.modeling.models.CascadeChanges
-import dev.zemco.schemalens.modeling.models.DataModel
+import dev.zemco.schemalens.modeling.models.DataModelAccess
 import dev.zemco.schemalens.modeling.models.DataModelCascadeService
 import dev.zemco.schemalens.modeling.models.DataModelEdgeCascadeMutationService
+import dev.zemco.schemalens.modeling.models.DataModelLoader
 import dev.zemco.schemalens.modeling.models.DataModelModificationDto
 import dev.zemco.schemalens.modeling.nodes.DataModelNodeDto
+import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 @Service
 class DataModelEdgeServiceImpl(
+    private val modelLoader: DataModelLoader,
     private val cascadeService: DataModelCascadeService,
     private val edgeRepository: DataModelEdgeRepository,
     private val edgeCascadeMutationService: DataModelEdgeCascadeMutationService,
     private val edgeWriteService: DataModelEdgeWriteService,
+    private val entityManager: EntityManager,
 ) : DataModelEdgeService {
 
     @Transactional
-    override fun createEdge(model: DataModel, dto: DataModelEdgeInputDto): DataModelModificationDto {
+    override fun createEdge(modelId: Long, dto: DataModelEdgeInputDto): DataModelModificationDto {
+        val model = modelLoader.loadTree(modelId, DataModelAccess.WRITE)
         val fromNode = model.findNode(dto.fromNodeId)
         val toNode = model.findNode(dto.toNodeId)
 
@@ -53,7 +59,8 @@ class DataModelEdgeServiceImpl(
     }
 
     @Transactional
-    override fun updateEdge(model: DataModel, edgeId: Long, dto: DataModelEdgeInputDto): DataModelModificationDto {
+    override fun updateEdge(modelId: Long, edgeId: Long, dto: DataModelEdgeInputDto): DataModelModificationDto {
+        val model = modelLoader.loadTree(modelId, DataModelAccess.WRITE)
         val edge = model.findEdge(edgeId)
         checkMandatorySelfRelationship(edge.fromNodeId, edge.toNodeId, dto.isMandatory)
         val wasIdentifying = edge.isIdentifying
@@ -100,13 +107,15 @@ class DataModelEdgeServiceImpl(
     }
 
     @Transactional
-    override fun deleteEdge(model: DataModel, edgeId: Long): DataModelModificationDto {
+    override fun deleteEdge(modelId: Long, edgeId: Long): DataModelModificationDto {
+        val model = modelLoader.loadTree(modelId, DataModelAccess.WRITE)
         val edge = model.findEdge(edgeId)
         val deletedEdgeId = edge.id!!
         val wasIdentifying = edge.isIdentifying
         val toNodeId = edge.toNodeId
 
         model.edges.removeIf { it.id == deletedEdgeId }
+        model.removeEdgesFromLoadedDiagrams(listOf(deletedEdgeId)).forEach(entityManager::remove)
         edgeRepository.delete(edge)
 
         val cascade = edgeCascadeMutationService.collectCascadeEdgesAndSync(

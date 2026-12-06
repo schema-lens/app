@@ -4,23 +4,19 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 @Service
-class DataModelDataTypeOracleServiceImpl(
-    private val repository: DataModelDataTypeOracleRepository,
-) : DataModelDataTypeOracleService {
+class DataModelDataTypeOracleServiceImpl : DataModelDataTypeOracleService {
 
     @Transactional
     override fun syncOracle(dataType: DataModelDataType, mappings: List<DataModelDataTypeMappingDto>) {
-        val typeId = dataType.id ?: return
-
         val requestedMapping = findRequestedOracleMapping(mappings) ?: run {
-            removeOracleMapping(dataType, typeId)
+            dataType.oracle = null
             return
         }
 
         val physical = normalizePhysicalDataType(requestedMapping)
         val checkConstraint = requestedMapping.checkConstraint.normalizeCheckConstraint()
 
-        val oracle = repository.findByTypeId(typeId)?.apply {
+        dataType.oracle = dataType.oracle?.apply {
             this.physical = physical
             this.checkConstraint = checkConstraint
         } ?: DataModelDataTypeOracle(
@@ -28,15 +24,6 @@ class DataModelDataTypeOracleServiceImpl(
             physical = physical,
             checkConstraint = checkConstraint,
         )
-
-        dataType.oracle = repository.save(oracle)
-    }
-
-    private fun removeOracleMapping(dataType: DataModelDataType, typeId: Long) {
-        if (dataType.oracle != null) {
-            repository.deleteByTypeId(typeId)
-            dataType.oracle = null
-        }
     }
 
     private fun findRequestedOracleMapping(mappings: List<DataModelDataTypeMappingDto>): DataModelDataTypeMappingDto? {

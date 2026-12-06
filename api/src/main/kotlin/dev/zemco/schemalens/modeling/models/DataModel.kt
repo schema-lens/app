@@ -64,6 +64,12 @@ class DataModel(
     fun findEdge(edgeId: Long): DataModelEdge =
         findEdgeOrNull(edgeId) ?: throw ResourceNotFoundException.withId("Edge", edgeId)
 
+    fun findDiagramOrNull(diagramId: Long): DataModelDiagram? =
+        diagrams.firstOrNull { it.id == diagramId }
+
+    fun findDiagram(diagramId: Long): DataModelDiagram =
+        findDiagramOrNull(diagramId) ?: throw ResourceNotFoundException.withId("Diagram", diagramId)
+
     fun findDataTypeOrNull(typeId: Long): DataModelDataType? =
         dataTypes.firstOrNull { it.id == typeId }
 

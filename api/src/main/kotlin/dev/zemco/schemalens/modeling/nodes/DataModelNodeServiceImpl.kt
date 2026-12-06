@@ -1,5 +1,7 @@
 package dev.zemco.schemalens.modeling.nodes
 
+import dev.zemco.schemalens.modeling.diagrams.removeEdgesFromLoadedDiagrams
+import dev.zemco.schemalens.modeling.diagrams.removeNodesFromLoadedDiagrams
 import dev.zemco.schemalens.modeling.edges.DataModelEdge
 import dev.zemco.schemalens.modeling.edges.DataModelEdgeDto
 import dev.zemco.schemalens.modeling.edges.DataModelEdgeWriteService
@@ -15,8 +17,10 @@ import dev.zemco.schemalens.modeling.fields.validateFieldNames
 import dev.zemco.schemalens.modeling.fields.validateNodeFieldNames
 import dev.zemco.schemalens.modeling.models.CascadeChanges
 import dev.zemco.schemalens.modeling.models.DataModel
+import dev.zemco.schemalens.modeling.models.DataModelAccess
 import dev.zemco.schemalens.modeling.models.DataModelCascadeService
 import dev.zemco.schemalens.modeling.models.DataModelEdgeCascadeMutationService
+import dev.zemco.schemalens.modeling.models.DataModelLoader
 import dev.zemco.schemalens.modeling.models.DataModelModificationDto
 import dev.zemco.schemalens.modeling.types.DataModelDataType
 import jakarta.persistence.EntityManager
@@ -25,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional
 
 @Service
 class DataModelNodeServiceImpl(
+    private val modelLoader: DataModelLoader,
     private val nodeRepository: DataModelNodeRepository,
     private val entityManager: EntityManager,
     private val cascadeService: DataModelCascadeService,
@@ -36,7 +41,8 @@ class DataModelNodeServiceImpl(
     private enum class PrimaryKeyChange { NONE, TYPE_ONLY, STRUCTURAL }
 
     @Transactional
-    override fun createNode(model: DataModel, dto: DataModelNodeDefinitionInputDto): DataModelNodeDto {
+    override fun createNode(modelId: Long, dto: DataModelNodeDefinitionInputDto): DataModelNodeDto {
+        val model = modelLoader.loadTree(modelId, DataModelAccess.WRITE)
         val normalizedName = dto.name.trim()
 
         if (model.findNodeByNameOrNull(normalizedName) != null) {
@@ -52,16 +58,16 @@ class DataModelNodeServiceImpl(
                 name = normalizedName,
             )
         )
+        model.nodes.add(node)
+        node.nodeFields.addAll(dto.fields.map { it.toEntityWithParameters(model, node) })
+        node.nodeFields.forEach(entityManager::persist)
 
-        node.nodeFields = dto.fields.asSequence()
-            .map { it.toEntityWithParameters(model, node) }
-            .toMutableSet()
-
-        return DataModelNodeDto.from(nodeRepository.save(node))
+        return DataModelNodeDto.from(node)
     }
 
     @Transactional
-    override fun updateNodeDefinition(model: DataModel, nodeId: Long, dto: DataModelNodeDefinitionInputDto): DataModelModificationDto {
+    override fun updateNodeDefinition(modelId: Long, nodeId: Long, dto: DataModelNodeDefinitionInputDto): DataModelModificationDto {
+        val model = modelLoader.loadTree(modelId, DataModelAccess.WRITE)
         val normalizedName = dto.name.trim()
         val existingNode = model.findNodeByNameOrNull(normalizedName)
 
@@ -132,10 +138,9 @@ class DataModelNodeServiceImpl(
         }
 
         node.fieldsAwaitingInsert().forEach(entityManager::persist)
-        val savedNode = nodeRepository.save(node)
 
         val visuallyAffectedEdges = if (primaryKeyChange == PrimaryKeyChange.TYPE_ONLY) {
-            cascadeService.edgesInCascadeScope(savedNode)
+            cascadeService.edgesInCascadeScope(node)
         } else {
             cascade.updatedEdges
         }
@@ -146,19 +151,20 @@ class DataModelNodeServiceImpl(
 
         val cascadeNodeIds = visuallyAffectedEdges
             .map { it.toNodeId }
-            .filter { it != savedNode.id }
+            .filter { it != node.id }
 
         val visuallyStaleNodeIds = (cascadeNodeIds + editedEdges.map { it.toNodeId }).distinct()
 
         return DataModelModificationDto(
-            updatedNodes = (setOf(savedNode) + cascade.updatedNodes).map(DataModelNodeDto::from),
+            updatedNodes = (setOf(node) + cascade.updatedNodes).map(DataModelNodeDto::from),
             updatedEdges = updatedEdges,
             visuallyStaleNodeIds = visuallyStaleNodeIds,
         )
     }
 
     @Transactional
-    override fun deleteNode(model: DataModel, nodeId: Long): DataModelModificationDto {
+    override fun deleteNode(modelId: Long, nodeId: Long): DataModelModificationDto {
+        val model = modelLoader.loadTree(modelId, DataModelAccess.WRITE)
         val node = model.findNode(nodeId)
 
         val nodeEdges = model.edges.filter { it.fromNodeId == nodeId || it.toNodeId == nodeId }
@@ -169,6 +175,9 @@ class DataModelNodeServiceImpl(
 
         model.edges.removeAll(nodeEdges)
         model.nodes.remove(node)
+        model.removeNodesFromLoadedDiagrams(listOf(nodeId)).forEach(entityManager::remove)
+        model.removeEdgesFromLoadedDiagrams(deletedEdgeIds).forEach(entityManager::remove)
+        nodeEdges.forEach(entityManager::remove)
         nodeRepository.delete(node)
 
         val cascade = edgeCascadeMutationService.collectCascadeEdgesAndSync(

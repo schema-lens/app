@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service
 @Service
 class DataModelEdgeWriteServiceImpl(
     private val entityManager: EntityManager,
-    private val edgeRepository: DataModelEdgeRepository,
 ) : DataModelEdgeWriteService {
 
     override fun persistAndMapEdges(
@@ -23,8 +22,7 @@ class DataModelEdgeWriteServiceImpl(
             persistFieldWithParent(field, parent, parentChanges)
         }
 
-        val persistedById = edgeRepository.saveAll(edges).associateBy { it.id!! }
-        return edges.map { DataModelEdgeDto.from(persistedById.getValue(it.id!!)) }
+        return edges.map(DataModelEdgeDto::from)
     }
 
     private fun persistFieldWithParent(

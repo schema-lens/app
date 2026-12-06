@@ -1,11 +1,10 @@
 package dev.zemco.schemalens.modeling.diagrams
 
-import dev.zemco.schemalens.modeling.models.DataModel
 
 interface DataModelDiagramService {
-    fun getAllDiagrams(model: DataModel): List<DataModelDiagramSimpleDto>
-    fun getDiagram(model: DataModel, diagramId: Long): DataModelDiagramDto
-    fun createDiagram(model: DataModel, dto: DataModelDiagramInputDto): DataModelDiagramDto
-    fun updateDiagram(model: DataModel, diagramId: Long, dto: DataModelDiagramInputDto): DataModelDiagramDto
-    fun deleteDiagram(model: DataModel, diagramId: Long)
+    fun getAllDiagrams(modelId: Long): List<DataModelDiagramSimpleDto>
+    fun getDiagram(modelId: Long, diagramId: Long): DataModelDiagramDto
+    fun createDiagram(modelId: Long, dto: DataModelDiagramInputDto): DataModelDiagramDto
+    fun updateDiagram(modelId: Long, diagramId: Long, dto: DataModelDiagramInputDto): DataModelDiagramDto
+    fun deleteDiagram(modelId: Long, diagramId: Long)
 }

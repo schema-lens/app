@@ -7,9 +7,12 @@ import jakarta.persistence.Entity
 import jakarta.persistence.FetchType
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
+import org.hibernate.annotations.OnDelete
+import org.hibernate.annotations.OnDeleteAction
 
 @Entity
 @DiscriminatorValue("E")
+@OnDelete(action = OnDeleteAction.CASCADE)
 class DataModelEdgeField(
     id: Long? = null,
 

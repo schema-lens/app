@@ -13,6 +13,8 @@ import jakarta.persistence.ManyToOne
 import jakarta.persistence.OneToMany
 import jakarta.persistence.OneToOne
 import jakarta.validation.constraints.NotBlank
+import org.hibernate.annotations.OnDelete
+import org.hibernate.annotations.OnDeleteAction
 
 @Entity
 class DataModelDataType(
@@ -36,5 +38,6 @@ class DataModelDataType(
     var oracle: DataModelDataTypeOracle? = null,
 
     @OneToMany(mappedBy = "dataType", fetch = FetchType.LAZY, cascade = [CascadeType.ALL], orphanRemoval = true)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     var parameters: MutableSet<DataModelDataTypeParameter> = mutableSetOf(),
 )

@@ -8,6 +8,7 @@ import dev.zemco.schemalens.modeling.types.DataModelDataTypeParameter
 import dev.zemco.schemalens.modeling.types.DataModelDataTypeRepository
 import dev.zemco.schemalens.modeling.types.defaults.DataModelDefaultDataTypeRepository
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Isolation
 import org.springframework.transaction.annotation.Transactional
 
 @Service
@@ -16,10 +17,14 @@ class DataModelServiceImpl(
     private val nodeRepository: DataModelNodeRepository,
     private val dataTypeRepository: DataModelDataTypeRepository,
     private val defaultDataTypeRepository: DataModelDefaultDataTypeRepository,
+    private val modelLoader: DataModelLoader,
 ) : DataModelService {
 
     override fun getAllModels(userId: Long): List<DataModelDto> =
         repository.findAllByOwnerId(userId).map { DataModelDto.from(it) }
+
+    override fun isModelOwnedBy(modelId: Long, userId: Long): Boolean =
+        repository.existsByIdAndOwnerId(modelId, userId)
 
     @Transactional
     override fun createModel(dto: DataModelInputDto, user: User): DataModelDto {
@@ -35,16 +40,16 @@ class DataModelServiceImpl(
     }
 
     private fun createDefaultDataTypes(model: DataModel) {
-        defaultDataTypeRepository.findAll().forEach { default ->
-            val dataType = dataTypeRepository.save(DataModelDataType(
+        defaultDataTypeRepository.findAllWithDetailsBy().forEach { default ->
+            val dataType = DataModelDataType(
                 modelId = model.id!!,
                 model = model,
                 name = default.name,
-            ))
+            )
 
             dataType.parameters.addAll(default.parameters.map { parameter ->
                 DataModelDataTypeParameter(
-                    id = DataModelDataTypeParameter.Id(dataType.id!!, parameter.id.name),
+                    id = DataModelDataTypeParameter.Id(name = parameter.id.name),
                     dataType = dataType,
                 )
             })
@@ -62,30 +67,24 @@ class DataModelServiceImpl(
     }
 
     @Transactional
-    override fun updateModel(model: DataModel, dto: DataModelInputDto): DataModelDto {
-        model.apply {
+    override fun updateModel(modelId: Long, dto: DataModelInputDto): DataModelDto {
+        val model = modelLoader.load(modelId, DataModelAccess.WRITE).apply {
             name = dto.name
             enabledContexts = dto.enabledContexts.toEntity()
         }
 
-        val saved = repository.save(model)
-        return DataModelDto.from(saved)
+        return DataModelDto.from(model)
     }
 
     @Transactional
     override fun deleteModel(modelId: Long) {
+        modelLoader.load(modelId, DataModelAccess.WRITE)
         nodeRepository.bulkDeleteByModelId(modelId)
         dataTypeRepository.bulkDeleteByModelId(modelId)
-        repository.deleteById(modelId)
+        repository.bulkDeleteById(modelId)
     }
 
-    @Transactional(readOnly = true)
-    override fun getModelDetails(model: DataModel): DataModelDetailsDto =
-        DataModelDetailsDto.from(model)
-
-    override fun getDataModelById(modelId: Long): DataModel? =
-        repository.findModelTreeById(modelId)
-
-    override fun getSecuredDataModelById(modelId: Long, user: User): DataModel? =
-        repository.findModelTreeByIdAndOwnerId(modelId, user.id!!)
+    @Transactional(readOnly = true, isolation = Isolation.SERIALIZABLE)
+    override fun getModelDetails(modelId: Long): DataModelDetailsDto =
+        DataModelDetailsDto.from(modelLoader.loadTree(modelId, DataModelAccess.READ))
 }
