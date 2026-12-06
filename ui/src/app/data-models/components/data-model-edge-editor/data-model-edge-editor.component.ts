@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { DataModelEditor } from '../data-model-editor/data-model-editor.component';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable, tap } from 'rxjs';
 import { DataModelModification } from '../../models/data-model.model';
 import { DataModelEdge, DataModelEdgeType } from '../../models/data-model-edge.model';
@@ -18,6 +18,14 @@ import { DataModelEdgeCycleService } from '../../services/data-model-edge-cycle.
 import { SectionHeaderComponent } from '../../../shared/components/section-header/section-header.component';
 import { TranslatePipe } from '../../../core/translate/translate.pipe';
 import { GO_TO_NODE_HANDLER } from '../../services/data-model-go-to-node-handler.service';
+
+function setControlEnabled(control: AbstractControl, enabled: boolean): void {
+  if (enabled) {
+    control.enable({ emitEvent: false });
+  } else {
+    control.disable({ emitEvent: false });
+  }
+}
 
 @Component({
   selector: 'app-data-model-edge-editor',
@@ -76,6 +84,7 @@ export class DataModelEdgeEditorComponent implements DataModelEditor {
   });
 
   cannotEnableIdentifying = computed(() => !this.isIdentifyingValue() && this.identifyingWouldCycle());
+  private disabled = signal<boolean>(false);
 
   constructor() {
     effect(() => {
@@ -86,28 +95,31 @@ export class DataModelEdgeEditorComponent implements DataModelEditor {
     });
 
     effect(() => {
-      const control = this.form.controls.isIdentifying;
+      const { type, isIdentifying, isMandatory } = this.form.controls;
 
-      if (this.cannotEnableIdentifying()) {
-        control.disable({ emitEvent: false });
-      } else {
-        control.enable({ emitEvent: false });
+      if (this.disabled()) {
+        this.form.disable({ emitEvent: false });
+        return;
       }
+
+      type.enable({ emitEvent: false });
+      setControlEnabled(isIdentifying, !this.cannotEnableIdentifying());
+      setControlEnabled(isMandatory, !this.isIdentifyingValue() && !this.isSelfRelationship());
     });
 
     this.form.controls.isIdentifying.valueChanges.pipe(takeUntilDestroyed()).subscribe(isIdentifying => {
-      const mandatory = this.form.controls.isMandatory;
       const selfRelationship = this.isSelfRelationship();
 
       if (isIdentifying || selfRelationship) {
-        mandatory.setValue(!selfRelationship, { emitEvent: false });
-        mandatory.disable({ emitEvent: false });
-      } else {
-        mandatory.enable({ emitEvent: false });
+        this.form.controls.isMandatory.setValue(!selfRelationship, { emitEvent: false });
       }
     });
 
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => (this.edgeModified = true));
+  }
+
+  setDisabled(disabled: boolean): void {
+    this.disabled.set(disabled);
   }
 
   save(): Observable<DataModelModification> | null {

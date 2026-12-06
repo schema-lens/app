@@ -196,7 +196,13 @@ export class DiagramHostComponent implements AfterViewInit, OnDestroy {
   }
 
   removeConnection(connection: Connection): void {
-    this.runInDiagramContext(() => this.canvas.removeConnection(connection));
+    this.runInDiagramContext(() => {
+      this.canvas.removeConnection(connection);
+
+      // diagram-js uses custom property setter, so this clears out references on owning shape
+      connection.source = undefined;
+      connection.target = undefined;
+    });
   }
 
   getDiagramRoot(): HTMLElement {

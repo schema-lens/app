@@ -234,6 +234,14 @@ export class DataModelNodeEditorComponent implements DataModelEditor {
     this.goToEdgeHandler.goToEdge(edge);
   }
 
+  setDisabled(disabled: boolean): void {
+    if (disabled) {
+      this.form.disable({ emitEvent: false });
+    } else {
+      this.form.enable({ emitEvent: false });
+    }
+  }
+
   save(): Observable<DataModelModification> | null {
     if (this.saving || (!this.nameModified && !this.fieldDraft().modified)) {
       return null;
