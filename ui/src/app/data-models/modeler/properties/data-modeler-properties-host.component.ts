@@ -79,17 +79,8 @@ export class DataModelerPropertiesHostComponent {
 
   private disableFormWhenBusy(): void {
     effect(() => {
-      const form = this.editor().ref?.instance.form;
-
-      if (!form) {
-        return;
-      }
-
-      if (this.state.loading()) {
-        form.disable({ emitEvent: false });
-      } else {
-        form.enable({ emitEvent: false });
-      }
+      const loading = this.state.loading();
+      this.editor().ref?.instance.setDisabled(loading);
     });
   }
 

@@ -50,6 +50,14 @@ export class DataModelerDiagramEditorComponent implements DataModelEditor {
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => (this.modified = true));
   }
 
+  setDisabled(disabled: boolean): void {
+    if (disabled) {
+      this.form.disable({ emitEvent: false });
+    } else {
+      this.form.enable({ emitEvent: false });
+    }
+  }
+
   save(): Observable<DataModelModification> | null {
     if (!this.modified) {
       return null;

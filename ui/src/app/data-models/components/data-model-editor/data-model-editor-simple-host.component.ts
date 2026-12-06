@@ -83,13 +83,8 @@ export class DataModelEditorSimpleHostComponent<O, E extends DataModelEditor> {
     });
 
     effect(() => {
-      const form = this.currentEditorRef?.instance.form;
-
-      if (this.loading()) {
-        form?.disable({ emitEvent: false });
-      } else {
-        form?.enable({ emitEvent: false });
-      }
+      const loading = this.loading();
+      this.currentEditorRef?.instance.setDisabled(loading);
     });
   }
 
