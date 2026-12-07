@@ -32,6 +32,10 @@
     }
   }
 
+  &__help-action {
+    margin-left: auto;
+  }
+
   &__error {
     padding: 1rem;
   }
@@ -83,13 +87,8 @@
       border: 1px solid mat.get-theme-color(t.$theme, error);
       border-radius: 0.5rem;
 
-      &__title {
-        margin: 0 0 0.75rem 0;
-        color: mat.get-theme-color(t.$theme, error);
-        font-size: 0.875rem;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
+      .section-header {
+        margin-top: 0;
       }
 
       button {

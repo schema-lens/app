@@ -1,12 +1,12 @@
 <form class="data-model-node-editor" [formGroup]="form">
-  <app-section-header [title]="('DATA_MODEL.NODE.PROPERTIES_LABEL' | translate)()" />
+  <app-section-header [title]="('DATA_MODEL.NODE.PROPERTIES_LABEL' | translate)()" icon="tune" />
 
   <mat-form-field class="w-100">
     <mat-label>{{ ('DATA_MODEL.NODE.NAME_LABEL' | translate)() }}</mat-label>
     <input matInput required formControlName="name">
   </mat-form-field>
 
-  <app-section-header [title]="('DATA_MODEL.NODE.FIELDS_LABEL' | translate)()">
+  <app-section-header [title]="('DATA_MODEL.NODE.FIELDS_LABEL' | translate)()" icon="table_rows">
     <button
       mat-icon-button
       type="button"

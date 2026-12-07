@@ -23,6 +23,7 @@ import { TranslateService } from '../../../../core/translate/translate.service';
 import {
   ProjectConnectionErrorAlertComponent
 } from '../../../../projects/components/project-connection-error-alert/project-connection-error-alert.component';
+import { SectionHeaderComponent } from '../../../../shared/components/section-header/section-header.component';
 
 export interface SetUnusedColumnDialogData {
   projectId: string;
@@ -49,6 +50,7 @@ export interface SetUnusedColumnDialogData {
     AlertComponent,
     SafeHtmlPipe,
     ProjectConnectionErrorAlertComponent,
+    SectionHeaderComponent,
   ],
 })
 export class TableColumnSetUnusedDialogComponent {

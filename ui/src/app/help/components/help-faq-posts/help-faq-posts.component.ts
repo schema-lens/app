@@ -7,6 +7,7 @@ import {
   MatExpansionPanelHeader,
   MatExpansionPanelTitle,
 } from '@angular/material/expansion';
+import { MarkdownViewComponent } from '../../../shared/components/markdown-view/markdown-view.component';
 
 @Component({
   selector: 'app-help-faq-posts',
@@ -18,6 +19,7 @@ import {
     MatExpansionPanelHeader,
     MatExpansionPanelTitle,
     MatExpansionPanelContent,
+    MarkdownViewComponent,
   ],
 })
 export class HelpFaqPostsComponent {

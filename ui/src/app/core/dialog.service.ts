@@ -9,6 +9,8 @@ import { TextDialogComponent, TextDialogData } from '../shared/components/text-d
 import { InputDialogComponent, InputDialogData } from '../shared/components/input-dialog/input-dialog.component';
 import { AlertDialogComponent, AlertDialogData } from '../shared/components/error-dialog/error-dialog.component';
 import { RestoreFocusValue } from '@angular/cdk/dialog';
+import { HelpDialogComponent } from '../shared/components/help-dialog/help-dialog.component';
+import { HelpDialogData } from '../shared/components/help-dialog/help-dialog.model';
 
 @Injectable({
   providedIn: 'root'
@@ -44,6 +46,15 @@ export class DialogService {
   openWarningDialog(titleKey: string, messageKey: string): void {
     const data: AlertDialogData = { titleKey, messageKey, type: 'warning' };
     this.matDialog.open(AlertDialogComponent, { data });
+  }
+
+  openHelpDialog(data: HelpDialogData): void {
+    this.matDialog.open(HelpDialogComponent, {
+      data,
+      width: '64rem',
+      maxWidth: 'calc(100vw - 2rem)',
+      maxHeight: 'calc(100dvh - 2rem)',
+    });
   }
 
   openInputDialog(data: InputDialogData): Observable<string | null> {

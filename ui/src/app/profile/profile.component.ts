@@ -19,6 +19,7 @@ import { AlertComponent } from '../shared/components/alert/alert.component';
 import { DialogService } from '../core/dialog.service';
 import { Router } from '@angular/router';
 import { ProfileService } from './services/profile.service';
+import { SectionHeaderComponent } from '../shared/components/section-header/section-header.component';
 
 @Component({
   selector: 'app-profile',
@@ -34,6 +35,7 @@ import { ProfileService } from './services/profile.service';
     MatIcon,
     ProgressSpinnerComponent,
     AlertComponent,
+    SectionHeaderComponent,
   ],
 })
 export class ProfileComponent {

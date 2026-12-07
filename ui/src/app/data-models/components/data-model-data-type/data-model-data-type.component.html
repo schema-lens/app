@@ -7,7 +7,7 @@
   }
 
   <form class="data-model-data-type" [formGroup]="propertiesForm">
-    <app-section-header [title]="('DATA_MODEL.DATA_TYPE.PROPERTIES_LABEL' | translate)()" />
+    <app-section-header [title]="('DATA_MODEL.DATA_TYPE.PROPERTIES_LABEL' | translate)()" icon="tune" />
 
     <mat-form-field class="data-model-data-type__field">
       <mat-label>{{ ('DATA_MODEL.DATA_TYPE.NAME_LABEL' | translate)() }}</mat-label>
@@ -24,7 +24,7 @@
       [placeholder]="('DATA_MODEL.DATA_TYPE.PARAMETER_PLACEHOLDER' | translate)()" />
 
     @if (contextState.dbSystem()) {
-      <app-section-header [title]="('DATA_MODEL.DATA_TYPE.MAPPING_LABEL' | translate)()" />
+      <app-section-header [title]="('DATA_MODEL.DATA_TYPE.MAPPING_LABEL' | translate)()" icon="swap_horiz" />
 
       <div class="data-model-data-type__mapping-row">
         <mat-form-field class="data-model-data-type__mapping-field">

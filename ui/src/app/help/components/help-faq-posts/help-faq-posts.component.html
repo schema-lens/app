@@ -7,7 +7,7 @@
         </mat-expansion-panel-header>
 
         <ng-template matExpansionPanelContent>
-          <div class="help-faq__answer">{{ faqPost.answer }}</div>
+          <app-markdown-view [text]="faqPost.answer" />
         </ng-template>
       </mat-expansion-panel>
     }

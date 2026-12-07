@@ -24,9 +24,10 @@
       }
     </mat-form-field>
 
-    <mat-form-field>
+    <mat-form-field subscriptSizing="dynamic">
       <mat-label>{{ ('ADMIN.FAQ.ANSWER_LABEL' | translate)() }}</mat-label>
       <textarea matInput formControlName="answer" required></textarea>
+      <mat-hint>{{ ('ADMIN.FAQ.ANSWER_HINT' | translate)() }}</mat-hint>
       @if (formGroup.controls.answer.invalid) {
         <mat-error>{{ (formGroup.controls.answer.errors | formatGenericValidationErrors)() }}</mat-error>
       }

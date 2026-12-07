@@ -19,6 +19,7 @@
         "tsConfig": "tsconfig.app.json",
         "inlineStyleLanguage": "scss",
         "plugins": ["src/translations/icu-translate.plugin.js"],
+        "externalDependencies": ["marked-katex-extension"],
         "assets": [
           {
             "glob": "**/*",
