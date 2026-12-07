@@ -1,8 +1,15 @@
 <mat-form-field class="w-100">
   <mat-label>{{ label() }}</mat-label>
-  <input matInput required [formControl]="control()" [matAutocomplete]="auto">
+  <input
+    #input
+    matInput
+    required
+    [formControl]="control()"
+    [matAutocomplete]="auto"
+    (input)="updateFilter(input.value)"
+  >
 
-  <mat-autocomplete #auto="matAutocomplete" requireSelection>
+  <mat-autocomplete #auto="matAutocomplete" requireSelection (opened)="updateFilter(input.value)">
     @for (type of filteredTypes(); track type.typeId) {
       <mat-option [value]="type.name">{{ type.name }}</mat-option>
     }
