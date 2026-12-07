@@ -22,7 +22,7 @@ import jakarta.validation.constraints.NotBlank
 @Entity
 class DataModel(
     @Id
-    @GeneratedValue(GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "model_id")
     var id: Long? = null,
 

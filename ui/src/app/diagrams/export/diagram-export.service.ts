@@ -10,6 +10,8 @@ export interface DiagramExportOptions {
   additionalClasses: string[];
 }
 
+const EXPORT_PADDING = 5;
+
 @Injectable({ providedIn: 'root' })
 export class DiagramExportService {
 
@@ -22,6 +24,7 @@ export class DiagramExportService {
       const viewport = diagramSvg.querySelector('g.viewport') as SVGGraphicsElement;
 
       additionalClasses.forEach(c => rootCopy.classList.add(c));
+      this.removeOutlines(viewport);
       this.resetDiagramOffsetAndZoom(viewport);
       this.moveWrapperOutOfViewAndFitDiagram(wrapper, viewport);
       this.fixViewportPositioningWithNegativeCoordinates(viewport);
@@ -53,12 +56,18 @@ export class DiagramExportService {
     return wrapper;
   }
 
+  private removeOutlines(viewport: SVGGraphicsElement): void {
+    viewport.querySelectorAll('.djs-outline').forEach(outline => outline.remove());
+  }
+
   private resetDiagramOffsetAndZoom(viewport: SVGGraphicsElement): void {
     viewport.setAttribute('transform', '');
   }
 
   private moveWrapperOutOfViewAndFitDiagram(wrapper: HTMLElement, viewport: SVGGraphicsElement): void {
-    const { width, height } = viewport.getBoundingClientRect();
+    const { width: diagramWidth, height: diagramHeight } = viewport.getBoundingClientRect();
+    const width = diagramWidth + 2 * EXPORT_PADDING;
+    const height = diagramHeight + 2 * EXPORT_PADDING;
     wrapper.style.width = `${width}px`;
     wrapper.style.height = `${height}px`;
     wrapper.style.left = `${-width * 2}px`;
@@ -67,6 +76,6 @@ export class DiagramExportService {
 
   private fixViewportPositioningWithNegativeCoordinates(viewport: SVGGraphicsElement): void {
     const { x, y } = viewport.getBBox();
-    viewport.setAttribute('transform', `translate(${-x}, ${-y})`);
+    viewport.setAttribute('transform', `translate(${EXPORT_PADDING - x}, ${EXPORT_PADDING - y})`);
   }
 }
