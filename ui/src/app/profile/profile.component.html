@@ -5,7 +5,7 @@
         <app-progress-spinner [center]="true" />
       } @else {
         @let generalInfoResult = generalInformationResult();
-        <h3>{{ ('PROFILE.GENERAL_INFORMATION_LABEL' | translate)() }}</h3>
+        <app-section-header size="large" icon="person" [title]="('PROFILE.GENERAL_INFORMATION_LABEL' | translate)()" />
         @if (generalInfoResult !== null) {
           <app-alert class="d-block mb-1" [type]="generalInfoResult === true ? 'info' : 'error'">
             {{ ((generalInfoResult === true ? 'PROFILE.UPDATE_SUCCESS' : generalInfoResult) | translate)() }}
@@ -14,7 +14,7 @@
         <app-profile-general-form (changeUserInfo)="changeUserInfo($event)" [user]="user()" />
 
         @let changePassResult = changePasswordResult();
-        <h3>{{ ('AUTH.CHANGE_PASSWORD_LABEL' | translate)() }}</h3>
+        <app-section-header size="large" icon="password" [title]="('AUTH.CHANGE_PASSWORD_LABEL' | translate)()" />
         @if (changePassResult !== null) {
           <app-alert class="d-block mb-1" [type]="changePassResult === true ? 'info' : 'error'">
             {{ ((changePassResult === true ? 'AUTH.CHANGE_PASSWORD_SUCCESS' : changePassResult) | translate)() }}
@@ -22,7 +22,12 @@
         }
         <app-profile-change-password-form (changePassword)="changePassword($event)" />
 
-        <h3>{{ ('PROFILE.DANGER_ZONE_LABEL' | translate)() }}</h3>
+        <app-section-header
+          variant="danger"
+          size="large"
+          icon="warning"
+          [title]="('PROFILE.DANGER_ZONE_LABEL' | translate)()"
+        />
         @if (deleteError()) {
           <app-alert class="d-block mb-1" type="error">
             {{ ('GENERIC.ERROR_LABEL' | translate)() }}

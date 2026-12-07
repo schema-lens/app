@@ -12,6 +12,7 @@ import {
 } from './dialogs/data-modeler-delete-node-dialog/data-modeler-delete-node-dialog.component';
 import { DataModelNode } from '../models/data-model-node.model';
 import { DataModelDialogService } from '../services/data-model-dialog.service';
+import { DATA_MODELER_HELP } from './data-modeler-help.config';
 
 @Injectable()
 export class DataModelerDialogService {
@@ -32,6 +33,10 @@ export class DataModelerDialogService {
 
   openCreationErrorDialog(): void {
     this.dataModelDialogService.openCreationErrorDialog();
+  }
+
+  openHelpDialog(): void {
+    this.dialogService.openHelpDialog(DATA_MODELER_HELP);
   }
 
   openTouchNotSupportedWarning(): void {

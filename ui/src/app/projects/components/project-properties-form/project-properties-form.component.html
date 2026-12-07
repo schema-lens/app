@@ -1,5 +1,5 @@
 <form class="project-properties" [formGroup]="propertiesForm" (ngSubmit)="submit()">
-  <h4>{{ ('PROJECTS.MAIN_PROPERTIES.LABEL' | translate)() }}</h4>
+  <app-section-header icon="tune" [title]="('PROJECTS.MAIN_PROPERTIES.LABEL' | translate)()" />
   <div class="project-properties__main">
     <mat-form-field>
       <mat-label>{{ ('PROJECTS.MAIN_PROPERTIES.NAME_LABEL' | translate)() }}</mat-label>
@@ -21,7 +21,7 @@
   </div>
 
   @if (propertiesForm.controls.dbType.value === 'oracle') {
-    <h4>{{ ('PROJECTS.CONNECTION_PROPERTIES.ORACLE.LABEL' | translate)() }}</h4>
+    <app-section-header icon="database" [title]="('PROJECTS.CONNECTION_PROPERTIES.ORACLE.LABEL' | translate)()" />
     <div class="project-properties__connection" formGroupName="oracleConnection">
       <mat-form-field>
         <mat-label>{{ ('PROJECTS.CONNECTION_PROPERTIES.ORACLE.HOST_LABEL' | translate)() }}</mat-label>

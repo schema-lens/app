@@ -1,0 +1,43 @@
+<h2 mat-dialog-title class="help-dialog__title">
+  <mat-icon>help_outline</mat-icon>
+  {{ (data.titleKey | translate)() }}
+</h2>
+
+<mat-dialog-content class="help-dialog__content">
+  @defer (on immediate) {
+    @for (section of data.sections; track section.titleKey) {
+      <section class="help-dialog__section">
+        <app-section-header [title]="(section.titleKey | translate)()" [icon]="section.icon" [level]="3" />
+
+        @if (section.contentKey) {
+          <app-markdown-view [text]="(section.contentKey | translate)()" />
+        }
+
+        @if (section.shortcuts?.length) {
+          <table class="help-dialog__shortcuts">
+            <tbody>
+              @for (shortcut of section.shortcuts; track shortcut.keysKey) {
+                <tr>
+                  <th scope="row" class="help-dialog__shortcut-keys">
+                    <app-markdown-view inline [text]="(shortcut.keysKey | translate)()" />
+                  </th>
+                  <td class="help-dialog__shortcut-description">
+                    <app-markdown-view inline [text]="(shortcut.descriptionKey | translate)()" />
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </section>
+    }
+  } @loading (after 100ms; minimum 300ms) {
+    <mat-progress-bar mode="indeterminate" />
+  } @error {
+    <app-alert type="error">{{ ('GENERIC.ERROR_LABEL' | translate)() }}</app-alert>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-flat-button [mat-dialog-close]="true">{{ ('GENERIC.CLOSE_LABEL' | translate)() }}</button>
+</mat-dialog-actions>

@@ -1,5 +1,5 @@
 <form [formGroup]="form" [class.data-model-edge-editor--compact]="compact()">
-  <app-section-header [title]="('DATA_MODEL.EDGE.NODES_LABEL' | translate)()" />
+  <app-section-header [title]="('DATA_MODEL.EDGE.NODES_LABEL' | translate)()" icon="table" />
 
   <div class="data-model-edge-editor__nodes">
     <div class="data-model-edge-editor__node-row">
@@ -29,7 +29,7 @@
     </div>
   </div>
 
-  <app-section-header [title]="('DATA_MODEL.EDGE.PROPERTIES_LABEL' | translate)()" />
+  <app-section-header [title]="('DATA_MODEL.EDGE.PROPERTIES_LABEL' | translate)()" icon="tune" />
 
   <mat-form-field class="w-100">
     <mat-label>{{ ('DATA_MODEL.EDGE.TYPE_LABEL' | translate)() }}</mat-label>

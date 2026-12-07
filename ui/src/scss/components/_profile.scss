@@ -3,8 +3,8 @@
 @use '../utilities/breakpoints' as breakpoints;
 
 .profile {
-  h3:not(:first-child) {
-    margin-top: 2rem;
+  .section-header:first-child {
+    margin-top: 1.5rem;
   }
 
   &__general {

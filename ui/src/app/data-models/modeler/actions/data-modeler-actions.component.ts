@@ -10,6 +10,7 @@ import { DataModelerConnectActionComponent } from './data-modeler-connect-action
 import { DataModelerFocusSelectionActionComponent } from './data-modeler-focus-selection-action.component';
 import { DataModelerSaveActionComponent } from './data-modeler-save-action.component';
 import { DataModelerVerifyActionComponent } from './data-modeler-verify-action.component';
+import { DataModelerHelpActionComponent } from './data-modeler-help-action.component';
 
 @Component({
   selector: 'app-data-modeler-actions',
@@ -28,6 +29,7 @@ import { DataModelerVerifyActionComponent } from './data-modeler-verify-action.c
       <app-diagram-fullscreen-control [fullscreenHost]="fullscreenHost()" />
       <div class="separator"></div>
       <app-diagram-export-control [diagramHost]="diagramHost()" [additionalClasses]="['schema-diagram', 'hide-grid']" />
+      <app-data-modeler-help-action class="data-modeler__help-action" />
     </div>
   `,
   imports: [
@@ -40,6 +42,7 @@ import { DataModelerVerifyActionComponent } from './data-modeler-verify-action.c
     DataModelerFocusSelectionActionComponent,
     DataModelerSaveActionComponent,
     DataModelerVerifyActionComponent,
+    DataModelerHelpActionComponent,
   ],
 })
 export class DataModelerActionsComponent {

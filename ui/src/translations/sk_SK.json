@@ -285,6 +285,7 @@
       "EDIT_LABEL": "Upraviť otázku",
       "TITLE_LABEL": "Názov",
       "ANSWER_LABEL": "Odpoveď",
+      "ANSWER_HINT": "Podporuje Markdown: **tučné**, *kurzíva*, `kód`, zoznamy začínajúce -, [odkaz](https://…).",
       "CREATE_DESCRIPTION": "Vytvoriť novú často kladenú otázku. Táto otázka sa zobrazí iba pre zvolený jazyk.",
       "UPDATE_DESCRIPTION": "Aktualizovať existujúcu často kladenú otázku. Táto otázka sa zobrazí iba pre aktuálny jazyk.",
       "CONFIRM_DELETE_TITLE": "Zmazať otázku",

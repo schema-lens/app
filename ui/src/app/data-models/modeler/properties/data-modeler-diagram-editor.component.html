@@ -1,6 +1,6 @@
 <form class="data-modeler__diagram-editor" [formGroup]="form">
   <div>
-    <app-section-header [title]="('DATA_MODEL.MODELER.DIAGRAM.PROPERTIES_LABEL' | translate)()" />
+    <app-section-header [title]="('DATA_MODEL.MODELER.DIAGRAM.PROPERTIES_LABEL' | translate)()" icon="tune" />
 
     <mat-form-field class="w-100">
       <mat-label>{{ ('DATA_MODEL.MODELER.DIAGRAM.NAME_LABEL' | translate)() }}</mat-label>
@@ -12,9 +12,12 @@
   </div>
 
   <div class="data-modeler__diagram-editor__danger-zone">
-    <h4 class="data-modeler__diagram-editor__danger-zone__title">
-      {{ ('DATA_MODEL.MODELER.DIAGRAM.DANGER_ZONE_LABEL' | translate)() }}
-    </h4>
+    <app-section-header
+      variant="danger"
+      size="small"
+      icon="warning"
+      [title]="('DATA_MODEL.MODELER.DIAGRAM.DANGER_ZONE_LABEL' | translate)()"
+    />
     <button mat-stroked-button (click)="delete()">
       {{ ('DATA_MODEL.MODELER.DIAGRAM.DELETE_LABEL' | translate)() }}
     </button>

@@ -39,7 +39,7 @@
       </form>
 
       <div class="table-modifying-dialog__preview">
-        <h4>{{ ('TABLES.COLUMNS.SET_UNUSED.DIALOG.PREVIEW' | translate)() }}</h4>
+        <app-section-header size="small" icon="code" [level]="3" [title]="('TABLES.COLUMNS.SET_UNUSED.DIALOG.PREVIEW' | translate)()" />
         @defer (on immediate) {
           @if (previewSqlDebounce() || previewSqlResource.isLoading()) {
             <app-progress-spinner [center]="true" size="small" />

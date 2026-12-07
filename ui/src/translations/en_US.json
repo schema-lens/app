@@ -296,6 +296,7 @@
       "EDIT_LABEL": "Edit FAQ",
       "TITLE_LABEL": "Title",
       "ANSWER_LABEL": "Answer",
+      "ANSWER_HINT": "Supports Markdown: **bold**, *italic*, `code`, lists starting with -, [link](https://…).",
       "CREATE_DESCRIPTION": "Create a new frequently asked question. This question will be displayed only for the selected locale.",
       "UPDATE_DESCRIPTION": "Update an existing frequently asked question. This question will be displayed only for the shown locale.",
       "CONFIRM_DELETE_TITLE": "Delete FAQ",
@@ -442,7 +443,8 @@
         "ADD_EXISTING_NODE_LABEL": "Add Existing {layer, select, logical {Entity} other {Table}}",
         "CONNECT_NODES_TOOLTIP": "Create relationship",
         "FOCUS_SELECTION_TOOLTIP": "Focus selection",
-        "VERIFY_TOOLTIP": "Verify"
+        "VERIFY_TOOLTIP": "Verify",
+        "HELP_TOOLTIP": "Help"
       },
       "DIALOGS": {
         "ADD_EXISTING_NODE": {
@@ -500,6 +502,76 @@
         "NAME_LABEL": "Name",
         "DANGER_ZONE_LABEL": "Danger Zone",
         "DELETE_LABEL": "Delete Diagram"
+      },
+      "HELP": {
+        "TITLE": "Data Modeler Help",
+        "KEYBOARD": {
+          "TITLE": "Keyboard Shortcuts",
+          "DESCRIPTION": "Shortcuts work only while the diagram is focused, so **click anywhere in the diagram** before using them. On macOS, use [[Cmd]] instead of [[Ctrl]].",
+          "DELETE": {
+            "KEYS": "[[Delete]] or [[Backspace]]",
+            "DESCRIPTION": "Remove the selected {layer, select, logical {entity} other {table}} from the diagram (optionally deleting it from the data model), or delete the selected relationship."
+          },
+          "ESCAPE": {
+            "KEYS": "[[Esc]]",
+            "DESCRIPTION": "Leave relationship mode, or cancel the drag in progress (moving, resizing or rerouting)."
+          },
+          "ZOOM": {
+            "KEYS": "[[Ctrl]] + mouse wheel",
+            "DESCRIPTION": "Zoom in or out around the mouse cursor."
+          },
+          "SCROLL_HORIZONTAL": {
+            "KEYS": "[[Shift]] + mouse wheel",
+            "DESCRIPTION": "Scroll the diagram horizontally."
+          },
+          "DISABLE_SNAPPING": {
+            "KEYS": "Hold [[Ctrl]] while dragging",
+            "DESCRIPTION": "Temporarily turn off snapping to the grid (only applies when the grid is turned on)."
+          },
+          "ADD_BENDPOINT": {
+            "KEYS": "Hold [[Shift]] while dragging a relationship line",
+            "DESCRIPTION": "Add a new bend point instead of moving the whole line segment."
+          }
+        },
+        "MOUSE": {
+          "TITLE": "Mouse Controls",
+          "SELECT": {
+            "KEYS": "**Click** {layer, select, logical {an entity} other {a table}} or relationship",
+            "DESCRIPTION": "Select it and show its properties in the side panel."
+          },
+          "UNSELECT": {
+            "KEYS": "**Click** an empty area",
+            "DESCRIPTION": "Clear the selection and show the properties of the diagram."
+          },
+          "PAN": {
+            "KEYS": "**Drag** an empty area",
+            "DESCRIPTION": "Move around the diagram."
+          },
+          "SCROLL": {
+            "KEYS": "Mouse wheel",
+            "DESCRIPTION": "Scroll the diagram vertically."
+          },
+          "MOVE_NODE": {
+            "KEYS": "**Drag** {layer, select, logical {an entity} other {a table}}",
+            "DESCRIPTION": "Move it to a new position."
+          },
+          "RESIZE_NODE": {
+            "KEYS": "**Drag** a handle of the selected {layer, select, logical {entity} other {table}}",
+            "DESCRIPTION": "Change its size."
+          },
+          "ROUTE_EDGE": {
+            "KEYS": "**Drag** a relationship line or bend point",
+            "DESCRIPTION": "Change the route of the relationship."
+          }
+        },
+        "RELATIONSHIPS": {
+          "TITLE": "Creating Relationships",
+          "DESCRIPTION": "- Turn on relationship mode with the **Create relationship** button in the toolbar.\n- Click the first {layer, select, logical {entity} other {table}}, then the second one. Clicking the same {layer, select, logical {entity} other {table}} twice creates a relationship to itself.\n- Relationship mode turns off once the relationship is created. To leave it earlier, press [[Esc]] or click the toolbar button again."
+        },
+        "LAYOUT": {
+          "TITLE": "Saving Changes",
+          "DESCRIPTION": "Changes made in the properties panel are saved automatically when you leave the panel.\n\nThe **layout** of the diagram (positions and sizes of {layer, select, logical {entities} other {tables}}, routes of relationships, and {layer, select, logical {entities} other {tables}} added to or removed from the diagram) is *not* saved automatically. Use the **Save** button in the toolbar. You will be warned before leaving the diagram with unsaved layout changes."
+        }
       }
     }
   }
