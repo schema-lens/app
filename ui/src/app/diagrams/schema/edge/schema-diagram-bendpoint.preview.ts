@@ -16,7 +16,7 @@ export class SchemaDiagramBendpointPreview extends ConnectionPreview {
 
   constructor(injector: Injector, canvas: Canvas, graphicsFactory: GraphicsFactory, elementFactory: ElementFactory) {
     super(injector, canvas, graphicsFactory, elementFactory);
-    this.layouter = injector.get<SchemaDiagramEdgeLayouter | null>('layouter', false);
+    this.layouter = injector.get<SchemaDiagramEdgeLayouter>('layouter', false) ?? null;
   }
 
   override drawPreview(context: BendpointMoveContext, canConnect: unknown, hints: PreviewHints): void {

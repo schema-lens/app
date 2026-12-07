@@ -37,12 +37,8 @@ data class DataModelDataTypeMappingDto(
 data class DataModelDataTypeInputDto(
     @field:NotBlank(groups = [OnCreate::class, OnUpdate::class])
     val name: String,
-
-    @field:Valid
-    val parameters: List<DataModelDataTypeParameterDto> = listOf(),
-
-    @field:Valid
-    val mappings: List<DataModelDataTypeMappingDto> = listOf(),
+    val parameters: List<@Valid DataModelDataTypeParameterDto> = listOf(),
+    val mappings: List<@Valid DataModelDataTypeMappingDto> = listOf(),
 )
 
 data class DataModelDataTypeDto(

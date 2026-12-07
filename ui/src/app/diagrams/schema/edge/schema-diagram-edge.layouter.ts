@@ -99,7 +99,7 @@ export class SchemaDiagramEdgeLayouter extends BaseLayouter {
 
   override layoutConnection(connection: Connection, hints?: SchemaLayoutConnectionHints): Point[] {
     if (!isEdgeConnection(connection)) {
-      return super.layoutConnection(connection, hints);
+      return super.layoutConnection(connection, hints as LayoutConnectionHints | undefined);
     }
 
     const source = (hints?.source ?? connection.source) as SchemaDiagramNodeShape;

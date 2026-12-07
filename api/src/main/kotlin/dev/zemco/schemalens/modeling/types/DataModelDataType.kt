@@ -19,7 +19,7 @@ import org.hibernate.annotations.OnDeleteAction
 @Entity
 class DataModelDataType(
     @Id
-    @GeneratedValue(GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "type_id")
     var id: Long? = null,
 

@@ -3,7 +3,7 @@ We recommend using IntelliJ IDEA Ultimate Edition for development with project f
 
 #### Prerequisites
 - Java 25
-- Node 24 + NPM
+- Node 26 + NPM
 - Docker & Docker Compose Plugin
 
 ### Preparation
