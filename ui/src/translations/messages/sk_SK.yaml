@@ -1,0 +1,293 @@
+APP_TITLE: Schema Lens
+APP_TITLE_SHORT: SL
+404_LABEL: "404"
+404_DESCRIPTION: Ako sme sa sem dostali?
+
+LINKS:
+  PROJECT: Projekty
+  MODEL: Modely
+GENERIC:
+  SAVE_LABEL: Uložiť
+  EDIT_LABEL: Upraviť
+  DELETE_LABEL: Vymazať
+  CONFIRM_LABEL: Potvrdiť
+  CANCEL_LABEL: Zrušiť
+  CLOSE_LABEL: Zatvoriť
+  BACK_LABEL: Naspäť
+  SUCCESS_LABEL: Vaša požiadavka bola úspešne vykonaná.
+  ERROR_LABEL: Došlo k chybe pri spracovaní vašej požiadavky. Skúste to prosím neskôr.
+  TOOLTIP_INFO_LABEL: Informácia
+  TOOLTIP_ERROR_LABEL: Chyba
+  VALIDATION:
+    REQUIRED: Toto pole je povinné.
+    NO_START_END_WHITESPACE: Toto pole nemôže začínať alebo končiť medzerou.
+    NO_WHITESPACE: Toto pole nemôže obsahovať medzery.
+    MIN_LENGTH: Toto pole musí mať aspoň {minLength} znakov.
+    MAX_LENGTH: Toto pole môže mať maximálne {maxLength} znakov.
+    PATTERN: Toto pole obsahuje nepovolené znaky.
+    EMAIL: Tento e-mail je neplatný.
+    VERIFY_PASSWORD: Heslá sa musia zhodovať.
+    UNIQUE: Táto hodnota musí byť jedinečná.
+    UNKNOWN: Toto pole je neplatné.
+    IP_ADDRESS:
+      INVALID: Táto IP adresa je neplatná.
+      ILLEGAL: Táto IP adresa je z nepovoleného rozsahu.
+    PORT: "Tento port je neplatný (povolený rozsah: 1-65535)."
+
+AUTH:
+  USERNAME_LABEL: Používateľské meno
+  EMAIL_LABEL: E-mail
+  PASSWORD_LABEL: Heslo
+  VERIFY_PASSWORD_LABEL: Potvrdiť heslo
+  LOGIN_TITLE: Prihlásiť sa
+  REGISTER_TITLE: Registrácia
+  LOGIN_BUTTON: Prihlásiť
+  REGISTER_BUTTON: Registrovať
+  LOGIN_REDIRECT: Skúste sa prihlásiť
+  REGISTER_REDIRECT: Vytvoriť nový účet
+  CHANGE_PASSWORD_LABEL: Zmeniť heslo
+  OLD_PASSWORD_LABEL: Staré heslo
+  NEW_PASSWORD_LABEL: Nové heslo
+  LOGOUT_BUTTON: Odhlásiť sa
+  CHANGE_PASSWORD_SUCCESS: Heslo bolo úspešne zmenené.
+  WRONG_PASSWORD_LABEL: Zadané staré heslo nie je správne.
+  ERRORS:
+    USERNAME_TAKEN: Toto používateľské meno už niekto používa.
+    EMAIL_TAKEN: Tento e-mail už niekto používa.
+    CREDENTIALS_WRONG: Zadané používateľské meno alebo heslo nie je správne.
+
+LOCALE:
+  LABEL: Jazyk
+  LANGUAGE_BUTTON: Jazyk
+  CHANGE_DIALOG:
+    TITLE: Zmeniť jazyk
+    DESCRIPTION: Vyberte jazyk, ktorý chcete použiť v aplikácii. Táto zmena by mala byť takmer okamžitá.
+    SHOW_KEYS_LABEL: Zobraziť kľúče prekladov namiesto textu
+    SHOW_KEYS_HINT: Túto možnosť a kľúče vidia iba administrátori. Nastavenie sa zapamätá v tomto prehliadači.
+
+ORACLE:
+  TYPE_CATEGORY_LABELS:
+    CHARACTER: Znakové typ údajov
+    NUMERIC: Číselný typ údajov
+    RAW: Raw typ údajov
+    DATETIME: Časový typ údajov
+    LARGE-OBJECT: Typ údajov veľkých objektov
+    ROWID: Typ údajov ID riadku
+    UNKNOWN: Neznámy typ údajov
+
+PROJECTS:
+  LIST_LABEL: Projekty
+  LIST_EMPTY: Nie sú dostupné žiadne projekty! Môžete vytvoriť nový kliknutím na tlačidlo "Vytvoriť projekt".
+  SELECTOR_LABEL: Projekt
+  LIST_COLUMN:
+    NAME_LABEL: Názov
+    DB_TYPE_LABEL: Typ databázy
+    OWNER_LABEL: Vlastník
+  BUTTON_CREATE: Vytvoriť projekt
+  CREATE_LABEL: Vytvoriť nový projekt
+  PROPERTIES:
+    LABEL: Možnosti projektu
+  MAIN_PROPERTIES:
+    LABEL: Vlastnosti projektu
+    NAME_LABEL: Názov projektu
+    DB_TYPE_LABEL: Typ databázy
+  CONNECTION_PROPERTIES:
+    ORACLE:
+      LABEL: Vlastnosti pripojenia k Oracle databáze
+      HOST_LABEL: Hostiteľ
+      HOST_HINT: Hostiteľ musí byť platná IPv4 alebo IPv6 adresa.
+      PORT_LABEL: Port
+      SERVICE_LABEL: Služba
+      USERNAME_LABEL: Používateľské meno
+      PASSWORD_LABEL: Heslo
+      PASSWORD_UNCHANGED_LABEL: (nezmenené)
+  CONNECTION_ERROR:
+    CONNECTION_FAILURE: Pri pokuse o pripojenie k databáze projektu došlo k chybe.
+    TIMEOUT: Pripojenie k databáze projektu vypršalo.
+    INTEGRITY_VIOLATION: Operáciu nebolo možné dokončiť kvôli porušeniu pravidiel integrity databázy.
+    PERMISSION_DENIED: Používateľ databázy projektu nemá požadované oprávnenia.
+    UNKNOWN: Pri pokuse o pripojenie k databáze projektu došlo k neznámej chybe.
+    DETAILS_LABEL: "Podrobnosti chyby: {message}"
+    TITLE_LABEL: Chyba pripojenia k projektu
+  DELETE_CONFIRM_DESCRIPTION: Ste si istý, že chcete vymazať tento projekt? Táto akcia je nevratná!
+  COLLABORATORS:
+    LABEL: Spolupracovníci
+    ADD_LABEL: Pridať spolupracovníka
+    ADD_DESCRIPTION: Pridať spolupracovníka, aby ste mu umožnili prístup k projektu.
+    ALREADY_COLLABORATOR_ERROR: Tento používateľ je už spolupracovníkom.
+    USER_NOT_EXISTS_ERROR: Zadaný používateľ neexistuje.
+    CHANGE_ROLE_LABEL: Zmeniť rolu spolupracovníka
+    CHANGE_ROLE_DESCRIPTION: Zmeniť rolu existujúceho spolupracovníka.
+    DELETE_LABEL: Vymazať spolupracovníka
+    DELETE_DESCRIPTION: Ste si istý, že chcete odstrániť tohto spolupracovníka?
+    ROLES:
+      LABEL: Rola
+      OWNER_LABEL: Vlastník
+      MANAGER_LABEL: Manažér
+      ADMIN_LABEL: Admin
+      CONTRIBUTOR_LABEL: Prispievateľ
+      VIEWER_LABEL: Pozorovateľ
+      CHANGE_BUTTON: Zmeniť rolu
+
+TABLES:
+  LABEL: Tabuľka
+  LIST_LABEL: Tabuľky
+  NOT_FOUND_LABEL: Zadaná tabuľka v tomto projekte neexistuje.
+  COLUMNS:
+    LABEL: Stĺpce
+    NAME_LABEL: Názov
+    TYPE_LABEL: Typ
+    POSITION_LABEL: "#"
+    NULLABLE_LABEL: Nullable
+    SET_UNUSED:
+      LABEL: Označiť ako nepoužívané
+      DIALOG:
+        TITLE: Nastaviť stĺpec ako nepoužívaný
+        DESCRIPTION: Nastaví stĺpec ako nepoužívaný. Nepoužívané stĺpce umožňujú odstránenie stĺpcov bez úpravy dát na úrovni blokov. Tento priestor by mal byť následne uvoľnený manuálnym odstránením nepoužívaných stĺpcov.
+        REFERENCED_BY_TABLES_ALERT_HTML: Tento stĺpec je referencovaný cudzími kľúčmi v iných tabuľkách.<br>Tieto tabuľky sú:{listHtml}Prosím, odstráňte uvedené vzťahy alebo použite možnosť kaskády obmedzení.
+        USED_IN_MULTI_COLUMN_CONSTRAINTS_ALERT_HTML: Tento stĺpec je použitý vo viacstĺpcovom obmedzení tejto tabuľky.<br>Tieto obmedzenia sú:{listHtml}Prosím, odstráňte uvedené obmedzenia alebo použite možnosť kaskády obmedzení.
+        CASCADE_CONSTRAINTS: Kaskádovať obmedzenia
+        INVALID_OPTIONS_COMMENT: -- neplatné možnosti
+        PREVIEW: Náhľad
+        PREVIEW_EDITOR_LOAD_ERROR: Vyskytla sa chyba pri pokuse o načítanie editora náhľadu.
+        PREVIEW_GENERATE_ERROR: Vyskytla sa chyba pri pokuse o generovanie náhľadového SQL.
+  CONSTRAINTS:
+    LABEL: Integritné obmedzenia
+    NAME_LABEL: Názov
+    EMPTY_LABEL: Táto tabuľka nemá žiadne podporované integritné ombedzenia.
+    TYPE:
+      LABEL: Typ
+      PRIMARY_KEY: Primárny kľúč
+      FOREIGN_KEY: Cudzí kľúč
+      CHECK: Check
+      UNIQUE: Unikátne
+    ENABLED_LABEL: Povolený
+    INVALID_LABEL: Neplatný
+    COLUMNS_LABEL: "Ovplyvnené stĺpce:"
+    CONDITION_LABEL: "Podmienka:"
+    REFERENCED_CONSTRAINT_NAME_LABEL: Názov referencovaného obmedzenia
+    REFERENCED_TABLE_NAME_LABEL: Názov referenovanej tabuľky
+    REFERENCED_COLUMN_NAME_LABEL: Názov referencovaného stĺpca
+  INDEXES:
+    LABEL: Indexy
+    NAME_LABEL: Názov
+    EMPTY_LABEL: Táto tabuľka nemá žiadne podporované indexy.
+    TYPE:
+      LABEL: Typ
+      NORMAL: Normálny
+      NORMAL_REVERSE: Obrátený normálny
+      BITMAP: Bitmapa
+      FUNCTION_NORMAL: Normálny funkcionálny
+      FUNCTION_NORMAL_REVERSE: Obrátený normálny funkcionálny
+      FUNCTION_BITMAP: Bitmapový funkcionálny
+    UNIQUE_LABEL: Unikátny
+    COMPRESSED_LABEL: Kompresia
+    LOGGED_LABEL: Logovanie
+    INCLUDED_EXPRESSIONS_LABEL: "Zahrnuté stĺpce a funkcie:"
+    FUNCTION_LABEL: Funkcia
+    ASCENDING_LABEL: Vzostupne
+    DESCENDING_LABEL: Zostupne
+  DDL:
+    LABEL: DDL
+  RELATIONSHIPS:
+    LABEL: Vzťahy
+    SELECTION_DESCRIPTION: Zvolené tabuľky budú pridané do diagramu spolu s príbuznými tabuľkami.
+    SELECTION_NOT_FOUND: Zvolené tabuľky neboli nájdené.
+
+PROFILE:
+  LABEL: Profil
+  GENERAL_INFORMATION_LABEL: Všeobecné informácie
+  DANGER_ZONE_LABEL: Nebezpečná zóna
+  DELETE_ACCOUNT_LABEL: Zmazať účet
+  UPDATE_SUCCESS: Informácie boli úspešne aktualizované.
+  PICTURE_BAD_ERROR: Poskytnutý obrázok nie je platný. Všeobecné informácie boli úspešne aktualizované.
+  PICTURE_UNKNOWN_ERROR: Pri nahrávaní profilovej fotografie došlo k chybe. Všeobecné informácie boli úspešne aktualizované.
+  PICTURE_TOO_LARGE_TITLE: Príliš veľký obrázok
+  PICTURE_TOO_LARGE_DESCRIPTION: Poskytnutý obrázok je príliš veľký. Maximálna povolená veľkosť súboru je 2 MB.
+  DISALLOWED_MIME_TYPE_TITLE: Nepovolený typ súboru
+  DISALLOWED_MIME_TYPE_DESCRIPTION: Poskytnutý typ súboru nie je povolený. Použite prosím .png alebo .jpeg súbory.
+  DELETE_ACCOUNT_CONFIRM_TITLE: Potvrdiť zmazanie účtu
+  DELETE_ACCOUNT_CONFIRM_DESCRIPTION: Ste si istý, že chcete zmazať svoj účet? Táto akcia je nevratná. Všetky projekty, ktorých ste vlastníkom, budú tiež zmazané.
+
+HELP:
+  LABEL: Pomoc
+  FAQ_LABEL: Najčastejšie otázky
+  FAQ_EMPTY_LABEL: Momentálne nie sú dostupné žiadne často kladené otázky.
+
+DIAGRAM:
+  ZOOM_IN_LABEL: Priblížiť
+  ZOOM_OUT_LABEL: Oddialiť
+  FULLSCREEN_ENTER_LABEL: Celá obrazovka
+  FULLSCREEN_EXIT_LABEL: Ukončiť celú obrazovku
+  FULLSCREEN_UNAVAILABLE_LABEL: Režim celej obrazovky nie je vo vašom prehliadači dostupný.
+  GRID_TOGGLE_LABEL: Prepni mriežku
+  ENTITY_RELATIONSHIP:
+    PRIMARY_KEY: Primárny kľúč
+    FOREIGN_KEY: Cudzí kľúč{count, plural, =1 {} other { '#'{position}}}
+    NO_FIELDS: žiadne polia
+  EXPORT:
+    LABEL: Exportovať
+    FILE_NAME: diagram.{extension}
+    FORMAT:
+      LABEL: Formát
+      PNG_LABEL: PNG
+      JPEG_LABEL: JPEG
+    TRANSPARENT_LABEL: Priehľadné pozadie
+    QUALITY_LABEL: Kvalita
+    DIALOG:
+      TITLE: Exportovať ako obrázok
+      DESCRIPTION: Exportujte aktuálny stav diagramu ako obrázok. Podporované sú formáty PNG a JPEG.
+      SUCCESS_LABEL: Diagram bol úspešne exportovaný.
+
+ADMIN:
+  USERS:
+    LABEL: Používatelia
+    ADD_LABEL: Pridať používateľa
+    EDIT_LABEL: Upraviť používateľa
+    EMPTY_LABEL: Neboli nájdení žiadni používatelia.
+    ACTIVE_LABEL: Aktívny
+    ADMIN_LABEL: Administrátor
+    PASSWORD_HINT: Ak nechcete zmeniť heslo, nechajte pole prázdne.
+    SELF_HINT: Nemôžete deaktivovať vlastný účet ani odobrať svoje administrátorské oprávnenia.
+    CONFIRM_DELETE_TITLE: Odstrániť používateľa
+    CONFIRM_DELETE_DESCRIPTION: Naozaj chcete odstrániť tohto používateľa? Odstránia sa aj jeho projekty, dátové modely a prístupy k spolupráci. Túto akciu nemožno vrátiť späť.
+    CONFLICT_LABEL: Používateľské meno alebo e-mail sa už používa, alebo by táto zmena odobrala vaše administrátorské oprávnenia.
+  PANEL_LABEL: Administračný panel
+  ID_LABEL: ID
+  FAQ:
+    ADD_LABEL: Pridať otázku
+    EDIT_LABEL: Upraviť otázku
+    TITLE_LABEL: Názov
+    ANSWER_LABEL: Odpoveď
+    ANSWER_HINT: "Podporuje Markdown: **tučné**, *kurzíva*, `kód`, zoznamy začínajúce -, [odkaz](https://…)."
+    CREATE_DESCRIPTION: Vytvoriť novú často kladenú otázku. Táto otázka sa zobrazí iba pre zvolený jazyk.
+    UPDATE_DESCRIPTION: Aktualizovať existujúcu často kladenú otázku. Táto otázka sa zobrazí iba pre aktuálny jazyk.
+    CONFIRM_DELETE_TITLE: Zmazať otázku
+    CONFIRM_DELETE_DESCRIPTION: Ste si istý, že chcete zmazať túto otázku?
+  BACKUP:
+    LABEL: Zálohy databázy
+    RUN_NOW_LABEL: Spustiť zálohu
+    AUTOMATIC_ENABLED_LABEL: Povoliť automatické zálohovanie
+    CRON_LABEL: Cron výraz
+    CRON_HINT: Vyhodnocuje sa v UTC.
+    RETENTION_DAYS_LABEL: Dni uchovania
+    RETENTION_DAYS_HINT: Nastavte 0 alebo menej pre vypnutie automatického čistenia.
+    ORACLE_DIRECTORY_LABEL: Oracle adresár
+    STARTED_AT_LABEL: Spustené
+    STARTED_AT_VALUE: "{startedAt, date, medium} {startedAt, time, short}"
+    STATUS_LABEL: Stav
+    TRIGGER_LABEL: Spustenie
+    FILE_LABEL: Súbor
+    SIZE_LABEL: Veľkosť
+    DOWNLOAD_LABEL: Stiahnuť
+    DOWNLOAD_LOG_LABEL: Stiahnuť log
+    EMPTY_LABEL: Zatiaľ neboli spustené žiadne databázové zálohy.
+    CONFIRM_DELETE_TITLE: Zmazať zálohu
+    CONFIRM_DELETE_DESCRIPTION: Ste si istý, že chcete zmazať tento beh zálohy a jeho dump súbory?
+    STATUS:
+      RUNNING: Beží
+      SUCCESS: Úspešné
+      FAILED: Zlyhalo
+    TRIGGER:
+      MANUAL: Manuálne
+      SCHEDULED: Plánované

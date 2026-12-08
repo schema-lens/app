@@ -6,11 +6,13 @@ import { MatButton } from '@angular/material/button';
 import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
+import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ProgressSpinnerComponent } from '../progress-spinner/progress-spinner.component';
 import { AlertComponent } from '../alert/alert.component';
 import { finalize } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RoleService } from '../../../core/auth/role.service';
 
 @Component({
   selector: 'app-change-locale-dialog',
@@ -23,6 +25,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     MatFormFieldModule,
     MatSelectModule,
     MatIcon,
+    MatSlideToggle,
     ReactiveFormsModule,
     ProgressSpinnerComponent,
     AlertComponent,
@@ -35,8 +38,10 @@ export class ChangeLocaleDialogComponent {
 
   availableLocales = this.translateService.availableLocales;
   currentLocale = this.translateService.locale;
+  isAdmin = inject(RoleService).hasAdminRole;
 
   selectedLocale = new FormControl<string>('');
+  showKeys = new FormControl<boolean>(this.translateService.showKeysRequested(), { nonNullable: true });
   loading = signal<boolean>(false);
   error = signal<boolean>(false);
 
@@ -55,6 +60,10 @@ export class ChangeLocaleDialogComponent {
 
     if (!locale || this.availableLocales().findIndex(l => l.code === locale) === -1) {
       return;
+    }
+
+    if (this.isAdmin()) {
+      this.translateService.setShowKeys(this.showKeys.value);
     }
 
     if (locale === this.currentLocale()) {

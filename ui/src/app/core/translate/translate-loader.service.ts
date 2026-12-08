@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { catchError, defer, Observable, shareReplay, throwError } from 'rxjs';
 import { Translations } from './translate.types';
 import { DescribedLocale } from '../models/described-locale.model';
+import locales from 'icu:locales';
 
 @Injectable({ providedIn: 'root' })
 export class TranslateLoaderService {
@@ -9,10 +10,7 @@ export class TranslateLoaderService {
   private _translationCache: Record<string, Observable<Translations>> = {};
 
   getAvailableLocales(): DescribedLocale[] {
-    return [
-      { name: 'English', code: 'en_US' },
-      { name: 'Slovensky', code: 'sk_SK' },
-    ];
+    return locales.map(({ name, code }) => ({ name, code }));
   }
 
   loadTranslations(locale: string): Observable<Translations> {
@@ -35,19 +33,13 @@ export class TranslateLoaderService {
   }
 
   private loadLocale(locale: string): Observable<Translations> {
-    if (locale === 'en_US') {
-      return defer(() => this.unwrap(import(`../../../translations/en_US.json`)));
+    const translationLocale = locales.find(l => l.code === locale);
+
+    if (!translationLocale) {
+      throw new Error('Unsupported locale');
     }
 
-    if (locale === 'sk_SK') {
-      return defer(() => this.unwrap(import(`../../../translations/sk_SK.json`)));
-    }
-
-    throw new Error('Unsupported locale');
-  }
-
-  private unwrap(promise: Promise<{ default: unknown }>): Promise<Translations> {
-    return promise.then(d => d.default) as Promise<Translations>;
+    return defer(() => translationLocale.load());
   }
 
 }

@@ -1,0 +1,8 @@
+@use '@angular/material' as mat;
+@use '../theme' as t;
+
+.change-locale-dialog__hint {
+  margin: 0.25rem 0 0;
+  font: mat.get-theme-typography(t.$theme, body-small);
+  color: mat.get-theme-color(t.$theme, on-surface-variant);
+}

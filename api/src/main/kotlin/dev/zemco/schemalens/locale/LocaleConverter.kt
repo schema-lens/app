@@ -1,14 +1,12 @@
 package dev.zemco.schemalens.locale
 
 import jakarta.persistence.AttributeConverter
-import org.springframework.boot.context.properties.ConfigurationPropertiesBinding
 import org.springframework.core.convert.converter.Converter
 import org.springframework.stereotype.Component
 import jakarta.persistence.Converter as ConverterAttribute
 
 @Component
 @ConverterAttribute
-@ConfigurationPropertiesBinding
 class LocaleConverter : Converter<String, Locale>, AttributeConverter<Locale, String> {
 
     override fun convert(rawLocale: String): Locale =
