@@ -1,6 +1,5 @@
 package dev.zemco.schemalens
 
-import dev.zemco.schemalens.locale.LocaleConfiguration
 import dev.zemco.schemalens.profile.ProfilePictureConfiguration
 import dev.zemco.schemalens.projects.ProjectConfiguration
 import org.springframework.boot.autoconfigure.SpringBootApplication
@@ -9,7 +8,6 @@ import org.springframework.boot.runApplication
 import org.springframework.transaction.annotation.EnableTransactionManagement
 
 @EnableConfigurationProperties(value = [
-	LocaleConfiguration::class,
 	ProfilePictureConfiguration::class,
 	ProjectConfiguration::class,
 ])

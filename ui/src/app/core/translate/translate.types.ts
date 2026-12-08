@@ -1,8 +1,6 @@
 import { InjectionToken, Signal } from '@angular/core';
 
-export type Translation = (args?: TranslationParams) => string;
-export type Translations = Record<string, Translation>;
-export type TranslationParams = Record<string, unknown> | unknown[];
+export type { Translation, TranslationParams, Translations } from 'icu-translate';
 
 export interface TranslationContextProvider {
   getContext(): Signal<Record<string, unknown>>;

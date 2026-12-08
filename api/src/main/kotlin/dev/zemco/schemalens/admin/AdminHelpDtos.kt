@@ -1,7 +1,6 @@
 package dev.zemco.schemalens.admin
 
 import dev.zemco.schemalens.locale.Locale
-import dev.zemco.schemalens.validation.WhitelistedLocaleConstraint
 import jakarta.validation.constraints.NotBlank
 import org.hibernate.validator.constraints.Length
 
@@ -13,7 +12,6 @@ data class AdminFaqPostDto(
 )
 
 data class AdminCreateFaqPostDto(
-    @field:WhitelistedLocaleConstraint
     val locale: Locale,
 
     @field:NotBlank

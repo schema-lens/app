@@ -19,6 +19,13 @@
         }
       </mat-select>
     </mat-form-field>
+
+    @if (isAdmin()) {
+      @defer (on immediate) {
+        <mat-slide-toggle [formControl]="showKeys">{{ ('LOCALE.CHANGE_DIALOG.SHOW_KEYS_LABEL' | translate)() }}</mat-slide-toggle>
+        <p class="change-locale-dialog__hint">{{ ('LOCALE.CHANGE_DIALOG.SHOW_KEYS_HINT' | translate)() }}</p>
+      }
+    }
   }
 </mat-dialog-content>
 

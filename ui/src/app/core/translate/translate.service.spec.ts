@@ -4,9 +4,12 @@ import { TranslateLoaderService } from './translate-loader.service';
 import { lastValueFrom, of } from 'rxjs';
 import { Translations } from './translate.types';
 import { KeyValueStoreService } from '../persistence/key-value-store.service';
+import { RoleService } from '../auth/role.service';
+import { signal } from '@angular/core';
 
 describe('TranslateService', () => {
   let service: TranslateService;
+  const hasAdminRole = signal(false);
   ngMocks.faster();
 
   beforeAll(() => MockBuilder(TranslateService)
@@ -21,7 +24,8 @@ describe('TranslateService', () => {
       getStringOrDefault: () => 'en_US',
       hasString: () => false,
       removeString: () => void 0,
-    }));
+    })
+    .mock(RoleService, { hasAdminRole }));
 
   beforeEach(() => {
     service = MockRender(TranslateService).point.componentInstance;
@@ -83,6 +87,53 @@ describe('TranslateService', () => {
 
       await mockTranslations({ 'GREETING': () => 'Ahoj, svet!' }, 'sk_SK');
       expect(result()).toEqual('Ahoj, svet!');
+    });
+  });
+
+  describe('showKeys', () => {
+    afterEach(() => {
+      service.setShowKeys(false);
+      hasAdminRole.set(false);
+    });
+
+    it('should return translation keys instead of text for administrators', async () => {
+      jest.spyOn(ngMocks.get(TranslateLoaderService), 'loadTranslations').mockReturnValue(of({ 'KEY': () => 'text' }));
+      await lastValueFrom(service.setLocale('sk_SK'));
+      hasAdminRole.set(true);
+
+      const result = service.translate('KEY');
+      expect(result()).toEqual('text');
+
+      service.setShowKeys(true);
+      expect(result()).toEqual('KEY');
+
+      service.setShowKeys(false);
+      expect(result()).toEqual('text');
+    });
+
+    it('should ignore the setting for users without administrator role', async () => {
+      jest.spyOn(ngMocks.get(TranslateLoaderService), 'loadTranslations').mockReturnValue(of({ 'KEY': () => 'text' }));
+      await lastValueFrom(service.setLocale('en_US'));
+      service.setShowKeys(true);
+
+      const result = service.translate('KEY');
+      expect(service.showKeysRequested()).toBe(true);
+      expect(result()).toEqual('text');
+
+      hasAdminRole.set(true);
+      expect(result()).toEqual('KEY');
+    });
+
+    it('should remember the setting in the key-value store', () => {
+      const keyValueStore = ngMocks.get(KeyValueStoreService);
+      jest.spyOn(keyValueStore, 'setString');
+      jest.spyOn(keyValueStore, 'removeString');
+
+      service.setShowKeys(true);
+      expect(keyValueStore.setString).toHaveBeenCalledWith('translation-show-keys', 'true');
+
+      service.setShowKeys(false);
+      expect(keyValueStore.removeString).toHaveBeenCalledWith('translation-show-keys');
     });
   });
 });

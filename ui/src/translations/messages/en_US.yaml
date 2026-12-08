@@ -1,0 +1,506 @@
+APP_TITLE: Schema Lens
+APP_TITLE_SHORT: SL
+404_LABEL: "404"
+404_DESCRIPTION: How did we get here?
+
+LINKS:
+  PROJECT: Projects
+  MODEL: Models
+
+GENERIC:
+  SAVE_LABEL: Save
+  EDIT_LABEL: Edit
+  DELETE_LABEL: Delete
+  CONFIRM_LABEL: Confirm
+  CANCEL_LABEL: Cancel
+  CLOSE_LABEL: Close
+  BACK_LABEL: Back
+  SUCCESS_LABEL: Your request was performed successfully.
+  ERROR_LABEL: There was an error processing your request. Please try again later.
+  TOOLTIP_INFO_LABEL: Information
+  TOOLTIP_WARNING_LABEL: Warning
+  TOOLTIP_ERROR_LABEL: Error
+  VALIDATION:
+    REQUIRED: This field is required.
+    NO_START_END_WHITESPACE: This field cannot start or end with whitespace.
+    NO_WHITESPACE: This field cannot contain whitespace.
+    MIN_LENGTH: This field has to be at least {minLength} characters long.
+    MAX_LENGTH: This field has to be maximum {maxLength} characters long.
+    PATTERN: This field contains disallowed characters.
+    EMAIL: This e-mail is invalid.
+    VERIFY_PASSWORD: Verify password must match the password.
+    UNIQUE: This value must be unique.
+    UNKNOWN: This field is invalid.
+    IP_ADDRESS:
+      INVALID: This IP address is invalid.
+      ILLEGAL: This IP address is from a disallowed range.
+    PORT: "This port is invalid (allowed range: 1-65535)."
+
+AUTH:
+  USERNAME_LABEL: Username
+  EMAIL_LABEL: E-mail
+  PASSWORD_LABEL: Password
+  VERIFY_PASSWORD_LABEL: Verify password
+  LOGIN_TITLE: Sign in
+  REGISTER_TITLE: Register
+  LOGIN_BUTTON: Log in
+  REGISTER_BUTTON: Register
+  LOGIN_REDIRECT: Try logging in
+  REGISTER_REDIRECT: Create new account
+  CHANGE_PASSWORD_LABEL: Change password
+  OLD_PASSWORD_LABEL: Old password
+  NEW_PASSWORD_LABEL: New password
+  LOGOUT_BUTTON: Logout
+  CHANGE_PASSWORD_SUCCESS: Password changed successfully.
+  WRONG_PASSWORD_LABEL: The provided old password is not correct.
+  ERRORS:
+    USERNAME_TAKEN: This username was already taken by another user.
+    EMAIL_TAKEN: This email was already taken by another user.
+    CREDENTIALS_WRONG: Provided username or password is not correct.
+
+LOCALE:
+  LABEL: Locale
+  LANGUAGE_BUTTON: Language
+  CHANGE_DIALOG:
+    TITLE: Change language
+    DESCRIPTION: Choose language to use in application. This change should be reflected almost instantly.
+    SHOW_KEYS_LABEL: Show translation keys instead of text
+    SHOW_KEYS_HINT: Only administrators see this option and the keys. It is remembered in this browser.
+
+ORACLE:
+  TYPE_CATEGORY_LABELS:
+    CHARACTER: Character Data Type
+    NUMERIC: Numeric Data Type
+    RAW: Raw Data Type
+    DATETIME: Datetime Data Type
+    LARGE-OBJECT: Large Object Data Type
+    ROWID: Row ID Data Type
+    UNKNOWN: Unknown Data Type
+
+PROJECTS:
+  LIST_LABEL: Projects
+  LIST_EMPTY: There are no projects available! You can create one by clicking "Create project" button.
+  SELECTOR_LABEL: Project
+  LIST_COLUMN:
+    NAME_LABEL: Name
+    DB_TYPE_LABEL: Database Type
+    OWNER_LABEL: Owner
+  BUTTON_CREATE: Create project
+  CREATE_LABEL: Create a new project
+  PROPERTIES:
+    LABEL: Project Options
+  MAIN_PROPERTIES:
+    LABEL: Project Properties
+    NAME_LABEL: Project Name
+    DB_TYPE_LABEL: Database Type
+  CONNECTION_PROPERTIES:
+    ORACLE:
+      LABEL: Oracle Database Connection Properties
+      HOST_LABEL: Host
+      HOST_HINT: Host must be a valid IPv4 or IPv6 address.
+      PORT_LABEL: Port
+      SERVICE_LABEL: Service
+      USERNAME_LABEL: Username
+      PASSWORD_LABEL: Password
+      PASSWORD_UNCHANGED_LABEL: (unchanged)
+  CONNECTION_ERROR:
+    CONNECTION_FAILURE: There was an error trying to connect to the project database.
+    TIMEOUT: Connection to project database has timed out.
+    INTEGRITY_VIOLATION: The operation could not be completed due to a violation of database integrity rules.
+    PERMISSION_DENIED: Project database user does not have the required permissions.
+    UNKNOWN: An unknown error occurred while trying to connect to the project database.
+    DETAILS_LABEL: "Error details: {message}"
+    TITLE_LABEL: Project connection error
+  DELETE_CONFIRM_DESCRIPTION: Are you sure you want to delete this project? This is irreversible!
+  COLLABORATORS:
+    LABEL: Collaborators
+    ADD_LABEL: Add collaborator
+    ADD_DESCRIPTION: Add collaborator to grant access to project to a specific user.
+    ALREADY_COLLABORATOR_ERROR: This user is already a collaborator.
+    USER_NOT_EXISTS_ERROR: The provided user does not exist.
+    CHANGE_ROLE_LABEL: Change collaborator role
+    CHANGE_ROLE_DESCRIPTION: Change role of an existing collaborator.
+    DELETE_LABEL: Delete collaborator
+    DELETE_DESCRIPTION: Are you sure you want to remove this collaborator?
+    ROLES:
+      LABEL: Role
+      OWNER_LABEL: Owner
+      MANAGER_LABEL: Manager
+      ADMIN_LABEL: Admin
+      CONTRIBUTOR_LABEL: Contributor
+      VIEWER_LABEL: Viewer
+      CHANGE_BUTTON: Change role
+
+TABLES:
+  LABEL: Table
+  LIST_LABEL: Tables
+  NOT_FOUND_LABEL: The provided table does not exist in this project.
+  COLUMNS:
+    LABEL: Columns
+    NAME_LABEL: Name
+    TYPE_LABEL: Type
+    POSITION_LABEL: "#"
+    NULLABLE_LABEL: Nullable
+    SET_UNUSED:
+      LABEL: Set unused
+      DIALOG:
+        TITLE: Set column unused
+        DESCRIPTION: Sets the column as unused. Unused columns allow for deletion of columns without modifying data at the block level. This space should be reclaimed later by dropping the unused columns manually.
+        REFERENCED_BY_TABLES_ALERT_HTML: This column is referenced by foreign keys in other tables.<br>These tables are:{listHtml}Please remove mentioned relationships or use the cascade constraints option.
+        USED_IN_MULTI_COLUMN_CONSTRAINTS_ALERT_HTML: This column is referenced in a multi-column constraint of this table.<br>These constraints are:{listHtml}Please remove mentioned constraints or use the cascade constraints option.
+        CASCADE_CONSTRAINTS: Cascade constraints
+        INVALID_OPTIONS_COMMENT: -- invalid options
+        PREVIEW: Preview
+        PREVIEW_EDITOR_LOAD_ERROR: There was an error trying to load the preview editor.
+        PREVIEW_GENERATE_ERROR: There was an error trying to generate preview SQL.
+  CONSTRAINTS:
+    LABEL: Constraints
+    NAME_LABEL: Name
+    EMPTY_LABEL: This table has no supported constraints.
+    TYPE:
+      LABEL: Type
+      PRIMARY_KEY: Primary Key
+      FOREIGN_KEY: Foreign Key
+      CHECK: Check
+      UNIQUE: Unique
+    ENABLED_LABEL: Enabled
+    INVALID_LABEL: Invalid
+    COLUMNS_LABEL: "Affected columns:"
+    CONDITION_LABEL: "Condition:"
+    REFERENCED_CONSTRAINT_NAME_LABEL: Referenced Constraint Name
+    REFERENCED_TABLE_NAME_LABEL: Referenced Table Name
+    REFERENCED_COLUMN_NAME_LABEL: Referenced Column Name
+  INDEXES:
+    LABEL: Indexes
+    NAME_LABEL: Name
+    EMPTY_LABEL: This table has no supported indexes.
+    TYPE:
+      LABEL: Type
+      NORMAL: Normal
+      NORMAL_REVERSE: Normal Reversed
+      BITMAP: Bitmap
+      FUNCTION_NORMAL: Function-based Normal
+      FUNCTION_NORMAL_REVERSE: Function-based Normal Reversed
+      FUNCTION_BITMAP: Function-based Bitmap
+    UNIQUE_LABEL: Unique
+    COMPRESSED_LABEL: Compressed
+    LOGGED_LABEL: Logged
+    INCLUDED_EXPRESSIONS_LABEL: "Included columns and functions:"
+    FUNCTION_LABEL: Function
+    ASCENDING_LABEL: Ascending
+    DESCENDING_LABEL: Descending
+  DDL:
+    LABEL: DDL
+  RELATIONSHIPS:
+    LABEL: Relationships
+    SELECTION_DESCRIPTION: Selected tables will be added to the diagram including directly related tables.
+    SELECTION_NOT_FOUND: The selected tables were not found.
+
+PROFILE:
+  LABEL: Profile
+  GENERAL_INFORMATION_LABEL: General information
+  DANGER_ZONE_LABEL: Danger zone
+  DELETE_ACCOUNT_LABEL: Delete account
+  UPDATE_SUCCESS: Information updated successfully.
+  PICTURE_BAD_ERROR: The provided picture is not valid. General information were updated successfully.
+  PICTURE_UNKNOWN_ERROR: There was an error while uploading profile picture. General information were updated successfully.
+  PICTURE_TOO_LARGE_TITLE: Picture too large
+  PICTURE_TOO_LARGE_DESCRIPTION: The provided picture is too large. Maximum allowed file size is 2MB.
+  DISALLOWED_MIME_TYPE_TITLE: Disallowed file type
+  DISALLOWED_MIME_TYPE_DESCRIPTION: The provided type is not an allowed picture. Please use .png or .jpeg files.
+  DELETE_ACCOUNT_CONFIRM_TITLE: Confirm account deletion
+  DELETE_ACCOUNT_CONFIRM_DESCRIPTION: Are you sure you want to delete your account? This action is irreversible. All projects that you own will be deleted as well.
+
+HELP:
+  LABEL: Help
+  FAQ_LABEL: Frequently Asked Questions
+  FAQ_EMPTY_LABEL: There are currently no frequently asked questions available.
+
+DIAGRAM:
+  ZOOM_IN_LABEL: Zoom in
+  ZOOM_OUT_LABEL: Zoom out
+  FULLSCREEN_ENTER_LABEL: Fullscreen
+  FULLSCREEN_EXIT_LABEL: Exit Fullscreen
+  FULLSCREEN_UNAVAILABLE_LABEL: Fullscreen is not available on your browser.
+  GRID_TOGGLE_LABEL: Toggle Grid
+  ENTITY_RELATIONSHIP:
+    PRIMARY_KEY: Primary Key
+    FOREIGN_KEY: Foreign Key{count, plural, =1 {} other { '#'{position}}}
+    NO_FIELDS: no {layer, select, logical {attributes} other {columns}}
+  EXPORT:
+    LABEL: Export
+    FILE_NAME: diagram.{extension}
+    FORMAT:
+      LABEL: Format
+      PNG_LABEL: PNG
+      JPEG_LABEL: JPEG
+    TRANSPARENT_LABEL: Transparent background
+    QUALITY_LABEL: Quality
+    DIALOG:
+      TITLE: Export as Image
+      DESCRIPTION: Export the current state of the diagram as an image. PNG and JPEG formats are supported.
+      SUCCESS_LABEL: Diagram was exported successfully.
+
+ADMIN:
+  USERS:
+    LABEL: Users
+    ADD_LABEL: Add User
+    EDIT_LABEL: Edit User
+    EMPTY_LABEL: No users found.
+    ACTIVE_LABEL: Active
+    ADMIN_LABEL: Administrator
+    PASSWORD_HINT: Leave blank to keep the current password.
+    SELF_HINT: You cannot deactivate your own account or remove your own administrator access.
+    CONFIRM_DELETE_TITLE: Delete User
+    CONFIRM_DELETE_DESCRIPTION: Are you sure you want to delete this user? Their projects, data models and collaboration access will also be removed. This cannot be undone.
+    CONFLICT_LABEL: The username or email is already in use, or this change would remove your own administrator access.
+  DATA_TYPES:
+    LABEL: Default Data Types
+    ADD_LABEL: Add default data type
+    EDIT_LABEL: Edit default data type
+    EMPTY_LABEL: No default data types configured.
+    DESCRIPTION: Manage the default type definition and its optional Oracle mapping.
+    ORACLE_MAPPING_LABEL: Oracle physical data type
+    CONFIRM_DELETE_TITLE: Delete default data type
+    CONFIRM_DELETE_DESCRIPTION: Are you sure you want to delete this default data type?
+  PANEL_LABEL: Admin Panel
+  ID_LABEL: Id
+  FAQ:
+    ADD_LABEL: Add FAQ
+    EDIT_LABEL: Edit FAQ
+    TITLE_LABEL: Title
+    ANSWER_LABEL: Answer
+    ANSWER_HINT: "Supports Markdown: **bold**, *italic*, `code`, lists starting with -, [link](https://…)."
+    CREATE_DESCRIPTION: Create a new frequently asked question. This question will be displayed only for the selected locale.
+    UPDATE_DESCRIPTION: Update an existing frequently asked question. This question will be displayed only for the shown locale.
+    CONFIRM_DELETE_TITLE: Delete FAQ
+    CONFIRM_DELETE_DESCRIPTION: Are you sure you want to delete this frequently asked question?
+  BACKUP:
+    LABEL: Database Backups
+    RUN_NOW_LABEL: Run backup now
+    AUTOMATIC_ENABLED_LABEL: Run backups automatically
+    CRON_LABEL: Cron expression
+    CRON_HINT: Evaluated in UTC.
+    RETENTION_DAYS_LABEL: Retention days
+    RETENTION_DAYS_HINT: Set to 0 or less to disable automatic retention cleanup.
+    ORACLE_DIRECTORY_LABEL: Oracle directory
+    STARTED_AT_LABEL: Started
+    STARTED_AT_VALUE: "{startedAt, date, medium} {startedAt, time, short}"
+    STATUS_LABEL: Status
+    TRIGGER_LABEL: Trigger
+    FILE_LABEL: File
+    SIZE_LABEL: Size
+    DOWNLOAD_LABEL: Download
+    DOWNLOAD_LOG_LABEL: Download log
+    EMPTY_LABEL: There are no database backup runs yet.
+    CONFIRM_DELETE_TITLE: Delete backup
+    CONFIRM_DELETE_DESCRIPTION: Are you sure you want to delete this backup run and its dump files?
+    STATUS:
+      RUNNING: Running
+      SUCCESS: Success
+      FAILED: Failed
+    TRIGGER:
+      MANUAL: Manual
+      SCHEDULED: Scheduled
+
+DATA_MODEL:
+  LIST_LABEL: Models
+  LIST_EMPTY: There are no models available! You can create one by clicking "Create model" button.
+  BUTTON_CREATE: Create model
+  CREATE_TITLE: Create a new model
+  CREATION_ERROR_TITLE: Creation error
+  LIST_COLUMN:
+    NAME_LABEL: Name
+    OWNER_LABEL: Owner
+  DELETE_CONFIRM_DESCRIPTION: Are you sure you want to delete this model?
+  NAV:
+    PROPERTIES: Properties
+    DIAGRAMS: "{context, select, logical {Logical} other {Oracle}} Diagrams"
+    NODES: "{layer, select, logical {Entities} other {Tables}}"
+    EDGES: Relationships
+    DATA_TYPES: "{layer, select, logical {Domains} other {Data Types}}"
+  CONTEXT:
+    SWITCHER_LABEL: Modeling Context
+    LOGICAL: Logical
+    ORACLE: Physical (Oracle)
+  PROPERTIES:
+    TITLE: Model Options
+    LABEL: Model Properties
+    CONTEXT_SECTION_LABEL: Modeling Contexts
+    NAME_LABEL: Model Name
+    ORACLE_ENABLED_LABEL: Enable physical modeling (Oracle)
+  DIAGRAM:
+    CREATE:
+      TITLE: Create New {context, select, logical {Logical} other {Oracle}} Diagram
+      LABEL: Diagram Name
+  DATA_TYPE:
+    NAME_LABEL: Name
+    PHYSICAL_DATA_TYPE_LABEL: Physical Data Type
+    PARAMETERS_LABEL: Parameters
+    PARAMETER_PLACEHOLDER: Type new parameter
+    MAPPING_LABEL: Mapping
+    CHECK_CONSTRAINT_LABEL: Check Constraint
+    NO_MAPPING_LABEL: No mapping set
+    CREATE_TITLE: Create New {layer, select, logical {Domain} other {Data Type}}
+    SELECT_TITLE: Select {layer, select, logical {Domain} other {Data Type}}
+    EDIT_TITLE: "{name}"
+    PROPERTIES_LABEL: "{layer, select, logical {Domain} other {Data Type}} Properties"
+    DELETE_TITLE: Are you sure you want to delete this {layer, select, logical {domain} other {data type}}?
+    DELETE_DESCRIPTION: This operation cannot be reverted!
+    IN_USE: This {layer, select, logical {domain} other {data type}} is still used by {layer, select, logical {an attribute} other {a column}}!
+  NODE:
+    PROPERTIES_LABEL: Properties
+    NAME_LABEL: Name
+    CREATE_TITLE: Create {layer, select, logical {Entity} other {Table}}
+    EDIT_TITLE: "{name}"
+    FIELDS_LABEL: "{layer, select, logical {Attributes} other {Columns}}"
+    ADD_FIELD_LABEL: Add {layer, select, logical {attribute} other {column}}
+    EDIT_FIELD_LABEL: Edit {layer, select, logical {attribute} other {column}}
+    DELETE_TITLE: Delete {layer, select, logical {Entity} other {Table}}
+    DELETE_DESCRIPTION: Are you sure you want to delete this {layer, select, logical {entity} other {table}}? This will delete all {layer, select, logical {attributes} other {columns}} and relationships associated with it.
+    DELETE_FIELD_TITLE: Delete {layer, select, logical {Attribute} other {Column}}
+    DELETE_FIELD_DESCRIPTION: Are you sure you want to delete this {layer, select, logical {attribute} other {column}}?
+    FIELD_PROPERTIES:
+      NAME: Name
+      DATA_TYPE: "{layer, select, logical {Domain} other {Type}}"
+      PARAMETER: Parameter [{name}]
+      NULLABLE: Nullable
+      PRIMARY_KEY: Primary key
+    FIELDS_TABLE:
+      EMPTY_LABEL: This {layer, select, logical {entity} other {table}} does not contain any {layer, select, logical {attributes} other {columns}}.
+      EDIT_FIELD: Edit {layer, select, logical {attribute} other {column}}
+      DELETE_FIELD: Delete {layer, select, logical {attribute} other {column}}
+      GO_TO_EDGE: Go to relationship
+      FROM_EDGE: From relationship
+      EDIT_EDGE_FIELD: Edit {layer, select, logical {attribute} other {column}}
+      UNIFIED_FIELD: Unified {layer, select, logical {attribute} other {column}}
+      UNIFY_WITH: Unify with
+      RENAME_UNIFIED_FIELD: Rename unified {layer, select, logical {attribute} other {column}}
+      SPLIT_FIELD: Split {layer, select, logical {attribute} other {column}}
+  EDGE_FIELD:
+    EDIT_LABEL: Edit Relationship {layer, select, logical {Attribute} other {Column}}
+  EDGE:
+    EDIT_TITLE: "{name} (unfinished)"
+    NODES_LABEL: "{layer, select, logical {Entities} other {Tables}}"
+    FROM_NODE_LABEL: "From:"
+    TO_NODE_LABEL: "To:"
+    GO_TO_NODE_TOOLTIP: Go to {layer, select, logical {entity} other {table}}
+    PROPERTIES_LABEL: Properties
+    TYPE_LABEL: Relationship Type
+    TYPE_ONE_TO_ONE: 1:1 (One to One)
+    TYPE_ONE_TO_MANY: 1:N (One to Many)
+    IDENTIFYING_LABEL: Identifying
+    IDENTIFYING_CYCLE_TOOLTIP: Cannot mark this edge as identifying because it would create a cycle in identifying relationships.
+    MANDATORY_LABEL: Mandatory
+    MANDATORY_SELF_RELATIONSHIP_TOOLTIP: A relationship to the same {layer, select, logical {entity} other {table}} cannot be mandatory.
+    DELETE_TITLE: Delete Relationship
+    DELETE_DESCRIPTION: Are you sure you want to delete this relationship? It will also remove all of its {layer, select, logical {attributes} other {columns}} that are inherited by {layer, select, logical {entities} other {tables}}.
+  MODELER:
+    ACTIONS:
+      ADD_NODE_TOOLTIP: Add {layer, select, logical {entity} other {table}}
+      ADD_EXISTING_NODE_LABEL: Add Existing {layer, select, logical {Entity} other {Table}}
+      CONNECT_NODES_TOOLTIP: Create relationship
+      FOCUS_SELECTION_TOOLTIP: Focus selection
+      VERIFY_TOOLTIP: Verify
+      HELP_TOOLTIP: Help
+    DIALOGS:
+      ADD_EXISTING_NODE:
+        TITLE: Add Existing {layer, select, logical {Entity} other {Table}}
+        EMPTY_LABEL: No available {layer, select, logical {entities} other {tables}} to add.
+      DELETE_NODE:
+        TITLE: Remove {layer, select, logical {Entity} other {Table}} from Diagram
+        DESCRIPTION: The {layer, select, logical {entity} other {table}} will be removed from this diagram. It will remain available in the data model and can be added to other diagrams.
+        DELETE_FROM_MODEL_LABEL: Permanently delete this {layer, select, logical {entity} other {table}} from the data model (removes all of its {layer, select, logical {attributes} other {columns}} and relationships)
+        ERROR_TITLE: Delete {layer, select, logical {Entity} other {Table}} Error
+      DELETE_EDGE:
+        TITLE: Delete Relationship
+        DESCRIPTION: Are you sure you want to permanently delete this relationship from the data model?
+        ERROR_TITLE: Delete Relationship Error
+      SAVE_POSITIONS:
+        ERROR_TITLE: Save Layout Error
+      DELETE_DIAGRAM:
+        TITLE: Delete Diagram
+        DESCRIPTION: Are you sure you want to delete this diagram?
+      UNSAVED_CHANGES:
+        TITLE: Unsaved Changes
+        DESCRIPTION: You have unsaved layout changes. Are you sure you want to leave?
+      INVALID_PROPERTIES:
+        TITLE: Invalid Properties
+        DESCRIPTION: Please fix validation errors before continuing.
+      GO_TO_EDGE:
+        UNSUPPORTED:
+          TITLE: Not Supported
+          DESCRIPTION: This feature is currently not supported :(
+        NOT_VISIBLE:
+          TITLE: Relationship Not Visible
+          DESCRIPTION: This relationship is not visible in the current diagram.
+      TOUCH_NOT_SUPPORTED:
+        TITLE: Touch Input Detected
+        DESCRIPTION: Diagram editing is only supported with a keyboard and mouse.
+    PROPERTIES:
+      DIAGRAM_TITLE: "{context, select, logical {Logical} other {Oracle}} Diagram"
+      NODE_TITLE: "{layer, select, logical {Entity} other {Table}}"
+      EDGE_TITLE: Relationship
+    DIAGRAM:
+      PROPERTIES_LABEL: Properties
+      NAME_LABEL: Name
+      DANGER_ZONE_LABEL: Danger Zone
+      DELETE_LABEL: Delete Diagram
+    HELP:
+      TITLE: Data Modeler Help
+      KEYBOARD:
+        TITLE: Keyboard Shortcuts
+        DESCRIPTION: Shortcuts work only while the diagram is focused, so **click anywhere in the diagram** before using them. On macOS, use [[Cmd]] instead of [[Ctrl]].
+        DELETE:
+          KEYS: "[[Delete]] or [[Backspace]]"
+          DESCRIPTION: Remove the selected {layer, select, logical {entity} other {table}} from the diagram (optionally deleting it from the data model), or delete the selected relationship.
+        ESCAPE:
+          KEYS: "[[Esc]]"
+          DESCRIPTION: Leave relationship mode, or cancel the drag in progress (moving, resizing or rerouting).
+        ZOOM:
+          KEYS: "[[Ctrl]] + mouse wheel"
+          DESCRIPTION: Zoom in or out around the mouse cursor.
+        SCROLL_HORIZONTAL:
+          KEYS: "[[Shift]] + mouse wheel"
+          DESCRIPTION: Scroll the diagram horizontally.
+        DISABLE_SNAPPING:
+          KEYS: Hold [[Ctrl]] while dragging
+          DESCRIPTION: Temporarily turn off snapping to the grid (only applies when the grid is turned on).
+        ADD_BENDPOINT:
+          KEYS: Hold [[Shift]] while dragging a relationship line
+          DESCRIPTION: Add a new bend point instead of moving the whole line segment.
+      MOUSE:
+        TITLE: Mouse Controls
+        SELECT:
+          KEYS: "**Click** {layer, select, logical {an entity} other {a table}} or relationship"
+          DESCRIPTION: Select it and show its properties in the side panel.
+        UNSELECT:
+          KEYS: "**Click** an empty area"
+          DESCRIPTION: Clear the selection and show the properties of the diagram.
+        PAN:
+          KEYS: "**Drag** an empty area"
+          DESCRIPTION: Move around the diagram.
+        SCROLL:
+          KEYS: Mouse wheel
+          DESCRIPTION: Scroll the diagram vertically.
+        MOVE_NODE:
+          KEYS: "**Drag** {layer, select, logical {an entity} other {a table}}"
+          DESCRIPTION: Move it to a new position.
+        RESIZE_NODE:
+          KEYS: "**Drag** a handle of the selected {layer, select, logical {entity} other {table}}"
+          DESCRIPTION: Change its size.
+        ROUTE_EDGE:
+          KEYS: "**Drag** a relationship line or bend point"
+          DESCRIPTION: Change the route of the relationship.
+      RELATIONSHIPS:
+        TITLE: Creating Relationships
+        DESCRIPTION: |-
+          - Turn on relationship mode with the **Create relationship** button in the toolbar.
+          - Click the first {layer, select, logical {entity} other {table}}, then the second one. Clicking the same {layer, select, logical {entity} other {table}} twice creates a relationship to itself.
+          - Relationship mode turns off once the relationship is created. To leave it earlier, press [[Esc]] or click the toolbar button again.
+      LAYOUT:
+        TITLE: Saving Changes
+        DESCRIPTION: |-
+          Changes made in the properties panel are saved automatically when you leave the panel.
+
+          The **layout** of the diagram (positions and sizes of {layer, select, logical {entities} other {tables}}, routes of relationships, and {layer, select, logical {entities} other {tables}} added to or removed from the diagram) is *not* saved automatically. Use the **Save** button in the toolbar. You will be warned before leaving the diagram with unsaved layout changes.

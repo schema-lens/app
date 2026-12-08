@@ -4,6 +4,9 @@ export default {
   preset: './jest.preset.js',
   setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
   coverageDirectory: './coverage/schema-lens',
+  moduleNameMapper: {
+    '^icu:locales$': '<rootDir>/src/translations/icu-locales.mock.ts',
+  },
   transform: {
     '^.+\\.(ts|mjs|js|html)$': [
       'jest-preset-angular',

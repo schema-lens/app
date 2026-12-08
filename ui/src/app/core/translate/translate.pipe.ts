@@ -12,7 +12,7 @@ export class TranslatePipe implements PipeTransform {
 
   private context = computed(() =>
     this.contextProviders.reduce<Record<string, unknown>>((acc, provider) =>
-      ({ acc, ...provider.getContext()() }), {}));
+      ({ ...acc, ...provider.getContext()() }), {}));
 
   transform(key: string, params?: TranslationParams): Signal<string> {
     if (this.contextProviders.length === 0) {
