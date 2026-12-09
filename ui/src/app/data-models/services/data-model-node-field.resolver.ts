@@ -79,6 +79,7 @@ export class DataModelNodeFieldResolver {
         typeParameters,
         isPrimaryKey: members.some(member => member.field.isPrimaryKey),
         isNullable: members.every(member => member.field.isNullable),
+        comment: null,
       },
     };
   }

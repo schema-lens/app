@@ -10,6 +10,7 @@ import dev.zemco.schemalens.modeling.models.DataModelEdgeCascadeMutationService
 import dev.zemco.schemalens.modeling.models.DataModelLoader
 import dev.zemco.schemalens.modeling.models.DataModelModificationDto
 import dev.zemco.schemalens.modeling.nodes.DataModelNodeDto
+import dev.zemco.schemalens.modeling.models.normalizedComment
 import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -45,6 +46,7 @@ class DataModelEdgeServiceImpl(
             type = dto.type,
             isMandatory = dto.isMandatory,
             isIdentifying = dto.isIdentifying,
+            comment = dto.comment.normalizedComment(),
         )
 
         val saved = edgeRepository.save(edge)
@@ -91,6 +93,7 @@ class DataModelEdgeServiceImpl(
         edge.type = dto.type
         edge.isMandatory = dto.isMandatory
         edge.isIdentifying = dto.isIdentifying
+        edge.comment = dto.comment.normalizedComment()
 
         validateNodeFieldNames(
             edge.toNode.nodeFields.map { it.name },

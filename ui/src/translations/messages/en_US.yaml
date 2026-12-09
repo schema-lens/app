@@ -351,6 +351,7 @@ DATA_MODEL:
   NODE:
     PROPERTIES_LABEL: Properties
     NAME_LABEL: Name
+    COMMENT_LABEL: Comment
     CREATE_TITLE: Create {layer, select, logical {Entity} other {Table}}
     EDIT_TITLE: "{name}"
     FIELDS_LABEL: "{layer, select, logical {Attributes} other {Columns}}"
@@ -366,6 +367,7 @@ DATA_MODEL:
       PARAMETER: Parameter [{name}]
       NULLABLE: Nullable
       PRIMARY_KEY: Primary key
+      COMMENT: Comment
     FIELDS_TABLE:
       EMPTY_LABEL: This {layer, select, logical {entity} other {table}} does not contain any {layer, select, logical {attributes} other {columns}}.
       EDIT_FIELD: Edit {layer, select, logical {attribute} other {column}}
@@ -392,6 +394,7 @@ DATA_MODEL:
     IDENTIFYING_LABEL: Identifying
     IDENTIFYING_CYCLE_TOOLTIP: Cannot mark this edge as identifying because it would create a cycle in identifying relationships.
     MANDATORY_LABEL: Mandatory
+    COMMENT_LABEL: Comment
     MANDATORY_SELF_RELATIONSHIP_TOOLTIP: A relationship to the same {layer, select, logical {entity} other {table}} cannot be mandatory.
     DELETE_TITLE: Delete Relationship
     DELETE_DESCRIPTION: Are you sure you want to delete this relationship? It will also remove all of its {layer, select, logical {attributes} other {columns}} that are inherited by {layer, select, logical {entities} other {tables}}.

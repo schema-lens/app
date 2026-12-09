@@ -1,10 +1,12 @@
 package dev.zemco.schemalens.modeling.edges
 
+import dev.zemco.schemalens.modeling.models.DATA_MODEL_COMMENT_MAX_LENGTH
 import dev.zemco.schemalens.modeling.fields.DataModelEdgeFieldDto
 import dev.zemco.schemalens.validation.OnCreate
 import dev.zemco.schemalens.validation.OnUpdate
 import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Null
+import jakarta.validation.constraints.Size
 
 data class DataModelEdgeDto(
     var edgeId: Long? = null,
@@ -14,6 +16,7 @@ data class DataModelEdgeDto(
     var type: DataModelEdgeType,
     var isMandatory: Boolean,
     var isIdentifying: Boolean,
+    val comment: String?,
     val fields: List<DataModelEdgeFieldDto>,
 ) {
     companion object {
@@ -26,6 +29,7 @@ data class DataModelEdgeDto(
                 type = edge.type,
                 isMandatory = edge.isMandatory,
                 isIdentifying = edge.isIdentifying,
+                comment = edge.comment,
                 fields = edge.fields
                     .sortedBy { it.position }
                     .map {
@@ -47,6 +51,8 @@ data class DataModelEdgeInputDto(
     var type: DataModelEdgeType,
     var isMandatory: Boolean,
     var isIdentifying: Boolean,
+    @field:Size(max = DATA_MODEL_COMMENT_MAX_LENGTH, groups = [OnCreate::class, OnUpdate::class])
+    val comment: String? = null,
     @field:Null(groups = [OnCreate::class])
     @field:NotNull(groups = [OnUpdate::class])
     val fields: List<DataModelEdgeFieldDto>? = null,

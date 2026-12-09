@@ -11,6 +11,7 @@ import { DataModelDataType } from '../../models/data-model-data-type.model';
 import { DataModelField } from '../../models/data-model-node.model';
 import { TranslatePipe } from '../../../core/translate/translate.pipe';
 import { dataModelFieldNameValidators } from '../../validators/data-model-name.validators';
+import { dataModelCommentValidators } from '../../validators/data-model-comment.validators';
 import { DataModelContextState } from '../../data-model-context.state';
 
 export interface DataModelNodeFieldFormDialogData {
@@ -62,6 +63,7 @@ export class DataModelNodeFieldFormDialogComponent {
       disabled: this.data.field?.isPrimaryKey ?? false,
     }),
     typeParameters: this.fb.array<DataTypeParameterFormGroup>([]),
+    comment: this.fb.nonNullable.control(this.data.field?.comment ?? '', dataModelCommentValidators()),
   });
 
   isPhysicalContext = this.contextState.layer() === 'physical';
@@ -91,7 +93,7 @@ export class DataModelNodeFieldFormDialogComponent {
       return;
     }
 
-    const { name, isPrimaryKey, isNullable } = this.form.getRawValue();
+    const { name, isPrimaryKey, isNullable, comment } = this.form.getRawValue();
     const type = this.getSelectedType();
 
     if (type === null || type.typeId === null) {
@@ -107,6 +109,7 @@ export class DataModelNodeFieldFormDialogComponent {
         name: control.controls.name.value,
         value: control.controls.value.value,
       })),
+      comment,
     });
   }
 

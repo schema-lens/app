@@ -27,6 +27,7 @@ export class DataModelEdgeHttpClientService {
       type: edge.type,
       isMandatory: edge.isMandatory,
       isIdentifying: edge.isIdentifying,
+      comment: edge.comment,
       fields: edge.fields,
     });
   }

@@ -139,6 +139,7 @@ export class DataModelerComponent {
       type: '1:N',
       isMandatory: false,
       isIdentifying: false,
+      comment: null,
       fields: [],
     };
 

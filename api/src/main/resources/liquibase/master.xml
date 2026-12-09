@@ -1933,4 +1933,19 @@
       <column name="source_node_field_id" />
     </createIndex>
   </changeSet>
+
+  <changeSet id="2026-12-09T1900-add-data-model-comments"
+             author="Erik Zemčík (zemcik.erik@gmail.com)">
+    <addColumn tableName="data_model_node">
+      <column name="comment_text" type="VARCHAR(4000)" />
+    </addColumn>
+
+    <addColumn tableName="data_model_edge">
+      <column name="comment_text" type="VARCHAR(4000)" />
+    </addColumn>
+
+    <addColumn tableName="data_model_node_field">
+      <column name="comment_text" type="VARCHAR(4000)" />
+    </addColumn>
+  </changeSet>
 </databaseChangeLog>

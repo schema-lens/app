@@ -10,7 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { deepEqual } from 'fast-equals';
 import {
@@ -45,6 +45,8 @@ import { TranslatePipe } from '../../../core/translate/translate.pipe';
 import { DataModelEditor } from '../data-model-editor/data-model-editor.component';
 import { DataModelModification } from '../../models/data-model.model';
 import { dataModelNodeNameValidators } from '../../validators/data-model-name.validators';
+import { dataModelCommentValidators } from '../../validators/data-model-comment.validators';
+import { FormatGenericValidationErrorsPipe } from '../../../shared/pipes/format-generic-validation-errors.pipe';
 import { GO_TO_EDGE_HANDLER } from '../../services/data-model-go-to-edge-handler.service';
 
 @Component({
@@ -56,11 +58,13 @@ import { GO_TO_EDGE_HANDLER } from '../../services/data-model-go-to-edge-handler
     MatFormField,
     MatLabel,
     MatInput,
+    MatError,
     DataModelNodeFieldsTableComponent,
     MatIconButton,
     MatTooltip,
     MatIcon,
     SectionHeaderComponent,
+    FormatGenericValidationErrorsPipe,
     TranslatePipe,
   ],
 })
@@ -79,11 +83,12 @@ export class DataModelNodeEditorComponent implements DataModelEditor {
 
   form = this.fb.nonNullable.group({
     name: this.fb.nonNullable.control('', []),
+    comment: this.fb.nonNullable.control('', dataModelCommentValidators()),
   });
 
-  private persistedName = computed(() => {
-    const { nodeId, name } = this.node();
-    return { nodeId, name };
+  private persistedProperties = computed(() => {
+    const { nodeId, name, comment } = this.node();
+    return { nodeId, name, comment };
   }, { equal: deepEqual });
 
   private readonly persistedFields = computed(() => {
@@ -96,7 +101,7 @@ export class DataModelNodeEditorComponent implements DataModelEditor {
   private readonly fieldDraft = linkedSignal(() => ({ fields: this.persistedFields().fields, modified: false }));
   fields = computed(() => this.fieldDraft().fields);
 
-  private nameModified = false;
+  private propertiesModified = false;
   private saving = false;
 
   constructor() {
@@ -111,11 +116,12 @@ export class DataModelNodeEditorComponent implements DataModelEditor {
     });
 
     effect(() => {
-      this.form.reset({ name: this.persistedName().name });
-      this.nameModified = false;
+      const { name, comment } = this.persistedProperties();
+      this.form.reset({ name, comment: comment ?? '' });
+      this.propertiesModified = false;
     });
 
-    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => (this.nameModified = true));
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => (this.propertiesModified = true));
   }
 
   setFields(fields: ResolvedField[]): void {
@@ -243,7 +249,7 @@ export class DataModelNodeEditorComponent implements DataModelEditor {
   }
 
   save(): Observable<DataModelModification> | null {
-    if (this.saving || (!this.nameModified && !this.fieldDraft().modified)) {
+    if (this.saving || (!this.propertiesModified && !this.fieldDraft().modified)) {
       return null;
     }
 
@@ -252,7 +258,7 @@ export class DataModelNodeEditorComponent implements DataModelEditor {
       return null;
     }
 
-    const { name } = this.form.getRawValue();
+    const { name, comment } = this.form.getRawValue();
     const fields: DataModelField[] = [];
     const edgeFields: DataModelEdgeFieldEdit[] = [];
     const unifiedFields: DataModelUnifiedFieldInput[] = [];
@@ -279,9 +285,9 @@ export class DataModelNodeEditorComponent implements DataModelEditor {
     const nodeId = this.node().nodeId ?? -1;
     this.saving = true;
 
-    return this.store.updateNodeDefinition({ nodeId, name, fields, edgeFields, unifiedFields }).pipe(
+    return this.store.updateNodeDefinition({ nodeId, name, comment, fields, edgeFields, unifiedFields }).pipe(
       tap(() => {
-        this.nameModified = false;
+        this.propertiesModified = false;
         this.fieldDraft.update(draft => ({ ...draft, modified: false }));
       }),
       finalize(() => this.saving = false),

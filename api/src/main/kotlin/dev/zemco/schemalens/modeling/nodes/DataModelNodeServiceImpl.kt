@@ -22,6 +22,7 @@ import dev.zemco.schemalens.modeling.models.DataModelCascadeService
 import dev.zemco.schemalens.modeling.models.DataModelEdgeCascadeMutationService
 import dev.zemco.schemalens.modeling.models.DataModelLoader
 import dev.zemco.schemalens.modeling.models.DataModelModificationDto
+import dev.zemco.schemalens.modeling.models.normalizedComment
 import dev.zemco.schemalens.modeling.types.DataModelDataType
 import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Service
@@ -56,6 +57,7 @@ class DataModelNodeServiceImpl(
                 modelId = model.id!!,
                 model = model,
                 name = normalizedName,
+                comment = dto.comment.normalizedComment(),
             )
         )
         model.nodes.add(node)
@@ -93,6 +95,7 @@ class DataModelNodeServiceImpl(
         val currentParents = inheritedKeyParents()
 
         node.name = normalizedName
+        node.comment = dto.comment.normalizedComment()
 
         val primaryKeyChange = if (previousParents.values.toSet() != currentParents.values.toSet()) {
             PrimaryKeyChange.STRUCTURAL
@@ -114,6 +117,7 @@ class DataModelNodeServiceImpl(
                     isPrimaryKey = input.isPrimaryKey
                     isNullable = input.isNullable
                     position = input.position
+                    comment = input.comment.normalizedComment()
                 }
 
                 fieldDataTypeParameterService.syncParameters(
@@ -370,6 +374,7 @@ class DataModelNodeServiceImpl(
             isPrimaryKey = isPrimaryKey,
             isNullable = isNullable,
             position = position,
+            comment = comment.normalizedComment(),
         )
     }
 

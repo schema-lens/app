@@ -39,10 +39,21 @@
     </mat-select>
   </mat-form-field>
 
-  <span [matTooltip]="('DATA_MODEL.EDGE.IDENTIFYING_CYCLE_TOOLTIP' | translate)()" [matTooltipDisabled]="!cannotEnableIdentifying()">
-    <mat-checkbox formControlName="isIdentifying">{{ ('DATA_MODEL.EDGE.IDENTIFYING_LABEL' | translate)() }}</mat-checkbox>
-  </span>
-  <span [matTooltip]="('DATA_MODEL.EDGE.MANDATORY_SELF_RELATIONSHIP_TOOLTIP' | translate)()" [matTooltipDisabled]="!isSelfRelationship()">
-    <mat-checkbox formControlName="isMandatory">{{ ('DATA_MODEL.EDGE.MANDATORY_LABEL' | translate)() }}</mat-checkbox>
-  </span>
+  <div class="data-model-edge-editor__flags">
+    <span [matTooltip]="('DATA_MODEL.EDGE.IDENTIFYING_CYCLE_TOOLTIP' | translate)()" [matTooltipDisabled]="!cannotEnableIdentifying()">
+      <mat-checkbox formControlName="isIdentifying">{{ ('DATA_MODEL.EDGE.IDENTIFYING_LABEL' | translate)() }}</mat-checkbox>
+    </span>
+    <span [matTooltip]="('DATA_MODEL.EDGE.MANDATORY_SELF_RELATIONSHIP_TOOLTIP' | translate)()" [matTooltipDisabled]="!isSelfRelationship()">
+      <mat-checkbox formControlName="isMandatory">{{ ('DATA_MODEL.EDGE.MANDATORY_LABEL' | translate)() }}</mat-checkbox>
+    </span>
+  </div>
+
+  <app-section-header [title]="('DATA_MODEL.EDGE.COMMENT_LABEL' | translate)()" icon="subject" />
+
+  <mat-form-field class="w-100" subscriptSizing="dynamic">
+    <textarea matInput formControlName="comment" [attr.aria-label]="('DATA_MODEL.EDGE.COMMENT_LABEL' | translate)()"></textarea>
+    @if (form.controls.comment.invalid) {
+      <mat-error>{{ (form.controls.comment.errors | formatGenericValidationErrors)() }}</mat-error>
+    }
+  </mat-form-field>
 </form>

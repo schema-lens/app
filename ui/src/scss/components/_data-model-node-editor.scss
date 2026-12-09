@@ -103,5 +103,9 @@
     mat-checkbox {
       display: block;
     }
+
+    mat-checkbox + mat-form-field {
+      margin-top: 1rem;
+    }
   }
 }

@@ -6,6 +6,7 @@ export interface DataModelEdge {
   type: DataModelEdgeType;
   isMandatory: boolean;
   isIdentifying: boolean;
+  comment: string | null;
   fields: DataModelEdgeField[];
 }
 
