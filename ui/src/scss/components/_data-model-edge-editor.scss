@@ -20,6 +20,12 @@
     flex-direction: column;
   }
 
+  &__flags {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 2rem;
+  }
+
   &__node-direction {
     font-size: 0.75rem;
     color: mat.get-theme-color(t.$theme, secondary);

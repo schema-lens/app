@@ -44,6 +44,14 @@
     <mat-checkbox formControlName="isNullable">
       {{ ('DATA_MODEL.NODE.FIELD_PROPERTIES.NULLABLE' | translate)() }}
     </mat-checkbox>
+
+    <mat-form-field class="w-100" subscriptSizing="dynamic">
+      <mat-label>{{ ('DATA_MODEL.NODE.FIELD_PROPERTIES.COMMENT' | translate)() }}</mat-label>
+      <textarea matInput formControlName="comment"></textarea>
+      @if (form.controls.comment.invalid) {
+        <mat-error>{{ (form.controls.comment.errors | formatGenericValidationErrors)() }}</mat-error>
+      }
+    </mat-form-field>
   </form>
 </mat-dialog-content>
 

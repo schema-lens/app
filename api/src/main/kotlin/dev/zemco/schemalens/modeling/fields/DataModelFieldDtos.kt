@@ -1,6 +1,10 @@
 package dev.zemco.schemalens.modeling.fields
 
+import dev.zemco.schemalens.modeling.models.DATA_MODEL_COMMENT_MAX_LENGTH
+import dev.zemco.schemalens.validation.OnCreate
+import dev.zemco.schemalens.validation.OnUpdate
 import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.Size
 
 data class DataModelFieldDataTypeParameterInputDto(
     @field:NotBlank
@@ -21,6 +25,8 @@ data class DataModelFieldInputDto(
     val isNullable: Boolean,
     val position: Short,
     val typeParameters: List<DataModelFieldDataTypeParameterInputDto>? = null,
+    @field:Size(max = DATA_MODEL_COMMENT_MAX_LENGTH, groups = [OnCreate::class, OnUpdate::class])
+    val comment: String? = null,
 )
 
 data class DataModelFieldDto(
@@ -31,6 +37,7 @@ data class DataModelFieldDto(
     val isNullable: Boolean = true,
     val position: Short,
     val typeParameters: List<DataModelFieldDataTypeParameterDto> = emptyList(),
+    val comment: String? = null,
 ) {
     companion object {
         fun from(field: DataModelNodeField): DataModelFieldDto {
@@ -55,6 +62,7 @@ data class DataModelFieldDto(
                 isNullable = field.isNullable,
                 position = field.position,
                 typeParameters = typeParameters,
+                comment = field.comment,
             )
         }
     }

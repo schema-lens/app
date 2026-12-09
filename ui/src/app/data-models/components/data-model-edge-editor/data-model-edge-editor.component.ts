@@ -5,7 +5,7 @@ import { Observable, tap } from 'rxjs';
 import { DataModelModification } from '../../models/data-model.model';
 import { DataModelEdge, DataModelEdgeType } from '../../models/data-model-edge.model';
 import { MatCheckbox } from '@angular/material/checkbox';
-import { MatFormField, MatLabel } from '@angular/material/input';
+import { MatError, MatFormField, MatInput, MatLabel } from '@angular/material/input';
 import { MatOption } from '@angular/material/core';
 import { MatSelect } from '@angular/material/select';
 import { MatIconButton } from '@angular/material/button';
@@ -18,6 +18,8 @@ import { DataModelEdgeCycleService } from '../../services/data-model-edge-cycle.
 import { SectionHeaderComponent } from '../../../shared/components/section-header/section-header.component';
 import { TranslatePipe } from '../../../core/translate/translate.pipe';
 import { GO_TO_NODE_HANDLER } from '../../services/data-model-go-to-node-handler.service';
+import { dataModelCommentValidators } from '../../validators/data-model-comment.validators';
+import { FormatGenericValidationErrorsPipe } from '../../../shared/pipes/format-generic-validation-errors.pipe';
 
 function setControlEnabled(control: AbstractControl, enabled: boolean): void {
   if (enabled) {
@@ -33,15 +35,18 @@ function setControlEnabled(control: AbstractControl, enabled: boolean): void {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatCheckbox,
+    MatError,
     MatFormField,
     MatIcon,
     MatIconButton,
+    MatInput,
     MatLabel,
     MatOption,
     MatSelect,
     MatTooltip,
     ReactiveFormsModule,
     SectionHeaderComponent,
+    FormatGenericValidationErrorsPipe,
     TranslatePipe,
   ],
 })
@@ -58,13 +63,14 @@ export class DataModelEdgeEditorComponent implements DataModelEditor {
     type: this.fb.nonNullable.control<DataModelEdgeType>('1:N', [Validators.required]),
     isMandatory: this.fb.nonNullable.control<boolean>(false),
     isIdentifying: this.fb.nonNullable.control<boolean>(false),
+    comment: this.fb.nonNullable.control('', dataModelCommentValidators()),
   });
 
   edgeModified = false;
 
   private persistedProperties = computed(() => {
-    const { modelId, edgeId, type, isMandatory, isIdentifying } = this.edge();
-    return { modelId, edgeId, type, isMandatory, isIdentifying };
+    const { modelId, edgeId, type, isMandatory, isIdentifying, comment } = this.edge();
+    return { modelId, edgeId, type, isMandatory, isIdentifying, comment };
   }, { equal: deepEqual });
 
   private fromNodeId = computed(() => this.edge().fromNodeId);
@@ -88,14 +94,14 @@ export class DataModelEdgeEditorComponent implements DataModelEditor {
 
   constructor() {
     effect(() => {
-      const { type, isMandatory, isIdentifying } = this.persistedProperties();
-      this.form.reset({ type, isMandatory, isIdentifying });
+      const { type, isMandatory, isIdentifying, comment } = this.persistedProperties();
+      this.form.reset({ type, isMandatory, isIdentifying, comment: comment ?? '' });
 
       this.edgeModified = false;
     });
 
     effect(() => {
-      const { type, isIdentifying, isMandatory } = this.form.controls;
+      const { type, isIdentifying, isMandatory, comment } = this.form.controls;
 
       if (this.disabled()) {
         this.form.disable({ emitEvent: false });
@@ -103,6 +109,7 @@ export class DataModelEdgeEditorComponent implements DataModelEditor {
       }
 
       type.enable({ emitEvent: false });
+      comment.enable({ emitEvent: false });
       setControlEnabled(isIdentifying, !this.cannotEnableIdentifying());
       setControlEnabled(isMandatory, !this.isIdentifyingValue() && !this.isSelfRelationship());
     });
@@ -127,8 +134,13 @@ export class DataModelEdgeEditorComponent implements DataModelEditor {
       return null;
     }
 
-    const { type, isMandatory, isIdentifying } = this.form.getRawValue();
-    const updated: DataModelEdge = { ...this.edge(), type, isMandatory, isIdentifying };
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return null;
+    }
+
+    const { type, isMandatory, isIdentifying, comment } = this.form.getRawValue();
+    const updated: DataModelEdge = { ...this.edge(), type, isMandatory, isIdentifying, comment };
 
     return this.store.updateEdge(updated).pipe(tap(() => (this.edgeModified = false)));
   }

@@ -30,4 +30,13 @@
     (renameUnifiedField)="renameUnifiedField($event)"
     (splitField)="splitField($event)"
     (goToEdge)="goToEdge($event)" />
+
+  <app-section-header [title]="('DATA_MODEL.NODE.COMMENT_LABEL' | translate)()" icon="subject" />
+
+  <mat-form-field class="w-100" subscriptSizing="dynamic">
+    <textarea matInput formControlName="comment" [attr.aria-label]="('DATA_MODEL.NODE.COMMENT_LABEL' | translate)()"></textarea>
+    @if (form.controls.comment.invalid) {
+      <mat-error>{{ (form.controls.comment.errors | formatGenericValidationErrors)() }}</mat-error>
+    }
+  </mat-form-field>
 </form>

@@ -4,6 +4,7 @@ export interface DataModelNodeSummary {
 }
 
 export interface DataModelNode extends DataModelNodeSummary {
+  comment: string | null;
   fields: DataModelField[];
   unifiedFields: DataModelUnifiedField[];
 }
@@ -16,6 +17,7 @@ export interface DataModelField {
   isNullable: boolean;
   position: number;
   typeParameters: DataModelFieldDataTypeParameter[];
+  comment: string | null;
 }
 
 export interface DataModelFieldDataTypeParameter {
@@ -36,6 +38,7 @@ export interface DataModelUnifiedField extends DataModelUnifiedFieldInput {
 }
 
 export interface DataModelNodeDefinitionUpdate extends DataModelNodeSummary {
+  comment: string | null;
   fields: DataModelField[];
   edgeFields?: DataModelEdgeFieldEdit[];
   unifiedFields?: DataModelUnifiedFieldInput[];

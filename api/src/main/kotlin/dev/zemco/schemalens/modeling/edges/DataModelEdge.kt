@@ -53,6 +53,9 @@ class DataModelEdge(
     @Column(nullable = false)
     var isIdentifying: Boolean,
 
+    @Column(name = "comment_text", length = 4000)
+    var comment: String? = null,
+
     @OneToMany(
         mappedBy = "edge",
         cascade = [CascadeType.ALL],
