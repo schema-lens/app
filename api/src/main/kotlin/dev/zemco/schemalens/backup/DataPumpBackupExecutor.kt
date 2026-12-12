@@ -65,61 +65,98 @@ class DataPumpBackupExecutor(
 
         private val EXPORT_SCHEMA_SQL = $$"""
             DECLARE
+              v_job_name CONSTANT VARCHAR2(128) := ?;
               v_handle NUMBER;
-              v_job_state VARCHAR2(128);
+              v_job_state VARCHAR2(30);
+              v_status KU$_STATUS;
+              v_errors VARCHAR2(4000 CHAR);
             BEGIN
-              v_handle := DBMS_DATAPUMP.OPEN(
-                operation => 'EXPORT',
-                job_mode => 'SCHEMA',
-                job_name => ?
-              );
+              BEGIN
+                v_handle := DBMS_DATAPUMP.OPEN(
+                  operation => 'EXPORT',
+                  job_mode => 'SCHEMA',
+                  job_name => v_job_name
+                );
 
-              DBMS_DATAPUMP.ADD_FILE(
-                handle => v_handle,
-                filename => ?,
-                directory => ?,
-                filetype => DBMS_DATAPUMP.KU$_FILE_TYPE_DUMP_FILE,
-                reusefile => 0
-              );
-              DBMS_DATAPUMP.ADD_FILE(
-                handle => v_handle,
-                filename => ?,
-                directory => ?,
-                filetype => DBMS_DATAPUMP.KU$_FILE_TYPE_LOG_FILE,
-                reusefile => 0
-              );
+                DBMS_DATAPUMP.ADD_FILE(
+                  handle => v_handle,
+                  filename => ?,
+                  directory => ?,
+                  filetype => DBMS_DATAPUMP.KU$_FILE_TYPE_DUMP_FILE,
+                  reusefile => 0
+                );
+                DBMS_DATAPUMP.ADD_FILE(
+                  handle => v_handle,
+                  filename => ?,
+                  directory => ?,
+                  filetype => DBMS_DATAPUMP.KU$_FILE_TYPE_LOG_FILE,
+                  reusefile => 0
+                );
 
-              DBMS_DATAPUMP.METADATA_FILTER(
-                handle => v_handle,
-                name => 'SCHEMA_EXPR',
-                value => 'IN (''' || USER || ''')'
-              );
+                DBMS_DATAPUMP.METADATA_FILTER(
+                  handle => v_handle,
+                  name => 'SCHEMA_EXPR',
+                  value => 'IN (''' || USER || ''')'
+                );
 
-              DBMS_DATAPUMP.SET_PARAMETER(
-                handle => v_handle,
-                name => 'FLASHBACK_TIME',
-                value => 'SYSTIMESTAMP'
-              );
+                DBMS_DATAPUMP.SET_PARAMETER(
+                  handle => v_handle,
+                  name => 'FLASHBACK_TIME',
+                  value => 'SYSTIMESTAMP'
+                );
 
-              DBMS_DATAPUMP.SET_PARAMETER(
-                handle => v_handle,
-                name => 'COMPRESSION',
-                value => 'METADATA_ONLY'
-              );
+                DBMS_DATAPUMP.SET_PARAMETER(
+                  handle => v_handle,
+                  name => 'COMPRESSION',
+                  value => 'METADATA_ONLY'
+                );
 
-              DBMS_DATAPUMP.START_JOB(v_handle);
-              DBMS_DATAPUMP.WAIT_FOR_JOB(v_handle, v_job_state);
-              DBMS_DATAPUMP.DETACH(v_handle);
-            EXCEPTION
-              WHEN OTHERS THEN
-                IF v_handle IS NOT NULL THEN
+                DBMS_DATAPUMP.START_JOB(v_handle);
+
+                LOOP
+                  DBMS_DATAPUMP.GET_STATUS(
+                    handle => v_handle,
+                    mask => DBMS_DATAPUMP.KU$_STATUS_JOB_ERROR,
+                    timeout => -1,
+                    job_state => v_job_state,
+                    status => v_status
+                  );
+                  IF v_status.error IS NOT NULL THEN
+                    FOR i IN 1 .. v_status.error.COUNT LOOP
+                      v_errors := SUBSTR(v_errors || CHR(10) || v_status.error(i).logtext, 1, 4000);
+                    END LOOP;
+                  END IF;
+                  EXIT WHEN v_job_state IN ('COMPLETED', 'STOPPED');
+                END LOOP;
+              EXCEPTION
+                WHEN OTHERS THEN
+                  v_errors := SUBSTR(v_errors || CHR(10) || DBMS_UTILITY.FORMAT_ERROR_STACK, 1, 4000);
+              END;
+
+              IF v_job_state = 'COMPLETED' THEN
+                DBMS_DATAPUMP.DETACH(v_handle);
+              ELSIF v_handle IS NOT NULL THEN
+                BEGIN
                   BEGIN
-                    DBMS_DATAPUMP.DETACH(v_handle);
+                    DBMS_DATAPUMP.STOP_JOB(v_handle, 1, 0);
                   EXCEPTION
-                    WHEN OTHERS THEN NULL;
+                    WHEN OTHERS THEN
+                      -- job that stopped on its own no longer accepts the handle
+                      v_handle := DBMS_DATAPUMP.ATTACH(v_job_name, USER);
+                      DBMS_DATAPUMP.STOP_JOB(v_handle, 1, 0);
                   END;
-                END IF;
-                RAISE;
+                EXCEPTION
+                  WHEN OTHERS THEN
+                    v_errors := SUBSTR(v_errors || CHR(10) || 'Failed to remove the job: ' || SQLERRM, 1, 4000);
+                END;
+              END IF;
+
+              IF v_job_state IS NULL OR v_job_state <> 'COMPLETED' OR v_errors IS NOT NULL THEN
+                RAISE_APPLICATION_ERROR(
+                  -20000,
+                  'Oracle Data Pump job ' || v_job_name || ' failed in state ' || NVL(v_job_state, 'UNDEFINED') || ':' || v_errors
+                );
+              END IF;
             END;
             """.trimIndent()
 
