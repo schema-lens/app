@@ -4,6 +4,7 @@ import dev.zemco.schemalens.auth.User
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.context.ApplicationEventPublisher
+import org.springframework.core.NestedExceptionUtils
 import org.springframework.core.io.Resource
 import org.springframework.stereotype.Service
 import java.time.Instant
@@ -125,9 +126,10 @@ class BackupServiceImpl(
                 }
                 LOGGER.info("Finished backup run id={} with status={}, fileSizeBytes={}", run.id, run.status, run.fileSizeBytes)
             } catch (ex: Exception) {
+                val cause = NestedExceptionUtils.getMostSpecificCause(ex)
                 run.apply {
                     status = BackupRunStatus.FAILED
-                    errorMessage = ex.message?.take(2048) ?: ex.javaClass.simpleName
+                    errorMessage = cause.message?.take(2048) ?: cause.javaClass.simpleName
                     finishedAt = Instant.now()
                 }
                 LOGGER.error("Finished backup run id={} with status={}: {}", run.id, run.status, run.errorMessage, ex)
