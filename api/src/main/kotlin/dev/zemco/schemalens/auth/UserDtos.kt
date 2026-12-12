@@ -38,6 +38,7 @@ data class UserRegistrationDto(
 enum class UserRegistrationFailure {
     USERNAME_TAKEN,
     EMAIL_TAKEN,
+    REGISTRATION_DISABLED,
 }
 
 data class UpdateUserDto(

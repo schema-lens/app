@@ -1,0 +1,9 @@
+.admin-settings {
+  margin: 1rem 0;
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1rem;
+  }
+}

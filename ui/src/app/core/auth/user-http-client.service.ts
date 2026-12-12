@@ -46,6 +46,11 @@ export class UserHttpClientService {
           ? of(err.error)
           : throwError(() => err)
       ),
+      catchSpecificHttpStatusError(403, err =>
+        err.error === RegistrationResult.REGISTRATION_DISABLED
+          ? of(RegistrationResult.REGISTRATION_DISABLED)
+          : throwError(() => err)
+      ),
     );
   }
 

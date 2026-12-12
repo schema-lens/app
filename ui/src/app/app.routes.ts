@@ -2,6 +2,7 @@ import { Route } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { homeGuard } from './core/guards/home.guard';
 import { hasAdminRoleGuard } from './core/guards/has-role.guard';
+import { registrationEnabledGuard } from './core/guards/registration-enabled.guard';
 import { dataModelerUnsavedGuard } from './data-models/modeler/data-modeler-unsaved.guard';
 
 export const appRoutes: Route[] = [
@@ -17,7 +18,7 @@ export const appRoutes: Route[] = [
     path: 'register',
     loadComponent: () => import('./core/auth/register.component').then(c => c.RegisterComponent),
     data: { disableTopBar: true },
-    canActivate: [homeGuard],
+    canActivate: [homeGuard, registrationEnabledGuard],
   },
   {
     path: 'profile',
@@ -237,6 +238,11 @@ export const appRoutes: Route[] = [
       {
         path: 'backup',
         loadComponent: () => import('./admin/components/admin-backup/admin-backup.component').then(c => c.AdminBackupComponent),
+      },
+      {
+        path: 'settings',
+        loadComponent: () =>
+          import('./admin/components/admin-system-settings/admin-system-settings.component').then(c => c.AdminSystemSettingsComponent),
       },
     ],
   },

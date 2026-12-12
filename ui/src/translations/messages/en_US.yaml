@@ -57,6 +57,7 @@ AUTH:
     USERNAME_TAKEN: This username was already taken by another user.
     EMAIL_TAKEN: This email was already taken by another user.
     CREDENTIALS_WRONG: Provided username or password is not correct.
+    REGISTRATION_DISABLED: Registration is currently disabled.
 
 LOCALE:
   LABEL: Locale
@@ -302,6 +303,9 @@ ADMIN:
     TRIGGER:
       MANUAL: Manual
       SCHEDULED: Scheduled
+  SETTINGS:
+    LABEL: Settings
+    REGISTRATION_ENABLED_LABEL: Allow new users to register
 
 DATA_MODEL:
   LIST_LABEL: Models

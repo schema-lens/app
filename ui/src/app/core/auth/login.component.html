@@ -23,7 +23,9 @@
       <app-change-locale-button />
       <app-icon-link icon="help" [targetRouterLink]="['/help/faq']" tooltipKey="HELP.FAQ_LABEL" />
       <div class="actions__spacer"></div>
-      <a mat-button [routerLink]="['/register']">{{ ('AUTH.REGISTER_REDIRECT' | translate)() }}</a>
+      @if (registrationEnabled()) {
+        <a mat-button [routerLink]="['/register']">{{ ('AUTH.REGISTER_REDIRECT' | translate)() }}</a>
+      }
       <button mat-flat-button type="submit">{{ ('AUTH.LOGIN_BUTTON' | translate)() }}</button>
     </div>
   </form>

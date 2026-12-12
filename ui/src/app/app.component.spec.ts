@@ -14,6 +14,7 @@ import { AuthService } from './core/auth/auth.service';
 import { HasRolePipe } from './core/pipes/has-role.pipe';
 import { TranslatePipe } from './core/translate/translate.pipe';
 import { DataModelService } from './data-models/services/data-model.service';
+import { SystemSettingsService } from './core/settings/system-settings.service';
 
 describe('AppComponent', () => {
   ngMocks.faster();
@@ -35,6 +36,10 @@ describe('AppComponent', () => {
     .mock(AuthService, {
       attemptAuthFromStorage: () => of(true),
       currentUser: signal(null)
+    })
+    .mock(SystemSettingsService, {
+      loadPublicSettings: () => of({ registrationEnabled: true }),
+      registrationEnabled: signal(true),
     })
     .mock(HasRolePipe, () => signal(false))
     .mock(TranslatePipe, () => signal('')));

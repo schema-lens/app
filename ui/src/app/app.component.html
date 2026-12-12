@@ -31,7 +31,9 @@
         } @else {
           <app-change-locale-button />
           <a mat-button [routerLink]="['/login']">{{ ('AUTH.LOGIN_BUTTON' | translate)() }}</a>
-          <a mat-button [routerLink]="['/register']">{{ ('AUTH.REGISTER_BUTTON' | translate)() }}</a>
+          @if (registrationEnabled()) {
+            <a mat-button [routerLink]="['/register']">{{ ('AUTH.REGISTER_BUTTON' | translate)() }}</a>
+          }
         }
       </app-top-bar>
     }

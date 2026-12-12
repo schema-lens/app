@@ -19,6 +19,7 @@ import { MatButton } from '@angular/material/button';
 import { TranslatePipe } from './core/translate/translate.pipe';
 import { ChangeLocaleButtonComponent } from './shared/components/change-locale-button/change-locale-button.component';
 import { DataModelService } from './data-models/services/data-model.service';
+import { SystemSettingsService } from './core/settings/system-settings.service';
 
 @Component({
   selector: 'app-root',
@@ -44,6 +45,7 @@ export class AppComponent {
   private router = inject(Router);
   private matDialog = inject(MatDialog);
   private translateService = inject(TranslateService);
+  private systemSettingsService = inject(SystemSettingsService);
 
   loading = signal<boolean>(true);
   error = signal<string | null>(null);
@@ -51,12 +53,17 @@ export class AppComponent {
   private routeData = inject(RouteDataService).routeData;
   showTopBar = computed(() => !this.routeData().disableTopBar);
   currentUser = this.authService.currentUser;
+  registrationEnabled = this.systemSettingsService.registrationEnabled;
 
   constructor() {
     const projectService = inject(ProjectService);
     const dataModelService = inject(DataModelService);
 
-    forkJoin([this.translateService.trySetLocaleFromStorageOrDefault(), this.authService.attemptAuthFromStorage()])
+    forkJoin([
+      this.translateService.trySetLocaleFromStorageOrDefault(),
+      this.authService.attemptAuthFromStorage(),
+      this.systemSettingsService.loadPublicSettings(),
+    ])
       .pipe(
         map(([, authenticated]) => authenticated),
         mergeMap(authenticated => (authenticated
