@@ -18,7 +18,10 @@
         "polyfills": [],
         "tsConfig": "tsconfig.app.json",
         "inlineStyleLanguage": "scss",
-        "plugins": ["src/translations/icu-translate.plugin.mjs"],
+        "plugins": [
+          "src/translations/icu-translate.plugin.mjs",
+          { "path": "@schema-lens/esbuild-material-symbols", "options": { "icons": "src/icons/icons.yaml" } }
+        ],
         "externalDependencies": ["marked-katex-extension"],
         "assets": [
           {
