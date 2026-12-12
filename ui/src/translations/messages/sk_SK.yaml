@@ -55,6 +55,7 @@ AUTH:
     USERNAME_TAKEN: Toto používateľské meno už niekto používa.
     EMAIL_TAKEN: Tento e-mail už niekto používa.
     CREDENTIALS_WRONG: Zadané používateľské meno alebo heslo nie je správne.
+    REGISTRATION_DISABLED: Registrácia je momentálne vypnutá.
 
 LOCALE:
   LABEL: Jazyk
@@ -291,3 +292,6 @@ ADMIN:
     TRIGGER:
       MANUAL: Manuálne
       SCHEDULED: Plánované
+  SETTINGS:
+    LABEL: Nastavenia
+    REGISTRATION_ENABLED_LABEL: Povoliť registráciu nových používateľov

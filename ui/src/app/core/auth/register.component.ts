@@ -13,13 +13,19 @@ import { ProjectService } from '../../projects/services/project.service';
 import { RegistrationData } from '../models/registration-data.model';
 import { finalize, forkJoin, map, mergeMap, of } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RegistrationResult } from '../models/auth.model';
+import { RegistrationFailure, RegistrationResult } from '../models/auth.model';
 import { NgOptimizedImage } from '@angular/common';
 import {
   ChangeLocaleButtonComponent,
 } from '../../shared/components/change-locale-button/change-locale-button.component';
 import { IconLinkComponent } from '../../shared/components/icon-link/icon-link.component';
 import { DataModelService } from '../../data-models/services/data-model.service';
+
+const REGISTRATION_FAILURE_ERROR_KEYS: Record<RegistrationFailure, string> = {
+  [RegistrationResult.USERNAME_TAKEN]: 'AUTH.ERRORS.USERNAME_TAKEN',
+  [RegistrationResult.EMAIL_TAKEN]: 'AUTH.ERRORS.EMAIL_TAKEN',
+  [RegistrationResult.REGISTRATION_DISABLED]: 'AUTH.ERRORS.REGISTRATION_DISABLED',
+};
 
 @Component({
   selector: 'app-register',
@@ -92,11 +98,7 @@ export class RegisterComponent {
         if (result === RegistrationResult.SUCCESS) {
           await this.router.navigate(['/project']);
         } else {
-          this.error.set(
-            result === RegistrationResult.USERNAME_TAKEN
-              ? 'AUTH.ERRORS.USERNAME_TAKEN'
-              : 'AUTH.ERRORS.EMAIL_TAKEN',
-          );
+          this.error.set(REGISTRATION_FAILURE_ERROR_KEYS[result]);
         }
       },
       error: () => this.error.set('GENERIC.ERROR_LABEL'),

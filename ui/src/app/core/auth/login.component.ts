@@ -17,6 +17,7 @@ import {
 } from '../../shared/components/change-locale-button/change-locale-button.component';
 import { IconLinkComponent } from '../../shared/components/icon-link/icon-link.component';
 import { DataModelService } from '../../data-models/services/data-model.service';
+import { SystemSettingsService } from '../settings/system-settings.service';
 
 @Component({
   selector: 'app-login',
@@ -43,6 +44,8 @@ export class LoginComponent {
   private projectService = inject(ProjectService);
   private dataModelService = inject(DataModelService);
   private router = inject(Router);
+
+  registrationEnabled = inject(SystemSettingsService).registrationEnabled;
 
   loginForm = new FormGroup({
     username: new FormControl('', [

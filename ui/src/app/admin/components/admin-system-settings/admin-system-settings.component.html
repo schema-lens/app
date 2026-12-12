@@ -1,0 +1,28 @@
+<app-layout-header-and-content [title]="('ADMIN.SETTINGS.LABEL' | translate)()">
+  @if (loadState() === 'loading') {
+    <app-progress-spinner [center]="true" />
+  } @else if (loadState() === 'failed') {
+    <app-alert class="d-block mt-1" type="error">{{ ('GENERIC.ERROR_LABEL' | translate)() }}</app-alert>
+  } @else {
+    @if (saveFailed()) {
+      <app-alert class="d-block mt-1 mb-1" type="error">{{ ('GENERIC.ERROR_LABEL' | translate)() }}</app-alert>
+    }
+
+    <form class="admin-settings" [formGroup]="settingsForm">
+      <mat-slide-toggle formControlName="registrationEnabled">
+        {{ ('ADMIN.SETTINGS.REGISTRATION_ENABLED_LABEL' | translate)() }}
+      </mat-slide-toggle>
+
+      <div class="admin-settings__actions">
+        <button mat-flat-button type="button" [disabled]="saveInProgress()" (click)="save()">
+          <mat-icon>save</mat-icon>
+          @if (saveInProgress()) {
+            <app-progress-spinner [center]="true" size="small" />
+          } @else {
+            {{ ('GENERIC.SAVE_LABEL' | translate)() }}
+          }
+        </button>
+      </div>
+    </form>
+  }
+</app-layout-header-and-content>

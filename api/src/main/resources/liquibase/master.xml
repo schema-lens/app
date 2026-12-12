@@ -1948,4 +1948,38 @@
       <column name="comment_text" type="VARCHAR(4000)" />
     </addColumn>
   </changeSet>
+
+  <changeSet id="2026-12-12T0100-add-system-settings-table"
+             author="Erik Zemčík (zemcik.erik@gmail.com)">
+    <createTable tableName="system_settings">
+      <column name="id"
+              type="BIGINT"
+              defaultValueNumeric="1">
+        <constraints nullable="false"
+                     primaryKey="true"
+                     primaryKeyName="pk_system_settings" />
+      </column>
+
+      <column name="registration_enabled"
+              type="NUMBER(1,0)"
+              defaultValue="1">
+        <constraints nullable="false" />
+      </column>
+    </createTable>
+  </changeSet>
+
+  <changeSet id="2026-12-12T0110-system-settings-single-row-index"
+             author="Erik Zemčík (zemcik.erik@gmail.com)">
+    <sql dbms="oracle"
+         splitStatements="false">
+      CREATE UNIQUE INDEX uc_system_settings_single_row ON system_settings (1)
+    </sql>
+
+    <rollback>
+      <sql dbms="oracle"
+           splitStatements="false">
+        DROP INDEX uc_system_settings_single_row
+      </sql>
+    </rollback>
+  </changeSet>
 </databaseChangeLog>

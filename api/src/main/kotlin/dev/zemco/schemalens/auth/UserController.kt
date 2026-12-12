@@ -1,6 +1,7 @@
 package dev.zemco.schemalens.auth
 
 import dev.zemco.schemalens.profile.ProfilePictureService
+import dev.zemco.schemalens.settings.SystemSettingsService
 import jakarta.validation.Valid
 import org.hibernate.validator.constraints.Length
 import org.springframework.http.HttpStatus
@@ -21,6 +22,7 @@ class UserController(
     private val jwtService: JwtService,
     private val refreshTokenService: RefreshTokenService,
     private val profilePictureService: ProfilePictureService,
+    private val systemSettingsService: SystemSettingsService,
 ) {
 
     @GetMapping
@@ -41,6 +43,10 @@ class UserController(
 
     @PostMapping
     fun register(@RequestBody @Valid registrationDto: UserRegistrationDto): ResponseEntity<Any> {
+        if (!systemSettingsService.getSettings().registrationEnabled) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(UserRegistrationFailure.REGISTRATION_DISABLED)
+        }
+
         try {
             val user = userService.registerUser(registrationDto)
             return ResponseEntity.ok().addJwtTokenFor(user).body(user.mapToDto())

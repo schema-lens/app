@@ -97,7 +97,7 @@ export class AuthService {
     this.logout();
 
     return this.userHttpClientService.register(registration).pipe(map(result => {
-      if (result === RegistrationResult.USERNAME_TAKEN || result === RegistrationResult.EMAIL_TAKEN) {
+      if (typeof result === 'string') {
         return result;
       }
 
