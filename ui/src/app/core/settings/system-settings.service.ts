@@ -1,23 +1,33 @@
-import { inject, Injectable } from '@angular/core';
+import { computed, inject, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Observable, ReplaySubject, tap } from 'rxjs';
+import { map, Observable, ReplaySubject, tap } from 'rxjs';
 import { PublicSystemSettings } from '../models/system-settings.model';
 import { SystemSettingsHttpClientService } from './system-settings-http-client.service';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable({ providedIn: 'root' })
 export class SystemSettingsService {
   private systemSettingsHttpClient = inject(SystemSettingsHttpClientService);
+  private settingsSubject = new ReplaySubject<PublicSystemSettings>(1);
 
-  private _registrationEnabled$ = new ReplaySubject<boolean>(1);
+  readonly settings = toSignal(this.settingsSubject, {
+    initialValue: {
+      registrationEnabled: false,
+      landingPageEnabled: false,
+      hostValidation: 'NON_LOCAL_IP',
+      ipVersion: 'BOTH'
+    } as const,
+  });
 
-  readonly registrationEnabled = toSignal(this._registrationEnabled$, { initialValue: false });
-  readonly registrationEnabled$ = this._registrationEnabled$.asObservable();
+  readonly registrationEnabled = computed(() => this.settings().registrationEnabled);
+  readonly registrationEnabled$ = this.settingsSubject.pipe(map(settings => settings.registrationEnabled));
 
   loadPublicSettings(): Observable<PublicSystemSettings> {
     return this.systemSettingsHttpClient.getPublicSettings().pipe(
-      tap(settings => this._registrationEnabled$.next(settings.registrationEnabled)),
+      tap(settings => this.setSettings(settings)),
     );
+  }
+
+  setSettings(settings: PublicSystemSettings): void {
+    this.settingsSubject.next(settings);
   }
 }

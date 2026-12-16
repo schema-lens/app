@@ -32,9 +32,12 @@ GENERIC:
     VERIFY_PASSWORD: Verify password must match the password.
     UNIQUE: This value must be unique.
     UNKNOWN: This field is invalid.
-    IP_ADDRESS:
-      INVALID: This IP address is invalid.
-      ILLEGAL: This IP address is from a disallowed range.
+    HOST:
+      INVALID: Enter a valid IP address or hostname.
+      IP_REQUIRED: Enter a valid IP address.
+      ILLEGAL: This IP address is in a disallowed range.
+      IPV4: Only IPv4 addresses are allowed.
+      IPV6: Only IPv6 addresses are allowed.
     PORT: "This port is invalid (allowed range: 1-65535)."
 
 AUTH:
@@ -96,15 +99,21 @@ PROJECTS:
     NAME_LABEL: Project Name
     DB_TYPE_LABEL: Database Type
   CONNECTION_PROPERTIES:
+    HOST_LABEL: Host
     ORACLE:
       LABEL: Oracle Database Connection Properties
-      HOST_LABEL: Host
-      HOST_HINT: Host must be a valid IPv4 or IPv6 address.
       PORT_LABEL: Port
       SERVICE_LABEL: Service
       USERNAME_LABEL: Username
       PASSWORD_LABEL: Password
       PASSWORD_UNCHANGED_LABEL: (unchanged)
+  HOST:
+    NON_LOCAL_IP: Non-local IP addresses only
+    IP_ONLY: IP addresses only
+    FULL: IP addresses or hostnames
+    BOTH: IPv4 and IPv6
+    IPV4: IPv4 only
+    IPV6: IPv6 only
   CONNECTION_ERROR:
     CONNECTION_FAILURE: There was an error trying to connect to the project database.
     TIMEOUT: Connection to project database has timed out.
@@ -307,6 +316,10 @@ ADMIN:
       SCHEDULED: Scheduled
   SETTINGS:
     LABEL: Settings
+    HOST_VALIDATION: Project host validation
+    HOST_VALIDATION_HINT: Configure the server firewall to restrict outbound connections even when only non-local IP addresses are allowed.
+    IP_VERSION: Allowed IP versions
+    LANDING_PAGE_ENABLED_LABEL: Enable landing page
     REGISTRATION_ENABLED_LABEL: Allow new users to register
 
 DATA_MODEL:

@@ -24,10 +24,12 @@
   @if (propertiesForm.controls.dbType.value === 'oracle') {
     <app-section icon="database" [title]="('PROJECTS.CONNECTION_PROPERTIES.ORACLE.LABEL' | translate)()">
       <div class="project-properties__connection" formGroupName="oracleConnection">
-        <mat-form-field>
-          <mat-label>{{ ('PROJECTS.CONNECTION_PROPERTIES.ORACLE.HOST_LABEL' | translate)() }}</mat-label>
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ ('PROJECTS.CONNECTION_PROPERTIES.HOST_LABEL' | translate)() }}</mat-label>
           <input required matInput formControlName="host">
-          <mat-hint>{{ ('PROJECTS.CONNECTION_PROPERTIES.ORACLE.HOST_HINT' | translate)() }}</mat-hint>
+          <mat-hint>
+            {{ ('PROJECTS.HOST.' + settings().hostValidation | translate)() }} | {{ ('PROJECTS.HOST.' + settings().ipVersion | translate)() }}
+          </mat-hint>
           @if (connectionHostControl.invalid) {
             <mat-error>{{ (connectionHostControl.errors | formatGenericValidationErrors)() }}</mat-error>
           }

@@ -12,8 +12,13 @@ class SystemSettingsController(
 
     @GetMapping("/public")
     fun getPublicSettings(): PublicSystemSettingsDto =
-        PublicSystemSettingsDto(
-            registrationEnabled = systemSettingsService.getSettings().registrationEnabled,
-        )
+        systemSettingsService.getSettings().let {
+            PublicSystemSettingsDto(
+                registrationEnabled = it.registrationEnabled,
+                landingPageEnabled = it.landingPageEnabled,
+                hostValidation = it.hostValidation,
+                ipVersion = it.ipVersion,
+            )
+        }
 
 }

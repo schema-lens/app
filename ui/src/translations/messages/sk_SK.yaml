@@ -30,9 +30,12 @@ GENERIC:
     VERIFY_PASSWORD: Heslá sa musia zhodovať.
     UNIQUE: Táto hodnota musí byť jedinečná.
     UNKNOWN: Toto pole je neplatné.
-    IP_ADDRESS:
-      INVALID: Táto IP adresa je neplatná.
+    HOST:
+      INVALID: Zadajte platnú IP adresu alebo názov hostiteľa.
+      IP_REQUIRED: Zadajte platnú IP adresu.
       ILLEGAL: Táto IP adresa je z nepovoleného rozsahu.
+      IPV4: Povolené sú len adresy IPv4.
+      IPV6: Povolené sú len adresy IPv6.
     PORT: "Tento port je neplatný (povolený rozsah: 1-65535)."
 
 AUTH:
@@ -94,15 +97,21 @@ PROJECTS:
     NAME_LABEL: Názov projektu
     DB_TYPE_LABEL: Typ databázy
   CONNECTION_PROPERTIES:
+    HOST_LABEL: Hostiteľ
     ORACLE:
       LABEL: Vlastnosti pripojenia k Oracle databáze
-      HOST_LABEL: Hostiteľ
-      HOST_HINT: Hostiteľ musí byť platná IPv4 alebo IPv6 adresa.
       PORT_LABEL: Port
       SERVICE_LABEL: Služba
       USERNAME_LABEL: Používateľské meno
       PASSWORD_LABEL: Heslo
       PASSWORD_UNCHANGED_LABEL: (nezmenené)
+  HOST:
+    NON_LOCAL_IP: Len nelokálne IP adresy
+    IP_ONLY: Len IP adresy
+    FULL: IP adresy alebo názvy hostiteľov
+    BOTH: IPv4 aj IPv6
+    IPV4: Len IPv4
+    IPV6: Len IPv6
   CONNECTION_ERROR:
     CONNECTION_FAILURE: Pri pokuse o pripojenie k databáze projektu došlo k chybe.
     TIMEOUT: Pripojenie k databáze projektu vypršalo.
@@ -296,4 +305,8 @@ ADMIN:
       SCHEDULED: Plánované
   SETTINGS:
     LABEL: Nastavenia
+    HOST_VALIDATION: Overenie hostiteľa projektu
+    HOST_VALIDATION_HINT: Nastavte firewall servera tak, aby obmedzoval odchádzajúce pripojenia, aj keď sú povolené len nelokálne IP adresy.
+    IP_VERSION: Povolené verzie IP
+    LANDING_PAGE_ENABLED_LABEL: Povoliť úvodnú stránku
     REGISTRATION_ENABLED_LABEL: Povoliť registráciu nových používateľov

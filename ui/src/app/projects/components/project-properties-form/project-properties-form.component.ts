@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, input, output, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, input, output, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatOption, MatSelect } from '@angular/material/select';
@@ -8,7 +8,8 @@ import { MatInput } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
 import { OracleConnectionProperties, ProjectProperties } from '../../models/project-properties.model';
 import { DbType } from '../../../core/models/db-type';
-import { ipAddressValidator } from '../../../core/validators/ip-address.validator';
+import { SystemSettingsService } from '../../../core/settings/system-settings.service';
+import { hostValidator } from '../../../core/validators/host.validator';
 import { FormatGenericValidationErrorsPipe } from '../../../shared/pipes/format-generic-validation-errors.pipe';
 import { portValidator } from '../../../core/validators/port.validator';
 import { ProjectCollaborationRole } from '../../models/project-collaboration-role.model';
@@ -33,6 +34,7 @@ import { SectionComponent } from '../../../shared/components/section/section.com
   ],
 })
 export class ProjectPropertiesFormComponent {
+  settings = inject(SystemSettingsService).settings;
   properties = input<ProjectProperties | null>(null);
   saveAllowed = input<boolean>(true);
   deleteAllowed = input<boolean>(true);
@@ -43,7 +45,7 @@ export class ProjectPropertiesFormComponent {
     name: new FormControl<string>('', [Validators.required, noStartEndWhitespaceValidator, Validators.maxLength(64)]),
     dbType: new FormControl<DbType | null>(null, [Validators.required]),
     oracleConnection: new FormGroup({
-      host: new FormControl<string>('', [Validators.required, ipAddressValidator]),
+      host: new FormControl<string>('', Validators.required),
       port: new FormControl<number | null>(null, [Validators.required, portValidator]),
       service: new FormControl<string>('', [Validators.required, Validators.maxLength(128)]),
       username: new FormControl<string>('', [Validators.required, Validators.maxLength(128)]),
@@ -52,6 +54,14 @@ export class ProjectPropertiesFormComponent {
   });
 
   constructor() {
+    effect(() => {
+      const validator = hostValidator(this.settings());
+      untracked(() => {
+        this.connectionHostControl.setValidators([Validators.required, validator]);
+        this.connectionHostControl.updateValueAndValidity();
+      });
+    });
+
     effect(() => {
       const properties = this.properties();
 
