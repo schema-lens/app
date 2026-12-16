@@ -25,6 +25,11 @@
         "externalDependencies": ["marked-katex-extension"],
         "assets": [
           {
+            "glob": "LICENSE.txt",
+            "input": "node_modules/altcha",
+            "output": "licenses/altcha"
+          },
+          {
             "glob": "**/*",
             "input": "public"
           }

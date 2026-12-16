@@ -40,12 +40,22 @@
       }
     </mat-form-field>
 
+    @defer (when captchaEnabled) {
+      <app-captcha formControlName="captcha" />
+    } @loading {
+      <div class="captcha captcha--loading"></div>
+    } @error {
+      <app-alert type="error">{{ ('CAPTCHA.LOAD_ERROR' | translate)() }}</app-alert>
+    }
+
     <div class="actions">
       <app-change-locale-button />
       <app-icon-link icon="help" [targetRouterLink]="['/help/faq']" tooltipKey="HELP.FAQ_LABEL" />
       <div class="actions__spacer"></div>
       <a mat-button [routerLink]="['/login']">{{ ('AUTH.LOGIN_REDIRECT' | translate)() }}</a>
-      <button mat-flat-button type="submit">{{ ('AUTH.REGISTER_BUTTON' | translate)() }}</button>
+      <button mat-flat-button type="submit" [disabled]="registerForm.controls.captcha?.invalid || loading()">
+        {{ ('AUTH.REGISTER_BUTTON' | translate)() }}
+      </button>
     </div>
   </form>
 </app-layout-auth>

@@ -41,6 +41,11 @@ export class UserHttpClientService {
 
     return this.httpClient.post<User>('/user', registration, { context, observe: 'response' }).pipe(
       map(response => ({ user: this.extractUserFrom(response), rawJwt: this.extractJwtFrom(response) })),
+      catchSpecificHttpStatusError(400, err =>
+        err.error === RegistrationResult.INVALID_CAPTCHA
+          ? of(RegistrationResult.INVALID_CAPTCHA)
+          : throwError(() => err)
+      ),
       catchSpecificHttpStatusError(409, err =>
         [RegistrationResult.USERNAME_TAKEN, RegistrationResult.EMAIL_TAKEN].includes(err.error)
           ? of(err.error)

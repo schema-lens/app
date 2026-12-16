@@ -22,6 +22,7 @@ class AdminSystemSettingsController(
     fun updateSettings(@RequestBody @Valid settingsDto: AdminSystemSettingsDto): AdminSystemSettingsDto {
         val settings = SystemSettings(
             registrationEnabled = settingsDto.registrationEnabled,
+            registrationCaptchaEnabled = settingsDto.registrationCaptchaEnabled,
             landingPageEnabled = settingsDto.landingPageEnabled,
             hostValidation = settingsDto.hostValidation,
             ipVersion = settingsDto.ipVersion,
@@ -34,6 +35,7 @@ class AdminSystemSettingsController(
     private fun SystemSettings.mapToDto(): AdminSystemSettingsDto =
         AdminSystemSettingsDto(
             registrationEnabled = registrationEnabled,
+            registrationCaptchaEnabled = registrationCaptchaEnabled,
             landingPageEnabled = landingPageEnabled,
             hostValidation = hostValidation,
             ipVersion = ipVersion,

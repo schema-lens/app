@@ -2045,4 +2045,30 @@
       <column name="max_models_per_user" type="NUMBER(10,0)" />
     </addColumn>
   </changeSet>
+
+  <changeSet id="2026-12-16T2200-used-captcha"
+             author="Erik Zemčík (zemcik.erik@gmail.com)">
+    <createTable tableName="used_captcha">
+      <column name="nonce" type="VARCHAR(32)">
+        <constraints nullable="false"
+                     primaryKey="true"
+                     primaryKeyName="pk_used_captcha" />
+      </column>
+      <column name="used_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="SYSTIMESTAMP">
+        <constraints nullable="false" />
+      </column>
+    </createTable>
+    <createIndex tableName="used_captcha" indexName="ix_used_captcha_used_at">
+      <column name="used_at" />
+    </createIndex>
+  </changeSet>
+
+  <changeSet id="2026-12-16T2210-registration-captcha"
+             author="Erik Zemčík (zemcik.erik@gmail.com)">
+    <addColumn tableName="system_settings">
+      <column name="registration_captcha_enabled" type="NUMBER(1,0)" defaultValueNumeric="0">
+        <constraints nullable="false" />
+      </column>
+    </addColumn>
+  </changeSet>
 </databaseChangeLog>

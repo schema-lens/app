@@ -1,5 +1,7 @@
 package dev.zemco.schemalens.auth
 
+import dev.zemco.schemalens.captcha.CaptchaService
+import dev.zemco.schemalens.captcha.InvalidCaptchaException
 import dev.zemco.schemalens.profile.ProfilePictureService
 import dev.zemco.schemalens.settings.SystemSettingsService
 import jakarta.validation.Valid
@@ -23,6 +25,7 @@ class UserController(
     private val refreshTokenService: RefreshTokenService,
     private val profilePictureService: ProfilePictureService,
     private val systemSettingsService: SystemSettingsService,
+    private val captchaService: CaptchaService,
 ) {
 
     @GetMapping
@@ -43,13 +46,20 @@ class UserController(
 
     @PostMapping
     fun register(@RequestBody @Valid registrationDto: UserRegistrationDto): ResponseEntity<Any> {
-        if (!systemSettingsService.getSettings().registrationEnabled) {
+        val settings = systemSettingsService.getSettings()
+        if (!settings.registrationEnabled) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(UserRegistrationFailure.REGISTRATION_DISABLED)
         }
 
         try {
+            if (settings.registrationCaptchaEnabled) {
+                captchaService.validate(registrationDto.captcha ?: throw InvalidCaptchaException())
+            }
+
             val user = userService.registerUser(registrationDto)
             return ResponseEntity.ok().addJwtTokenFor(user).body(user.mapToDto())
+        } catch (ex: InvalidCaptchaException) {
+            return ResponseEntity.badRequest().body(UserRegistrationFailure.INVALID_CAPTCHA)
         } catch (ex: UsernameIsTakenException) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(UserRegistrationFailure.USERNAME_TAKEN)
         } catch (ex: EmailIsTakenException) {

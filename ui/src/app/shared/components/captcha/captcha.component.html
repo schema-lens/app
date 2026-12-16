@@ -1,0 +1,19 @@
+@let status = state();
+
+<button
+  matButton="outlined"
+  type="button"
+  class="captcha__button"
+  [disabled]="disabled() || status === 'VERIFYING' || status === 'VERIFIED'"
+  [class.captcha__button--verified]="status === 'VERIFIED'"
+  [class.captcha__button--error]="status === 'ERROR' || status === 'EXPIRED'"
+  (click)="verify()"
+>
+  @switch (status) {
+    @case ('VERIFYING') { <mat-spinner matButtonIcon [diameter]="18" aria-hidden="true" /> }
+    @case ('VERIFIED') { <mat-icon>verified</mat-icon> }
+    @case ('VERIFY') { <mat-icon>lock</mat-icon> }
+    @default { <mat-icon>error</mat-icon> }
+  }
+  <span>{{ ('CAPTCHA.' + status | translate)() }}</span>
+</button>

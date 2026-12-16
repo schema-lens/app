@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Min
 
 data class AdminSystemSettingsDto(
     val registrationEnabled: Boolean,
+    val registrationCaptchaEnabled: Boolean,
     val landingPageEnabled: Boolean,
     val hostValidation: HostValidation,
     val ipVersion: IpVersion,

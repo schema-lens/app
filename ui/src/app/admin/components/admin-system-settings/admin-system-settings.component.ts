@@ -62,6 +62,7 @@ export class AdminSystemSettingsComponent {
 
   settingsForm = this.fb.nonNullable.group({
     registrationEnabled: this.fb.nonNullable.control(true),
+    registrationCaptchaEnabled: this.fb.nonNullable.control(false),
     landingPageEnabled: this.fb.nonNullable.control(false),
     maxProjectsPerUser: this.fb.control<number | null>(null, this.limitValidators),
     maxModelsPerUser: this.fb.control<number | null>(null, this.limitValidators),

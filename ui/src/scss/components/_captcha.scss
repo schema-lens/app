@@ -1,0 +1,44 @@
+@use '@angular/material' as mat;
+@use '../theme' as t;
+
+$height: 48px;
+
+.captcha {
+  display: block;
+  margin-bottom: 1rem;
+
+  &--loading {
+    min-height: $height;
+  }
+
+  &__button {
+    @include mat.button-overrides((
+      outlined-container-shape: 12px,
+      outlined-container-height: auto,
+    ));
+    width: 100%;
+    min-height: $height;
+
+    &.mat-mdc-outlined-button {
+      padding-block: 0.75rem;
+    }
+
+    &--verified {
+      @include mat.button-overrides((
+        outlined-disabled-label-text-color: mat.get-theme-color(t.$theme, on-primary-container),
+        outlined-disabled-outline-color: transparent,
+      ));
+
+      &.mat-mdc-outlined-button {
+        background-color: mat.get-theme-color(t.$theme, primary-container);
+      }
+    }
+
+    &--error {
+      @include mat.button-overrides((
+        outlined-label-text-color: mat.get-theme-color(t.$theme, error),
+        outlined-outline-color: mat.get-theme-color(t.$theme, error),
+      ));
+    }
+  }
+}

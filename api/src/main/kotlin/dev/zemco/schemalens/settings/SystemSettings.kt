@@ -15,6 +15,9 @@ class SystemSettings(
     var registrationEnabled: Boolean = true,
 
     @Column(nullable = false)
+    var registrationCaptchaEnabled: Boolean = false,
+
+    @Column(nullable = false)
     var landingPageEnabled: Boolean = false,
 
     var maxProjectsPerUser: Int? = null,

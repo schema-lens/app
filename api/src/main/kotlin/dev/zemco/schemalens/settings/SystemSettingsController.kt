@@ -15,6 +15,7 @@ class SystemSettingsController(
         systemSettingsService.getSettings().let {
             PublicSystemSettingsDto(
                 registrationEnabled = it.registrationEnabled,
+                registrationCaptchaEnabled = it.registrationCaptchaEnabled,
                 landingPageEnabled = it.landingPageEnabled,
                 hostValidation = it.hostValidation,
                 maxProjectsPerUser = it.maxProjectsPerUser,
