@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { MatIcon } from '@angular/material/icon';
+import { MatInput } from '@angular/material/input';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { finalize } from 'rxjs';
 import { LayoutHeaderAndContentComponent } from '../../../core/layouts/layout-header-and-content.component';
@@ -16,6 +17,7 @@ import {
 } from '../../../core/models/system-settings.model';
 import { TranslatePipe } from '../../../core/translate/translate.pipe';
 import { AlertComponent } from '../../../shared/components/alert/alert.component';
+import { FormatGenericValidationErrorsPipe } from '../../../shared/pipes/format-generic-validation-errors.pipe';
 import { ProgressSpinnerComponent } from '../../../shared/components/progress-spinner/progress-spinner.component';
 import { AdminSystemSettings } from '../../models/admin-system-settings.model';
 import { AdminSystemSettingsService } from '../../services/admin-system-settings.service';
@@ -32,10 +34,12 @@ import { AdminSystemSettingsService } from '../../services/admin-system-settings
     MatOption,
     MatSelect,
     MatIcon,
+    MatInput,
     MatSlideToggle,
     ProgressSpinnerComponent,
     ReactiveFormsModule,
     TranslatePipe,
+    FormatGenericValidationErrorsPipe,
   ],
 })
 export class AdminSystemSettingsComponent {
@@ -45,14 +49,22 @@ export class AdminSystemSettingsComponent {
 
   readonly HOST_VALIDATIONS = HOST_VALIDATIONS;
   readonly IP_VERSIONS = IP_VERSIONS;
+  readonly LIMITS = [
+    { control: 'maxProjectsPerUser' as const, label: 'ADMIN.SETTINGS.MAX_PROJECTS' },
+    { control: 'maxModelsPerUser' as const, label: 'ADMIN.SETTINGS.MAX_MODELS' },
+  ] as const;
 
   loadState = signal<'loading' | 'loaded' | 'failed'>('loading');
   saveInProgress = signal<boolean>(false);
   saveFailed = signal<boolean>(false);
 
+  private limitValidators = [Validators.max(2147483647), Validators.pattern(/^\d+$/)];
+
   settingsForm = this.fb.nonNullable.group({
     registrationEnabled: this.fb.nonNullable.control(true),
     landingPageEnabled: this.fb.nonNullable.control(false),
+    maxProjectsPerUser: this.fb.control<number | null>(null, this.limitValidators),
+    maxModelsPerUser: this.fb.control<number | null>(null, this.limitValidators),
     hostValidation: this.fb.nonNullable.control<HostValidationSetting>('NON_LOCAL_IP'),
     ipVersion: this.fb.nonNullable.control<IpVersionSetting>('BOTH'),
   });

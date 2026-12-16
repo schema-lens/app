@@ -1,6 +1,7 @@
 package dev.zemco.schemalens.projects
 
 import dev.zemco.schemalens.auth.User
+import dev.zemco.schemalens.settings.SystemSettingsService
 import io.mockk.every
 import io.mockk.impl.annotations.InjectMockKs
 import io.mockk.impl.annotations.MockK
@@ -19,6 +20,9 @@ class ProjectServiceImplTest {
 
     @MockK
     private lateinit var projectConnectionEncryptor: ProjectConnectionEncryptor
+
+    @MockK
+    private lateinit var settingsService: SystemSettingsService
 
     @InjectMockKs
     private lateinit var projectService: ProjectServiceImpl

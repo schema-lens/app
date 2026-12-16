@@ -17,6 +17,9 @@ class SystemSettings(
     @Column(nullable = false)
     var landingPageEnabled: Boolean = false,
 
+    var maxProjectsPerUser: Int? = null,
+    var maxModelsPerUser: Int? = null,
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 32)
     var hostValidation: HostValidation = HostValidation.NON_LOCAL_IP,

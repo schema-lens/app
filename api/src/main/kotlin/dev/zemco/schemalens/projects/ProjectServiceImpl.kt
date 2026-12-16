@@ -2,6 +2,8 @@ package dev.zemco.schemalens.projects
 
 import dev.zemco.schemalens.auth.User
 import dev.zemco.schemalens.projects.collaborators.mapToProjectCollaborationRole
+import dev.zemco.schemalens.settings.SystemSettingsService
+import dev.zemco.schemalens.settings.checkUserLimit
 import org.springframework.stereotype.Service
 import java.util.*
 
@@ -9,6 +11,7 @@ import java.util.*
 class ProjectServiceImpl(
     private val projectRepository: ProjectRepository,
     private val projectConnectionEncryptor: ProjectConnectionEncryptor,
+    private val settingsService: SystemSettingsService,
 ) : ProjectService {
 
     override fun getProjects(): List<Project> =
@@ -25,6 +28,13 @@ class ProjectServiceImpl(
 
     override fun deleteProjectByUuid(uuid: UUID) =
         projectRepository.deleteByUuid(uuid)
+
+    override fun createProject(project: Project): Project {
+        checkUserLimit(project.owner, settingsService.getSettings().maxProjectsPerUser) {
+            projectRepository.countByOwnerId(project.ownerId)
+        }
+        return saveProject(project)
+    }
 
     override fun saveProject(project: Project): Project {
         if (project.connectionInfo.passwordChanged) {

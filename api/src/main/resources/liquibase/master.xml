@@ -2037,4 +2037,12 @@
       </column>
     </addColumn>
   </changeSet>
+
+  <changeSet id="2026-12-16T2100-user-limits"
+             author="Erik Zemčík (zemcik.erik@gmail.com)">
+    <addColumn tableName="system_settings">
+      <column name="max_projects_per_user" type="NUMBER(10,0)" />
+      <column name="max_models_per_user" type="NUMBER(10,0)" />
+    </addColumn>
+  </changeSet>
 </databaseChangeLog>

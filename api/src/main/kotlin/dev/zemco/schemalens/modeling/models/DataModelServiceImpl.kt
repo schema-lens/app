@@ -7,6 +7,8 @@ import dev.zemco.schemalens.modeling.types.DataModelDataTypeOracle
 import dev.zemco.schemalens.modeling.types.DataModelDataTypeParameter
 import dev.zemco.schemalens.modeling.types.DataModelDataTypeRepository
 import dev.zemco.schemalens.modeling.types.defaults.DataModelDefaultDataTypeRepository
+import dev.zemco.schemalens.settings.SystemSettingsService
+import dev.zemco.schemalens.settings.checkUserLimit
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Isolation
 import org.springframework.transaction.annotation.Transactional
@@ -18,6 +20,7 @@ class DataModelServiceImpl(
     private val dataTypeRepository: DataModelDataTypeRepository,
     private val defaultDataTypeRepository: DataModelDefaultDataTypeRepository,
     private val modelLoader: DataModelLoader,
+    private val settingsService: SystemSettingsService,
 ) : DataModelService {
 
     override fun getAllModels(userId: Long): List<DataModelDto> =
@@ -28,6 +31,10 @@ class DataModelServiceImpl(
 
     @Transactional
     override fun createModel(dto: DataModelInputDto, user: User): DataModelDto {
+        checkUserLimit(user, settingsService.getSettings().maxModelsPerUser) {
+            repository.countByOwnerId(user.id!!)
+        }
+
         val entity = DataModel(
             name = dto.name,
             ownerId = user.id!!,

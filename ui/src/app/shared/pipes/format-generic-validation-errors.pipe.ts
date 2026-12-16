@@ -36,6 +36,12 @@ export class FormatGenericValidationErrorsPipe implements PipeTransform {
         { maxLength: errors['maxlength'].requiredLength }
       );
     }
+    if (errors['min']) {
+      return this.translateService.translate('GENERIC.VALIDATION.MIN', { min: errors['min'].min });
+    }
+    if (errors['max']) {
+      return this.translateService.translate('GENERIC.VALIDATION.MAX', { max: errors['max'].max });
+    }
     if (errors['email']) {
       return this.translateService.translate('GENERIC.VALIDATION.EMAIL');
     }

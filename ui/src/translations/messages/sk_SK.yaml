@@ -25,6 +25,8 @@ GENERIC:
     NO_WHITESPACE: Toto pole nemôže obsahovať medzery.
     MIN_LENGTH: Toto pole musí mať aspoň {minLength} znakov.
     MAX_LENGTH: Toto pole môže mať maximálne {maxLength} znakov.
+    MIN: Hodnota musí byť aspoň {min}.
+    MAX: Hodnota môže byť maximálne {max}.
     PATTERN: Toto pole obsahuje nepovolené znaky.
     EMAIL: Tento e-mail je neplatný.
     VERIFY_PASSWORD: Heslá sa musia zhodovať.
@@ -81,6 +83,7 @@ ORACLE:
     UNKNOWN: Neznámy typ údajov
 
 PROJECTS:
+  LIMIT_REACHED: Dosiahli ste limit počtu projektov.
   LIST_LABEL: Projekty
   LIST_EMPTY: Nie sú dostupné žiadne projekty! Môžete vytvoriť nový kliknutím na tlačidlo "Vytvoriť projekt".
   SELECTOR_LABEL: Projekt
@@ -305,6 +308,9 @@ ADMIN:
       SCHEDULED: Plánované
   SETTINGS:
     LABEL: Nastavenia
+    MAX_PROJECTS: Maximálny počet projektov na používateľa
+    MAX_MODELS: Maximálny počet modelov na používateľa
+    LIMIT_HINT: Prázdne pole znamená neobmedzený počet.
     HOST_VALIDATION: Overenie hostiteľa projektu
     HOST_VALIDATION_HINT: Nastavte firewall servera tak, aby obmedzoval odchádzajúce pripojenia, aj keď sú povolené len nelokálne IP adresy.
     IP_VERSION: Povolené verzie IP

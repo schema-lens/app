@@ -27,6 +27,8 @@ GENERIC:
     NO_WHITESPACE: This field cannot contain whitespace.
     MIN_LENGTH: This field has to be at least {minLength} characters long.
     MAX_LENGTH: This field has to be maximum {maxLength} characters long.
+    MIN: This value must be at least {min}.
+    MAX: This value must be at most {max}.
     PATTERN: This field contains disallowed characters.
     EMAIL: This e-mail is invalid.
     VERIFY_PASSWORD: Verify password must match the password.
@@ -83,6 +85,7 @@ ORACLE:
     UNKNOWN: Unknown Data Type
 
 PROJECTS:
+  LIMIT_REACHED: You’ve reached your project limit.
   LIST_LABEL: Projects
   LIST_EMPTY: There are no projects available! You can create one by clicking "Create project" button.
   SELECTOR_LABEL: Project
@@ -316,6 +319,9 @@ ADMIN:
       SCHEDULED: Scheduled
   SETTINGS:
     LABEL: Settings
+    MAX_PROJECTS: Maximum projects per user
+    MAX_MODELS: Maximum models per user
+    LIMIT_HINT: Leave blank for unlimited. Administrators are exempt.
     HOST_VALIDATION: Project host validation
     HOST_VALIDATION_HINT: Configure the server firewall to restrict outbound connections even when only non-local IP addresses are allowed.
     IP_VERSION: Allowed IP versions
@@ -323,6 +329,7 @@ ADMIN:
     REGISTRATION_ENABLED_LABEL: Allow new users to register
 
 DATA_MODEL:
+  LIMIT_REACHED: You’ve reached your model limit.
   LIST_LABEL: Models
   LIST_EMPTY: There are no models available! You can create one by clicking "Create model" button.
   BUTTON_CREATE: Create model

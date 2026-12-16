@@ -17,6 +17,17 @@
         {{ ('ADMIN.SETTINGS.LANDING_PAGE_ENABLED_LABEL' | translate)() }}
       </mat-slide-toggle>
 
+      @for (limit of LIMITS; track limit.control) {
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ (limit.label | translate)() }}</mat-label>
+          <input matInput type="number" [formControlName]="limit.control" min="0" step="1" />
+          <mat-hint>{{ ('ADMIN.SETTINGS.LIMIT_HINT' | translate)() }}</mat-hint>
+          @if (settingsForm.controls[limit.control].invalid) {
+            <mat-error>{{ (settingsForm.controls[limit.control].errors | formatGenericValidationErrors)() }}</mat-error>
+          }
+        </mat-form-field>
+      }
+
       <mat-form-field subscriptSizing="dynamic">
         <mat-label>{{ ('ADMIN.SETTINGS.HOST_VALIDATION' | translate)() }}</mat-label>
         <mat-select formControlName="hostValidation">
@@ -37,7 +48,7 @@
       </mat-form-field>
 
       <div class="admin-settings__actions">
-        <button mat-flat-button type="button" [disabled]="saveInProgress()" (click)="save()">
+        <button mat-flat-button type="button" [disabled]="saveInProgress() || settingsForm.invalid" (click)="save()">
           <mat-icon>save</mat-icon>
           @if (saveInProgress()) {
             <app-progress-spinner [center]="true" size="small" />

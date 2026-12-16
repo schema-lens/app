@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
 
 interface ProjectRepository : CrudRepository<Project, Long> {
+    fun countByOwnerId(ownerId: Long): Long
     fun findByUuid(uuid: UUID): Project?
 
     @Query("""
