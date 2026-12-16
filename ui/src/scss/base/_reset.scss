@@ -21,8 +21,3 @@ h3 {
 h4 {
   font: mat.get-theme-typography(t.$theme, title-medium);
 }
-
-// https://github.com/angular/components/issues/27118
-span.mat-mdc-button-touch-target {
-  height: unset !important;
-}

@@ -19,7 +19,10 @@
         (keydown.delete)="onDeletePressed()"
         (keydown.backspace)="onDeletePressed()"
       >
-        <app-layout-header-and-content [title]="diagramState.diagramName()" [fullHeight]="true">
+        <app-layout-header-and-content
+          [title]="('DATA_MODEL.DIAGRAM.EDIT_TITLE' | translate: { name: diagramState.diagramName() })()"
+          [fullHeight]="true"
+        >
           <a ngProjectAs="header-prefix" mat-icon-button [routerLink]="backNavigationCommand()">
             <mat-icon>arrow_back</mat-icon>
           </a>

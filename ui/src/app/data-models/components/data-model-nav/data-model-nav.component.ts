@@ -7,6 +7,7 @@ import { SidebarCloseDirective } from '../../../core/layouts/sidebar-close.direc
 import { MatIcon } from '@angular/material/icon';
 import { MatIconButton } from '@angular/material/button';
 import { TranslatePipe } from '../../../core/translate/translate.pipe';
+import { TranslateService } from '../../../core/translate/translate.service';
 import { DataModelStore } from '../../data-model.store';
 import { DataModelDialogService } from '../../services/data-model-dialog.service';
 import { ObjectSelectorComponent, ObjectSelectorEntry } from '../../../shared/components/object-selector/object-selector.component';
@@ -14,6 +15,7 @@ import { DataModelContextSwitcherComponent } from '../data-model-context-switche
 import { DataModelContextState, DataModelingDbSystem } from '../../data-model-context.state';
 import { DataModelDataType } from '../../models/data-model-data-type.model';
 import { mapContextToDataModelDiagramType } from '../../models/data-model-diagram.model';
+import { dataModelEdgeTitleParams } from '../../models/data-model-edge.model';
 
 @Component({
   selector: 'app-data-model-nav',
@@ -38,6 +40,7 @@ export class DataModelNavComponent {
   store = inject(DataModelStore);
   private destroyRef = inject(DestroyRef);
   private dialogService = inject(DataModelDialogService);
+  private translateService = inject(TranslateService);
 
   diagramCreating = signal<boolean>(false);
   nodeCreating = signal<boolean>(false);
@@ -63,7 +66,7 @@ export class DataModelNavComponent {
       .filter(diagram => diagram.type === mapContextToDataModelDiagramType(this.contextState.context()))
       .map(diagram => ({
         id: diagram.id,
-        label: diagram.name,
+        label: this.translateService.translate('DATA_MODEL.DIAGRAM.EDIT_TITLE', { name: diagram.name })(),
         routerLink: ['/modeler', this.dataModelId(), diagram.type, diagram.id as number],
       } satisfies ObjectSelectorEntry))
   ));
@@ -71,7 +74,7 @@ export class DataModelNavComponent {
   private nodeEntries$ = toObservable(computed(() =>
     this.store.nodes().map(node => ({
       id: node.nodeId,
-      label: node.name,
+      label: this.translateService.translate('DATA_MODEL.NODE.EDIT_TITLE', { name: node.name })(),
       routerLink: [
         '/model',
         this.dataModelId(),
@@ -85,7 +88,7 @@ export class DataModelNavComponent {
   private edgeEntries$ = toObservable(computed(() =>
     this.store.edges().map(edge => ({
       id: edge.edgeId,
-      label: `#${edge.edgeId}`,
+      label: this.translateService.translate('DATA_MODEL.EDGE.EDIT_TITLE', dataModelEdgeTitleParams(edge, this.store.nodes()))(),
       routerLink: [
         '/model',
         this.dataModelId(),

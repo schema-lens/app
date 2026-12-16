@@ -1,0 +1,22 @@
+@use '@angular/material' as mat;
+@use '../theme' as t;
+
+// https://github.com/angular/components/issues/27118
+span.mat-mdc-button-touch-target {
+  height: unset !important;
+}
+
+.app-content {
+  @include mat.table-overrides((
+    row-item-outline-color: mat.get-theme-color(t.$theme, outline-variant),
+  ));
+
+  .mat-mdc-header-row {
+    background-color: mat.get-theme-color(t.$theme, surface-container-low);
+    color: mat.get-theme-color(t.$theme, on-surface-variant);
+  }
+
+  .mat-mdc-row:hover {
+    background-color: mat.get-theme-color(t.$theme, surface-container-low);
+  }
+}

@@ -4,6 +4,7 @@ default:
   - add_circle
   - add_link
   - admin_panel_settings
+  - apps
   - arrow_back
   - arrow_downward
   - arrow_upward
@@ -24,6 +25,7 @@ default:
   - drag_indicator
   - edit
   - error
+  - fit_screen
   - flag
   - folder_open
   - function
@@ -53,6 +55,7 @@ default:
   - raw_on
   - report
   - save
+  - schema
   - subject
   - swap_horiz
   - table

@@ -1,14 +1,15 @@
-<app-section-header class="table-selection-list__header" icon="table" [title]="('TABLES.LIST_LABEL' | translate)()" />
-<ng-content />
+<app-section icon="table" [title]="('TABLES.LIST_LABEL' | translate)()">
+  <ng-content />
 
-<mat-selection-list
-  [disabled]="disabled()"
-  [ngModel]="selectedTableNames"
-  (ngModelChange)="onSelectionChange($event)"
-  (focusin)="onInteraction()"
-  (focusout)="onInteraction()"
->
-  @for (tableName of tableNames(); track tableName) {
-    <mat-list-option togglePosition="before" [value]="tableName">{{ tableName }}</mat-list-option>
-  }
-</mat-selection-list>
+  <mat-selection-list
+    [disabled]="disabled()"
+    [ngModel]="selectedTableNames"
+    (ngModelChange)="onSelectionChange($event)"
+    (focusin)="onInteraction()"
+    (focusout)="onInteraction()"
+  >
+    @for (tableName of tableNames(); track tableName) {
+      <mat-list-option togglePosition="before" [value]="tableName">{{ tableName }}</mat-list-option>
+    }
+  </mat-selection-list>
+</app-section>

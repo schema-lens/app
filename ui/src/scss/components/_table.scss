@@ -7,6 +7,10 @@
     align-items: center;
     gap: 0.5rem;
 
+    h2 {
+      overflow-wrap: anywhere;
+    }
+
     > .icon {
       color: mat.get-theme-color(t.$theme, secondary);
       font-size: 2rem;

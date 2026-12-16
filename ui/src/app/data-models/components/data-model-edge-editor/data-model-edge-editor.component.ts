@@ -15,7 +15,7 @@ import { deepEqual } from 'fast-equals';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { DataModelStore } from '../../data-model.store';
 import { DataModelEdgeCycleService } from '../../services/data-model-edge-cycle.service';
-import { SectionHeaderComponent } from '../../../shared/components/section-header/section-header.component';
+import { SectionComponent } from '../../../shared/components/section/section.component';
 import { TranslatePipe } from '../../../core/translate/translate.pipe';
 import { GO_TO_NODE_HANDLER } from '../../services/data-model-go-to-node-handler.service';
 import { dataModelCommentValidators } from '../../validators/data-model-comment.validators';
@@ -45,7 +45,7 @@ function setControlEnabled(control: AbstractControl, enabled: boolean): void {
     MatSelect,
     MatTooltip,
     ReactiveFormsModule,
-    SectionHeaderComponent,
+    SectionComponent,
     FormatGenericValidationErrorsPipe,
     TranslatePipe,
   ],

@@ -1,4 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { MatButton } from '@angular/material/button';
+import { AuthService } from './core/auth/auth.service';
 import { NgOptimizedImage } from '@angular/common';
 import { TranslatePipe } from './core/translate/translate.pipe';
 
@@ -11,15 +14,23 @@ import { TranslatePipe } from './core/translate/translate.pipe';
       </div>
       <div>
         <h2>{{ ('404_LABEL' | translate)() }}</h2>
-        <span>{{ ('404_DESCRIPTION' | translate)() }}</span>
+        <p>{{ ('404_DESCRIPTION' | translate)() }}</p>
+        @if (auth.isAuthenticated()) {
+          <a matButton="filled" routerLink="/project">{{ ('404_PROJECTS' | translate)() }}</a>
+        } @else {
+          <a matButton="filled" routerLink="/login">{{ ('AUTH.LOGIN_BUTTON' | translate)() }}</a>
+        }
       </div>
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    MatButton,
+    RouterLink,
     NgOptimizedImage,
     TranslatePipe,
   ],
 })
 export class Error404Component {
+  auth = inject(AuthService);
 }

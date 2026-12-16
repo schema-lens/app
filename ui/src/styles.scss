@@ -2,6 +2,7 @@
 @use './scss/theme' as t;
 @use './scss/utilities/breakpoints' as breakpoints;
 @use './scss/base/reset';
+@use './scss/base/material-overrides';
 
 @use './scss/layouts/auth';
 @use './scss/layouts/header-and-content';
@@ -39,7 +40,7 @@
 @use './scss/components/progress-spinner';
 @use './scss/components/save-delete-control';
 @use './scss/components/schema-diagram';
-@use './scss/components/section-header';
+@use './scss/components/section';
 @use './scss/components/selectable-list-table';
 @use './scss/components/table';
 @use './scss/components/table-all-relationships';
@@ -108,6 +109,12 @@ body {
   @media (max-width: 599.99px) {
     // breakpoint used by @angular/material for toolbar height
     --app-top-bar-height: var(--mat-toolbar-mobile-height);
+  }
+
+  @include breakpoints.breakpoint-down(md) {
+    app-top-bar:has(.project-selector:not(.is-hidden)) + & {
+      --app-top-bar-height: calc(var(--mat-toolbar-mobile-height) + 3.5rem);
+    }
   }
 
   &.no-top-bar {

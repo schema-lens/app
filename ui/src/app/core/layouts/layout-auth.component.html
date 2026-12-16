@@ -9,7 +9,10 @@
     </div>
 
     <form class="layout-auth__content">
-      <h1>{{ title() }}</h1>
+      <header>
+        {{ appTitle() }}
+        <h1>{{ title() }}</h1>
+      </header>
 
       @if (error()) {
         <app-alert type="error">{{ error() }}</app-alert>

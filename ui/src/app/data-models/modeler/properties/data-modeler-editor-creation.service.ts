@@ -14,13 +14,15 @@ import { DataModelNodeEditorComponent } from '../../components/data-model-node-e
 import { DataModelEdgeEditorComponent } from '../../components/data-model-edge-editor/data-model-edge-editor.component';
 import { DataModelerDiagramEditorComponent } from './data-modeler-diagram-editor.component';
 import { DataModelerState } from '../data-modeler.state';
-import { DataModelEdge } from '../../models/data-model-edge.model';
+import { dataModelEdgeTitleParams } from '../../models/data-model-edge.model';
+import { TranslationParams } from '../../../core/translate/translate.types';
 
 export type EditorKind = 'diagram' | 'node' | 'edge';
 
 export interface ResolvedEditor {
   ref: ComponentRef<DataModelEditor> | null;
   titleKey: string;
+  titleParams?: Signal<TranslationParams>;
 }
 
 @Injectable()
@@ -60,7 +62,8 @@ export class DataModelerEditorCreationService {
       ref: target.createComponent(DataModelNodeEditorComponent, {
         bindings: [inputBinding('node', nodeSignal), inputBinding('compact', signal(true))],
       }),
-      titleKey: 'DATA_MODEL.MODELER.PROPERTIES.NODE_TITLE',
+      titleKey: 'DATA_MODEL.NODE.EDIT_TITLE',
+      titleParams: computed(() => ({ name: nodeSignal()?.name })),
     };
   }
 
@@ -68,7 +71,7 @@ export class DataModelerEditorCreationService {
     const edgeSignal = computed(() => {
       const selection = this.state.currentSelection();
       return selection?.type === 'edge' ? this.store.edges().find(e => e.edgeId === selection.edge.id) ?? null : null;
-    }) as Signal<DataModelEdge>;
+    });
 
     if (!edgeSignal()) {
       return { ref: null, titleKey: 'DATA_MODEL.MODELER.PROPERTIES.EDGE_TITLE' };
@@ -78,7 +81,11 @@ export class DataModelerEditorCreationService {
       ref: target.createComponent(DataModelEdgeEditorComponent, {
         bindings: [inputBinding('edge', edgeSignal), inputBinding('compact', signal(true))],
       }),
-      titleKey: 'DATA_MODEL.MODELER.PROPERTIES.EDGE_TITLE',
+      titleKey: 'DATA_MODEL.EDGE.EDIT_TITLE',
+      titleParams: computed(() => {
+        const edge = edgeSignal();
+        return edge ? dataModelEdgeTitleParams(edge, this.store.nodes()) : {};
+      }),
     };
   }
 }

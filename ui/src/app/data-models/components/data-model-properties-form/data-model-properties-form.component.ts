@@ -8,7 +8,7 @@ import { FormatGenericValidationErrorsPipe } from '../../../shared/pipes/format-
 import { noStartEndWhitespaceValidator } from '../../../core/validators/no-start-end-whitespace.validator';
 import { DataModel } from '../../models/data-model.model';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { SectionHeaderComponent } from '../../../shared/components/section-header/section-header.component';
+import { SectionComponent } from '../../../shared/components/section/section.component';
 import {
   SaveDeleteControlComponent
 } from '../../../shared/components/save-delete-control/save-delete-control.component';
@@ -23,7 +23,7 @@ import {
     MatInput,
     TranslatePipe,
     FormatGenericValidationErrorsPipe,
-    SectionHeaderComponent,
+    SectionComponent,
     SaveDeleteControlComponent,
     MatSlideToggle,
   ],

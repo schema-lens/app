@@ -2,6 +2,7 @@ APP_TITLE: Schema Lens
 APP_TITLE_SHORT: SL
 404_LABEL: "404"
 404_DESCRIPTION: Ako sme sa sem dostali?
+404_PROJECTS: Prejsť na projekty
 
 LINKS:
   PROJECT: Projekty
@@ -216,6 +217,7 @@ HELP:
   FAQ_EMPTY_LABEL: Momentálne nie sú dostupné žiadne často kladené otázky.
 
 DIAGRAM:
+  FIT_LABEL: Prispôsobiť diagram zobrazeniu
   ZOOM_IN_LABEL: Priblížiť
   ZOOM_OUT_LABEL: Oddialiť
   FULLSCREEN_ENTER_LABEL: Celá obrazovka

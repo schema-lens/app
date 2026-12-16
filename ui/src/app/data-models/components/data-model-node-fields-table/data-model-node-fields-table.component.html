@@ -39,6 +39,7 @@
   <ng-container matColumnDef="nullable">
     <mat-header-cell *matHeaderCellDef>{{ ('DATA_MODEL.NODE.FIELD_PROPERTIES.NULLABLE' | translate)() }}</mat-header-cell>
     <mat-cell *matCellDef="let row" class="data-model-node-editor__fields-table__nullable-status">
+      <span class="data-model-node-editor__fields-table__nullable-label">{{ ('DATA_MODEL.NODE.FIELD_PROPERTIES.NULLABLE' | translate)() }}</span>
       <app-status-icon [status]="row.field.isNullable" />
     </mat-cell>
   </ng-container>
@@ -61,7 +62,7 @@
   </ng-container>
 
   <mat-header-row *matHeaderRowDef="displayedColumns()" class="data-model-node-editor__fields-table__row"/>
-  <mat-row *matRowDef="let row; columns: displayedColumns();" cdkDrag [cdkDragData]="row"
+  <mat-row *matRowDef="let row; columns: displayedColumns();" cdkDrag cdkDragPreviewContainer="parent" [cdkDragData]="row"
            class="data-model-node-editor__fields-table__row"/>
   <mat-footer-row *matFooterRowDef="['noData']"
                  [class.data-model-node-editor__fields-table__empty-row--hidden]="fields().length > 0"/>

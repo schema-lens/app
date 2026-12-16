@@ -66,6 +66,7 @@ export class DiagramHostComponent implements AfterViewInit, OnDestroy {
   private layouter: BaseLayouter = null!;
   private connectionDocking: ConnectionDocking = null!;
   private modeling: Modeling = null!;
+  private fitObserver?: ResizeObserver;
 
   private elementRef = inject(ElementRef);
   private viewContainerRef = inject(ViewContainerRef);
@@ -230,9 +231,33 @@ export class DiagramHostComponent implements AfterViewInit, OnDestroy {
     this._gridEnabled.set(enabled);
   }
 
+  fitDiagram(): void {
+    this.runInDiagramContext(() => {
+      const { width, height } = this.canvas.getSize();
+
+      if (width <= 0 || height <= 0) {
+        if (!this.fitObserver) {
+          this.fitObserver = new ResizeObserver(() => this.fitDiagram());
+          this.fitObserver.observe(this.canvas.getContainer());
+        }
+        return;
+      }
+
+      this.fitObserver?.disconnect();
+      this.fitObserver = undefined;
+
+      if (this.canvas.getRootElement()['children'].length) {
+        this.canvas.resized();
+        this.canvas.zoom('fit-viewport', 'auto' as unknown as Point);
+      }
+    });
+  }
+
   focusElement(element: ElementLike): void {
     this.runInDiagramContext(() => {
       const bounds = getBBox(element as Element);
+      // diagram-js caches the container size, which may have changed since
+      this.canvas.resized();
       const { outer, scale } = this.canvas.viewbox();
 
       const requiredZoom = Math.min(
@@ -264,6 +289,7 @@ export class DiagramHostComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.fitObserver?.disconnect();
     this.ngZone.runOutsideAngular(() => this.diagram.destroy());
   }
 }

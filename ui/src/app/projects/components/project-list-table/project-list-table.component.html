@@ -18,5 +18,6 @@
   </ng-container>
 
   <mat-header-row *matHeaderRowDef="DISPLAYED_COLUMNS" />
-  <mat-row matRipple *matRowDef="let project; columns: DISPLAYED_COLUMNS" (click)="selected.emit(project)" />
+  <mat-row matRipple *matRowDef="let project; columns: DISPLAYED_COLUMNS" tabindex="0"
+           (keydown.enter)="selected.emit(project)" (click)="selected.emit(project)" />
 </mat-table>

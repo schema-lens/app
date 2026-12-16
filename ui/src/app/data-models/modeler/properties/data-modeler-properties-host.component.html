@@ -9,7 +9,7 @@
   (focusLeft)="saveChanges()"
 >
   <app-layout-header-and-content
-    [title]="(titleKey() | translate)()"
+    [title]="(titleKey() | translate: titleParams())()"
     [titleLevel]="'low'"
     [fullHeight]="true"
   >

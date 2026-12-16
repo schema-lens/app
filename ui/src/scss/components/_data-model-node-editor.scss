@@ -6,11 +6,19 @@
   & &__fields-table {
     border-radius: 0.5rem 0.5rem 0 0;
     overflow: hidden;
-    background-color: mat.get-theme-color(t.$theme, surface-container-high);
+
+    .mat-mdc-header-row {
+      background-color: mat.get-theme-color(t.$theme, surface-container);
+    }
   }
 
   &__fields-table {
     width: 100%;
+    container-type: inline-size;
+
+    &__nullable-label {
+      display: none;
+    }
 
     &__row {
       &.cdk-drag-preview {
@@ -47,9 +55,69 @@
       }
     }
 
+    @container (max-width: 38rem) {
+      mat-header-row:has(.mat-column-type) {
+        display: none;
+      }
+
+      &__row .mat-column-name span,
+      &__row .mat-column-type span {
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      mat-row:has(.mat-column-type) {
+        display: grid;
+        grid-template-columns: 2rem minmax(0, 1fr) auto 2.75rem;
+        grid-template-areas: "drag name name actions" "drag type nullable actions";
+        padding-block: 0.5rem;
+        border-bottom: 1px solid mat.get-theme-color(t.$theme, outline-variant);
+
+        mat-cell {
+          padding: 0;
+          border: 0;
+          min-height: 0;
+        }
+
+        .mat-column-drag {
+          grid-area: drag;
+          justify-content: center;
+        }
+
+        .mat-column-name {
+          grid-area: name;
+          font-weight: 500;
+        }
+
+        .mat-column-type {
+          grid-area: type;
+        }
+
+        .mat-column-nullable {
+          grid-area: nullable;
+          margin: 0;
+          gap: 0.25rem;
+        }
+
+        .mat-column-type,
+        .mat-column-nullable {
+          color: mat.get-theme-color(t.$theme, on-surface-variant);
+          font: mat.get-theme-typography(t.$theme, body-small);
+        }
+
+        .mat-column-actions {
+          grid-area: actions;
+        }
+      }
+
+      &__nullable-label {
+        display: inline;
+      }
+    }
+
     &__drag-handle {
       cursor: move;
-      color: rgba(0, 0, 0, 0.38);
+      color: mat.get-theme-color(t.$theme, on-surface-variant);
       font-size: 1.25rem;
       height: 1.25rem;
       width: 1.25rem;
@@ -57,6 +125,7 @@
 
     &__primary-key-icon,
     &__edge-icon {
+      flex-shrink: 0;
       margin-left: 0.5rem;
       font-size: 1rem;
       height: 1rem;
@@ -69,7 +138,7 @@
     }
 
     &__edge-icon {
-      color: rgba(0, 0, 0, 0.54);
+      color: mat.get-theme-color(t.$theme, on-surface-variant);
     }
 
     &__primary-key-icon + &__edge-icon {
@@ -84,7 +153,7 @@
     &__empty {
       justify-content: center;
       padding: 1rem;
-      color: rgba(0, 0, 0, 0.54);
+      color: mat.get-theme-color(t.$theme, on-surface-variant);
       font-style: italic;
     }
 

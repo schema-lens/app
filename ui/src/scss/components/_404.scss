@@ -6,13 +6,13 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-top: 2rem;
+  padding: 2rem 1rem;
+  text-align: center;
   gap: 2rem;
 
   h2 {
     font: mat.get-theme-typography(t.$theme, display-large);
     margin: 1rem;
-    text-align: center;
   }
 
   &__image {

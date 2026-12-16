@@ -2,7 +2,7 @@
 @use '../theme' as t;
 
 .table-all-relationships {
-  & .table-selection-list__header,
+  & app-table-selection-list .section__header,
   &__actions {
     position: sticky;
     left: 0;
@@ -10,7 +10,7 @@
     background-color: mat.get-theme-color(t.$theme, surface);
   }
 
-  .table-selection-list__header {
+  app-table-selection-list .section__header {
     top: 0;
     margin: 0 0 0.5rem 0;
     padding-top: 1rem;

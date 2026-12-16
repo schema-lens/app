@@ -1,13 +1,14 @@
 <form class="data-model-node-editor" [formGroup]="form">
-  <app-section-header [title]="('DATA_MODEL.NODE.PROPERTIES_LABEL' | translate)()" icon="tune" />
+  <app-section [title]="('DATA_MODEL.NODE.PROPERTIES_LABEL' | translate)()" icon="tune">
+    <mat-form-field class="w-100">
+      <mat-label>{{ ('DATA_MODEL.NODE.NAME_LABEL' | translate)() }}</mat-label>
+      <input matInput required formControlName="name">
+    </mat-form-field>
+  </app-section>
 
-  <mat-form-field class="w-100">
-    <mat-label>{{ ('DATA_MODEL.NODE.NAME_LABEL' | translate)() }}</mat-label>
-    <input matInput required formControlName="name">
-  </mat-form-field>
-
-  <app-section-header [title]="('DATA_MODEL.NODE.FIELDS_LABEL' | translate)()" icon="table_rows">
+  <app-section [title]="('DATA_MODEL.NODE.FIELDS_LABEL' | translate)()" icon="table_rows">
     <button
+      sectionAction
       mat-icon-button
       type="button"
       [id]="addFieldButtonId"
@@ -16,27 +17,27 @@
     >
       <mat-icon>add</mat-icon>
     </button>
-  </app-section-header>
 
-  <app-data-model-node-fields-table
-    [fields]="fields()"
-    [dataTypes]="store.dataTypes()"
-    [compact]="compact()"
-    (orderChanged)="setFields($event)"
-    (editDirectField)="editDirectField($event)"
-    (deleteDirectField)="deleteDirectField($event)"
-    (editEdgeField)="editEdgeField($event)"
-    (unifyFields)="unifyFields($event)"
-    (renameUnifiedField)="renameUnifiedField($event)"
-    (splitField)="splitField($event)"
-    (goToEdge)="goToEdge($event)" />
+    <app-data-model-node-fields-table
+      [fields]="fields()"
+      [dataTypes]="store.dataTypes()"
+      [compact]="compact()"
+      (orderChanged)="setFields($event)"
+      (editDirectField)="editDirectField($event)"
+      (deleteDirectField)="deleteDirectField($event)"
+      (editEdgeField)="editEdgeField($event)"
+      (unifyFields)="unifyFields($event)"
+      (renameUnifiedField)="renameUnifiedField($event)"
+      (splitField)="splitField($event)"
+      (goToEdge)="goToEdge($event)" />
+  </app-section>
 
-  <app-section-header [title]="('DATA_MODEL.NODE.COMMENT_LABEL' | translate)()" icon="subject" />
-
-  <mat-form-field class="w-100" subscriptSizing="dynamic">
-    <textarea matInput formControlName="comment" [attr.aria-label]="('DATA_MODEL.NODE.COMMENT_LABEL' | translate)()"></textarea>
-    @if (form.controls.comment.invalid) {
-      <mat-error>{{ (form.controls.comment.errors | formatGenericValidationErrors)() }}</mat-error>
-    }
-  </mat-form-field>
+  <app-section [title]="('DATA_MODEL.NODE.COMMENT_LABEL' | translate)()" icon="subject">
+    <mat-form-field class="w-100" subscriptSizing="dynamic">
+      <textarea matInput formControlName="comment"></textarea>
+      @if (form.controls.comment.invalid) {
+        <mat-error>{{ (form.controls.comment.errors | formatGenericValidationErrors)() }}</mat-error>
+      }
+    </mat-form-field>
+  </app-section>
 </form>
