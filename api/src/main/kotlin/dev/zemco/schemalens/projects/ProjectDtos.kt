@@ -1,7 +1,7 @@
 package dev.zemco.schemalens.projects
 
 import dev.zemco.schemalens.projects.collaborators.ProjectCollaborationRole
-import dev.zemco.schemalens.validation.IpAddressConstraint
+import dev.zemco.schemalens.validation.HostConstraint
 import dev.zemco.schemalens.validation.OnCreate
 import dev.zemco.schemalens.validation.OnUpdate
 import jakarta.validation.Valid
@@ -32,7 +32,7 @@ data class OracleProjectPropertiesDto(
 ) {
 
     data class ConnectionDto(
-        @field:IpAddressConstraint(groups = [OnCreate::class, OnUpdate::class])
+        @field:HostConstraint(groups = [OnCreate::class, OnUpdate::class])
         val host: String,
 
         @field:Range(min = 1, max = 65535, groups = [OnCreate::class, OnUpdate::class])

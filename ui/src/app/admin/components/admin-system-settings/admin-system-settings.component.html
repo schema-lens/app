@@ -13,6 +13,29 @@
         {{ ('ADMIN.SETTINGS.REGISTRATION_ENABLED_LABEL' | translate)() }}
       </mat-slide-toggle>
 
+      <mat-slide-toggle formControlName="landingPageEnabled">
+        {{ ('ADMIN.SETTINGS.LANDING_PAGE_ENABLED_LABEL' | translate)() }}
+      </mat-slide-toggle>
+
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ ('ADMIN.SETTINGS.HOST_VALIDATION' | translate)() }}</mat-label>
+        <mat-select formControlName="hostValidation">
+          @for (option of HOST_VALIDATIONS; track option) {
+            <mat-option [value]="option">{{ ('PROJECTS.HOST.' + option | translate)() }}</mat-option>
+          }
+        </mat-select>
+        <mat-hint>{{ ('ADMIN.SETTINGS.HOST_VALIDATION_HINT' | translate)() }}</mat-hint>
+      </mat-form-field>
+
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ ('ADMIN.SETTINGS.IP_VERSION' | translate)() }}</mat-label>
+        <mat-select formControlName="ipVersion">
+          @for (option of IP_VERSIONS; track option) {
+            <mat-option [value]="option">{{ ('PROJECTS.HOST.' + option | translate)() }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
       <div class="admin-settings__actions">
         <button mat-flat-button type="button" [disabled]="saveInProgress()" (click)="save()">
           <mat-icon>save</mat-icon>

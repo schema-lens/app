@@ -2,6 +2,8 @@ package dev.zemco.schemalens.settings
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
 import jakarta.persistence.Id
 
 @Entity
@@ -11,7 +13,21 @@ class SystemSettings(
 
     @Column(nullable = false)
     var registrationEnabled: Boolean = true,
+
+    @Column(nullable = false)
+    var landingPageEnabled: Boolean = false,
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 32)
+    var hostValidation: HostValidation = HostValidation.NON_LOCAL_IP,
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 32)
+    var ipVersion: IpVersion = IpVersion.BOTH,
 ) {
+    enum class HostValidation { NON_LOCAL_IP, IP_ONLY, FULL }
+    enum class IpVersion { BOTH, IPV4, IPV6 }
+
     companion object {
         const val DEFAULT_ID = 1L
     }

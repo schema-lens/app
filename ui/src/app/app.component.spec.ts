@@ -38,7 +38,12 @@ describe('AppComponent', () => {
       currentUser: signal(null)
     })
     .mock(SystemSettingsService, {
-      loadPublicSettings: () => of({ registrationEnabled: true }),
+      loadPublicSettings: () => of({
+        registrationEnabled: true,
+        landingPageEnabled: false,
+        hostValidation: 'NON_LOCAL_IP',
+        ipVersion: 'BOTH'
+      } as const),
       registrationEnabled: signal(true),
     })
     .mock(HasRolePipe, () => signal(false))

@@ -1982,4 +1982,59 @@
       </sql>
     </rollback>
   </changeSet>
+
+  <changeSet id="2026-12-16T1400-project-host-validation"
+             author="Erik Zemčík (zemcik.erik@gmail.com)">
+    <addColumn tableName="system_settings">
+      <column name="host_validation" type="VARCHAR(32)" defaultValue="NON_LOCAL_IP">
+        <constraints nullable="false" />
+      </column>
+      <column name="ip_version" type="VARCHAR(32)" defaultValue="BOTH">
+        <constraints nullable="false" />
+      </column>
+    </addColumn>
+  </changeSet>
+
+  <changeSet id="2026-12-16T1401-system-settings-host-validation-check"
+             author="Erik Zemčík (zemcik.erik@gmail.com)">
+    <sql dbms="oracle"
+         splitStatements="false">
+      ALTER TABLE system_settings
+      ADD CONSTRAINT cc_system_settings_host_validation CHECK (host_validation IN ('NON_LOCAL_IP', 'IP_ONLY', 'FULL'))
+    </sql>
+
+    <rollback>
+      <sql dbms="oracle"
+           splitStatements="false">
+        ALTER TABLE system_settings
+        DROP CONSTRAINT cc_system_settings_host_validation
+      </sql>
+    </rollback>
+  </changeSet>
+
+  <changeSet id="2026-12-16T1402-system-settings-ip-version-check"
+             author="Erik Zemčík (zemcik.erik@gmail.com)">
+    <sql dbms="oracle"
+         splitStatements="false">
+      ALTER TABLE system_settings
+      ADD CONSTRAINT cc_system_settings_ip_version CHECK (ip_version IN ('BOTH', 'IPV4', 'IPV6'))
+    </sql>
+
+    <rollback>
+      <sql dbms="oracle"
+           splitStatements="false">
+        ALTER TABLE system_settings
+        DROP CONSTRAINT cc_system_settings_ip_version
+      </sql>
+    </rollback>
+  </changeSet>
+
+  <changeSet id="2026-12-16T1410-landing-page-enabled"
+             author="Erik Zemčík (zemcik.erik@gmail.com)">
+    <addColumn tableName="system_settings">
+      <column name="landing_page_enabled" type="NUMBER(1,0)" defaultValueNumeric="0">
+        <constraints nullable="false" />
+      </column>
+    </addColumn>
+  </changeSet>
 </databaseChangeLog>

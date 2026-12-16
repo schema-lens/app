@@ -42,12 +42,8 @@ export class FormatGenericValidationErrorsPipe implements PipeTransform {
     if (errors['pattern']) {
       return this.translateService.translate('GENERIC.VALIDATION.PATTERN');
     }
-    if (errors['ipAddress']) {
-      return this.translateService.translate(
-        errors['ipAddress'] === 'invalid'
-          ? 'GENERIC.VALIDATION.IP_ADDRESS.INVALID'
-          : 'GENERIC.VALIDATION.IP_ADDRESS.ILLEGAL'
-      );
+    if (errors['host']) {
+      return this.translateService.translate(`GENERIC.VALIDATION.HOST.${errors['host']}`);
     }
     if (errors['port']) {
       return this.translateService.translate('GENERIC.VALIDATION.PORT');
