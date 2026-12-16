@@ -40,6 +40,7 @@ describe('AppComponent', () => {
     .mock(SystemSettingsService, {
       loadPublicSettings: () => of({
         registrationEnabled: true,
+        registrationCaptchaEnabled: false,
         landingPageEnabled: false,
         maxProjectsPerUser: null,
         maxModelsPerUser: null,

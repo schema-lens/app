@@ -6,6 +6,7 @@ export interface AuthResult {
 }
 
 export enum RegistrationResult {
+  INVALID_CAPTCHA = 'INVALID_CAPTCHA',
   SUCCESS = 'SUCCESS',
   USERNAME_TAKEN = 'USERNAME_TAKEN',
   EMAIL_TAKEN = 'EMAIL_TAKEN',

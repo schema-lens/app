@@ -42,6 +42,14 @@ GENERIC:
       IPV6: Only IPv6 addresses are allowed.
     PORT: "This port is invalid (allowed range: 1-65535)."
 
+CAPTCHA:
+  VERIFY: Verify I'm human
+  VERIFYING: Verifying...
+  VERIFIED: Verified
+  ERROR: Verification failed. Try again
+  EXPIRED: Verification expired. Try again
+  LOAD_ERROR: Verification couldn't be loaded. Reload the page and try again.
+
 AUTH:
   USERNAME_LABEL: Username
   EMAIL_LABEL: E-mail
@@ -63,6 +71,7 @@ AUTH:
     USERNAME_TAKEN: This username was already taken by another user.
     EMAIL_TAKEN: This email was already taken by another user.
     CREDENTIALS_WRONG: Provided username or password is not correct.
+    INVALID_CAPTCHA: Verification failed or expired. Please verify again.
     REGISTRATION_DISABLED: Registration is currently disabled.
 
 LOCALE:
@@ -85,7 +94,7 @@ ORACLE:
     UNKNOWN: Unknown Data Type
 
 PROJECTS:
-  LIMIT_REACHED: You’ve reached your project limit.
+  LIMIT_REACHED: You've reached your project limit.
   LIST_LABEL: Projects
   LIST_EMPTY: There are no projects available! You can create one by clicking "Create project" button.
   SELECTOR_LABEL: Project
@@ -325,11 +334,12 @@ ADMIN:
     HOST_VALIDATION: Project host validation
     HOST_VALIDATION_HINT: Configure the server firewall to restrict outbound connections even when only non-local IP addresses are allowed.
     IP_VERSION: Allowed IP versions
+    REGISTRATION_CAPTCHA_ENABLED_LABEL: Require CAPTCHA for registration
     LANDING_PAGE_ENABLED_LABEL: Enable landing page
     REGISTRATION_ENABLED_LABEL: Allow new users to register
 
 DATA_MODEL:
-  LIMIT_REACHED: You’ve reached your model limit.
+  LIMIT_REACHED: You've reached your model limit.
   LIST_LABEL: Models
   LIST_EMPTY: There are no models available! You can create one by clicking "Create model" button.
   BUTTON_CREATE: Create model

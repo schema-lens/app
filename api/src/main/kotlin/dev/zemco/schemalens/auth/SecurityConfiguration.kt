@@ -1,5 +1,6 @@
 package dev.zemco.schemalens.auth
 
+import dev.zemco.schemalens.captcha.CaptchaConfiguration
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.security.config.annotation.web.invoke
 import org.springframework.context.annotation.Bean
@@ -16,7 +17,10 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 @Configuration
 @EnableWebSecurity
-@EnableConfigurationProperties(JwtConfiguration::class)
+@EnableConfigurationProperties(
+    JwtConfiguration::class,
+    CaptchaConfiguration::class,
+)
 class SecurityConfiguration {
 
     @Bean
@@ -42,6 +46,7 @@ class SecurityConfiguration {
                 authorize(POST, "/user/login/refresh", permitAll)
                 authorize(GET, "/help/faq/*", permitAll)
                 authorize(GET, "/settings/public", permitAll)
+                authorize(GET, "/captcha", permitAll)
                 authorize("/admin/**", hasAuthority(Role.ADMIN.toString()))
                 authorize(anyRequest, authenticated)
             }

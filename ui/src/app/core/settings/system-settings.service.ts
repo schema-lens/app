@@ -12,6 +12,7 @@ export class SystemSettingsService {
   readonly settings = toSignal(this.settingsSubject, {
     initialValue: {
       registrationEnabled: false,
+      registrationCaptchaEnabled: false,
       landingPageEnabled: false,
       maxProjectsPerUser: null,
       maxModelsPerUser: null,

@@ -21,6 +21,9 @@ data class UserLoginDto(
 )
 
 data class UserRegistrationDto(
+    @field:Length(max = 2048)
+    val captcha: String? = null,
+
     @field:NotNull
     @field:Length(min = 4, max = 32)
     @field:UsernameConstraint
@@ -36,6 +39,7 @@ data class UserRegistrationDto(
 )
 
 enum class UserRegistrationFailure {
+    INVALID_CAPTCHA,
     USERNAME_TAKEN,
     EMAIL_TAKEN,
     REGISTRATION_DISABLED,

@@ -10,6 +10,7 @@ import { AuthService, USERNAME_REGEX } from './auth.service';
 import { Router, RouterLink } from '@angular/router';
 import { verifyPasswordValidator } from '../validators/verify-password.validator';
 import { ProjectService } from '../../projects/services/project.service';
+import { SystemSettingsService } from '../settings/system-settings.service';
 import { RegistrationData } from '../models/registration-data.model';
 import { finalize, forkJoin, map, mergeMap, of } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -18,10 +19,13 @@ import { NgOptimizedImage } from '@angular/common';
 import {
   ChangeLocaleButtonComponent,
 } from '../../shared/components/change-locale-button/change-locale-button.component';
+import { AlertComponent } from '../../shared/components/alert/alert.component';
+import { CaptchaComponent } from '../../shared/components/captcha/captcha.component';
 import { IconLinkComponent } from '../../shared/components/icon-link/icon-link.component';
 import { DataModelService } from '../../data-models/services/data-model.service';
 
 const REGISTRATION_FAILURE_ERROR_KEYS: Record<RegistrationFailure, string> = {
+  [RegistrationResult.INVALID_CAPTCHA]: 'AUTH.ERRORS.INVALID_CAPTCHA',
   [RegistrationResult.USERNAME_TAKEN]: 'AUTH.ERRORS.USERNAME_TAKEN',
   [RegistrationResult.EMAIL_TAKEN]: 'AUTH.ERRORS.EMAIL_TAKEN',
   [RegistrationResult.REGISTRATION_DISABLED]: 'AUTH.ERRORS.REGISTRATION_DISABLED',
@@ -44,6 +48,8 @@ const REGISTRATION_FAILURE_ERROR_KEYS: Record<RegistrationFailure, string> = {
     NgOptimizedImage,
     ChangeLocaleButtonComponent,
     IconLinkComponent,
+    AlertComponent,
+    CaptchaComponent,
   ],
 })
 export class RegisterComponent {
@@ -52,6 +58,8 @@ export class RegisterComponent {
   private projectService = inject(ProjectService);
   private dataModelService = inject(DataModelService);
   private router = inject(Router);
+
+  readonly captchaEnabled = inject(SystemSettingsService).settings().registrationCaptchaEnabled;
 
   registerForm = new FormGroup({
     username: new FormControl('', [
@@ -63,6 +71,7 @@ export class RegisterComponent {
     email: new FormControl('', [Validators.required, Validators.email, Validators.maxLength(128)]),
     password: new FormControl('', [Validators.required, Validators.minLength(8)]),
     verifyPassword: new FormControl('', [Validators.required]),
+    ...(this.captchaEnabled ? { captcha: new FormControl<string | null>(null, Validators.required) } : {}),
   });
 
   loading = signal<boolean>(false);
@@ -74,7 +83,7 @@ export class RegisterComponent {
   }
 
   register(): void {
-    if (this.registerForm.invalid) {
+    if (this.loading() || this.registerForm.invalid) {
       return;
     }
 
@@ -92,6 +101,7 @@ export class RegisterComponent {
       finalize(() => {
         this.loading.set(false);
         this.registerForm.enable();
+        this.registerForm.controls.captcha?.reset();
       }),
     ).subscribe({
       next: async result => {
