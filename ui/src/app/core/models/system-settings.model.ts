@@ -7,6 +7,8 @@ export type IpVersionSetting = typeof IP_VERSIONS[number];
 export interface PublicSystemSettings {
   registrationEnabled: boolean;
   landingPageEnabled: boolean;
+  maxProjectsPerUser: number | null;
+  maxModelsPerUser: number | null;
   hostValidation: HostValidationSetting;
   ipVersion: IpVersionSetting;
 }

@@ -9,5 +9,6 @@ interface ProjectService {
     fun getSecuredProjects(user: User): List<Project>
     fun getSecuredProjectByUuid(uuid: UUID, user: User): Project?
     fun deleteProjectByUuid(uuid: UUID)
+    fun createProject(project: Project): Project
     fun saveProject(project: Project): Project
 }

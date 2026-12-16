@@ -41,6 +41,8 @@ describe('AppComponent', () => {
       loadPublicSettings: () => of({
         registrationEnabled: true,
         landingPageEnabled: false,
+        maxProjectsPerUser: null,
+        maxModelsPerUser: null,
         hostValidation: 'NON_LOCAL_IP',
         ipVersion: 'BOTH'
       } as const),

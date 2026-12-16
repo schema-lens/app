@@ -1,6 +1,7 @@
 package dev.zemco.schemalens.modeling.models
 
 import dev.zemco.schemalens.auth.UserService
+import dev.zemco.schemalens.settings.UserLimitReachedException
 import dev.zemco.schemalens.validation.OnCreate
 import dev.zemco.schemalens.validation.OnUpdate
 import org.springframework.http.HttpStatus
@@ -42,4 +43,8 @@ class DataModelController(
     fun deleteModel(@PathVariable model: OwnedDataModel) {
         service.deleteModel(model.id)
     }
+
+    @ExceptionHandler(UserLimitReachedException::class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    fun handleLimitReached() = Unit
 }

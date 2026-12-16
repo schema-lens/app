@@ -4,5 +4,7 @@ data class PublicSystemSettingsDto(
     val registrationEnabled: Boolean,
     val landingPageEnabled: Boolean,
     val hostValidation: SystemSettings.HostValidation,
+    val maxProjectsPerUser: Int?,
+    val maxModelsPerUser: Int?,
     val ipVersion: SystemSettings.IpVersion,
 )

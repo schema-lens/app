@@ -15,11 +15,11 @@ import { DataModelPropertiesFormComponent } from '../data-model-properties-form/
   selector: 'app-data-model-create',
   template: `
     <app-content-card>
-      <app-layout-header-and-content [title]="('DATA_MODEL.CREATE_TITLE' | translate)()" [includeSpacing]="loading() || error()">
+      <app-layout-header-and-content [title]="('DATA_MODEL.CREATE_TITLE' | translate)()" [includeSpacing]="loading() || !!error()">
         @if (loading()) {
           <app-progress-spinner [center]="true" />
-        } @else if (error()) {
-          <app-alert type="error">{{ ('GENERIC.ERROR_LABEL' | translate)() }}</app-alert>
+        } @else if (error(); as message) {
+          <app-alert type="error">{{ (message | translate)() }}</app-alert>
         } @else {
           <app-data-model-properties-form (save)="createDataModel($event)" />
         }
@@ -38,7 +38,7 @@ import { DataModelPropertiesFormComponent } from '../data-model-properties-form/
 })
 export class DataModelCreateComponent {
   loading = signal<boolean>(false);
-  error = signal<boolean>(false);
+  error = signal<string | null>(null);
 
   private dataModelService = inject(DataModelService);
   private router = inject(Router);
@@ -55,7 +55,7 @@ export class DataModelCreateComponent {
       )
       .subscribe({
         next: () => this.router.navigate(['/model']),
-        error: () => this.error.set(true),
+        error: error => this.error.set(error.status === 409 ? 'DATA_MODEL.LIMIT_REACHED' : 'GENERIC.ERROR_LABEL'),
       });
   }
 }

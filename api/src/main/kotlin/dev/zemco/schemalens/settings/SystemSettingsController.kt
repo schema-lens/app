@@ -17,6 +17,8 @@ class SystemSettingsController(
                 registrationEnabled = it.registrationEnabled,
                 landingPageEnabled = it.landingPageEnabled,
                 hostValidation = it.hostValidation,
+                maxProjectsPerUser = it.maxProjectsPerUser,
+                maxModelsPerUser = it.maxModelsPerUser,
                 ipVersion = it.ipVersion,
             )
         }

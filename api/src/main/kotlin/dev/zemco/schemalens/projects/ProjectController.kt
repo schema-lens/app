@@ -2,6 +2,7 @@ package dev.zemco.schemalens.projects
 
 import dev.zemco.schemalens.auth.UserService
 import dev.zemco.schemalens.projects.collaborators.ProjectCollaborationRole
+import dev.zemco.schemalens.settings.UserLimitReachedException
 import dev.zemco.schemalens.validation.OnCreate
 import dev.zemco.schemalens.validation.OnUpdate
 import org.springframework.http.HttpStatus
@@ -44,7 +45,7 @@ class ProjectController(
             }
         )
         project.connectionInfo.project = project
-        return projectService.saveProject(project).mapToPropertiesDto()
+        return projectService.createProject(project).mapToPropertiesDto()
     }
 
     @PutMapping("{project}")
@@ -89,4 +90,7 @@ class ProjectController(
             }
         )
 
+    @ExceptionHandler(UserLimitReachedException::class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    fun handleLimitReached() = Unit
 }

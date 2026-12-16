@@ -15,11 +15,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   selector: 'app-project-create',
   template: `
     <app-content-card>
-      <app-layout-header-and-content [title]="('PROJECTS.CREATE_LABEL' | translate)()" [includeSpacing]="loading() || error()">
+      <app-layout-header-and-content [title]="('PROJECTS.CREATE_LABEL' | translate)()" [includeSpacing]="loading() || !!error()">
         @if (loading()) {
           <app-progress-spinner [center]="true" />
-        } @else if (error()) {
-          <app-alert type="error">{{ ('GENERIC.ERROR_LABEL' | translate)() }}</app-alert>
+        } @else if (error(); as message) {
+          <app-alert type="error">{{ (message | translate)() }}</app-alert>
         } @else {
           <app-project-properties-form (save)="createProject($event)" />
         }
@@ -38,7 +38,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 })
 export class ProjectCreateComponent {
   loading = signal<boolean>(false);
-  error = signal<boolean>(false);
+  error = signal<string | null>(null);
 
   private projectService = inject(ProjectService);
   private router = inject(Router);
@@ -52,7 +52,7 @@ export class ProjectCreateComponent {
       finalize(() => this.loading.set(false)),
     ).subscribe({
       next: () => this.router.navigate(['/project']),
-      error: () => this.error.set(true),
+      error: error => this.error.set(error.status === 409 ? 'PROJECTS.LIMIT_REACHED' : 'GENERIC.ERROR_LABEL'),
     });
   }
 }

@@ -1,6 +1,14 @@
 <app-content-card>
   <app-layout-header-and-content [title]="('PROJECTS.LIST_LABEL' | translate)()" [includeSpacing]="projects().length === 0">
-    <a ngProjectAs="header-action" mat-flat-button [routerLink]="['/project', 'create']">
+    <a
+      ngProjectAs="header-action"
+      mat-flat-button
+      disabledInteractive
+      [disabled]="limitReached()"
+      [routerLink]="limitReached() ? null : ['/project', 'create']"
+      [matTooltip]="('PROJECTS.LIMIT_REACHED' | translate)()"
+      [matTooltipDisabled]="!limitReached()"
+    >
       <mat-icon appIconEmphasis="high">add</mat-icon>
       {{ ('PROJECTS.BUTTON_CREATE' | translate)() }}
     </a>
@@ -8,7 +16,7 @@
     @if (projects().length > 0) {
       <app-project-list-table [projects]="projects()" (selected)="openProject($event)" />
     } @else {
-      <app-alert type="info">{{ ('PROJECTS.LIST_EMPTY' | translate)() }}</app-alert>
+      <app-alert type="info">{{ ((limitReached() ? 'PROJECTS.LIMIT_REACHED' : 'PROJECTS.LIST_EMPTY') | translate)() }}</app-alert>
     }
   </app-layout-header-and-content>
 </app-content-card>
