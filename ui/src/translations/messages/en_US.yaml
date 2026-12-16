@@ -2,6 +2,7 @@ APP_TITLE: Schema Lens
 APP_TITLE_SHORT: SL
 404_LABEL: "404"
 404_DESCRIPTION: How did we get here?
+404_PROJECTS: Go to projects
 
 LINKS:
   PROJECT: Projects
@@ -218,6 +219,7 @@ HELP:
   FAQ_EMPTY_LABEL: There are currently no frequently asked questions available.
 
 DIAGRAM:
+  FIT_LABEL: Fit diagram to view
   ZOOM_IN_LABEL: Zoom in
   ZOOM_OUT_LABEL: Zoom out
   FULLSCREEN_ENTER_LABEL: Fullscreen
@@ -334,6 +336,7 @@ DATA_MODEL:
     NAME_LABEL: Model Name
     ORACLE_ENABLED_LABEL: Enable physical modeling (Oracle)
   DIAGRAM:
+    EDIT_TITLE: "{name}"
     CREATE:
       TITLE: Create New {context, select, logical {Logical} other {Oracle}} Diagram
       LABEL: Diagram Name
@@ -386,7 +389,7 @@ DATA_MODEL:
   EDGE_FIELD:
     EDIT_LABEL: Edit Relationship {layer, select, logical {Attribute} other {Column}}
   EDGE:
-    EDIT_TITLE: "{name} (unfinished)"
+    EDIT_TITLE: "{from} → {to}"
     NODES_LABEL: "{layer, select, logical {Entities} other {Tables}}"
     FROM_NODE_LABEL: "From:"
     TO_NODE_LABEL: "To:"

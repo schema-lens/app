@@ -1,19 +1,19 @@
-<form class="data-model-properties" [formGroup]="propertiesForm">
-  <app-section-header [title]="('DATA_MODEL.PROPERTIES.LABEL' | translate)()" icon="tune" />
+<form class="data-model-properties" [formGroup]="propertiesForm" (ngSubmit)="submit()">
+  <app-section [title]="('DATA_MODEL.PROPERTIES.LABEL' | translate)()" icon="tune">
+    <mat-form-field class="w-100">
+      <mat-label>{{ ('DATA_MODEL.PROPERTIES.NAME_LABEL' | translate)() }}</mat-label>
+      <input matInput required formControlName="name">
+      @if (nameControl.invalid) {
+        <mat-error>{{ (nameControl.errors | formatGenericValidationErrors)() }}</mat-error>
+      }
+    </mat-form-field>
+  </app-section>
 
-  <mat-form-field class="w-100">
-    <mat-label>{{ ('DATA_MODEL.PROPERTIES.NAME_LABEL' | translate)() }}</mat-label>
-    <input matInput required formControlName="name">
-    @if (nameControl.invalid) {
-      <mat-error>{{ (nameControl.errors | formatGenericValidationErrors)() }}</mat-error>
-    }
-  </mat-form-field>
-
-  <app-section-header [title]="('DATA_MODEL.PROPERTIES.CONTEXT_SECTION_LABEL' | translate)()" icon="database" />
-
-  <mat-slide-toggle formControlName="oracleEnabled">
-    {{ ('DATA_MODEL.PROPERTIES.ORACLE_ENABLED_LABEL' | translate)() }}
-  </mat-slide-toggle>
+  <app-section [title]="('DATA_MODEL.PROPERTIES.CONTEXT_SECTION_LABEL' | translate)()" icon="database">
+    <mat-slide-toggle formControlName="oracleEnabled">
+      {{ ('DATA_MODEL.PROPERTIES.ORACLE_ENABLED_LABEL' | translate)() }}
+    </mat-slide-toggle>
+  </app-section>
 
   <app-save-delete-control
     [deleteVisible]="properties() !== null"

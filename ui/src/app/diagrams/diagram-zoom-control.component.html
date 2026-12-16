@@ -13,3 +13,11 @@
 >
   <mat-icon>zoom_in</mat-icon>
 </button>
+
+<button
+  mat-icon-button
+  [matTooltip]="('DIAGRAM.FIT_LABEL' | translate)()"
+  (click)="diagramHost().fitDiagram()"
+>
+  <mat-icon>fit_screen</mat-icon>
+</button>

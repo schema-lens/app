@@ -16,7 +16,7 @@
       </td>
     </ng-container>
 
-    <ng-container matColumnDef="name">
+    <ng-container matColumnDef="name" sticky>
       <th mat-header-cell *matHeaderCellDef>{{ ('TABLES.CONSTRAINTS.NAME_LABEL' | translate)() }}</th>
       <td mat-cell class="text-code" *matCellDef="let constraint">{{ constraint.name }}</td>
     </ng-container>

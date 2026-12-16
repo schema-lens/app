@@ -110,6 +110,7 @@ export class DataModelerComponent {
             mixedReadWrite: () => {
               this.diagramState.initDiagram(diagram);
               this.state.clearCurrentSelection();
+              afterNextRender(() => this.diagram()?.diagramHost().fitDiagram(), { injector: this.injector });
             },
           },
           { injector: this.injector },

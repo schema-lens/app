@@ -4,8 +4,8 @@
 .project-selector {
   @include mat.form-field-density(-4);
 
-  @include breakpoints.breakpoint-down(sm) {
-    width: 8rem;
+  @include breakpoints.breakpoint-down(md) {
+    width: 100%;
   }
 
   &.is-hidden {

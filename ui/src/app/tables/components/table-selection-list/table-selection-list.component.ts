@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, forwardRef, input, signal } from '@
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { MatListOption, MatSelectionList } from '@angular/material/list';
 import { TranslatePipe } from '../../../core/translate/translate.pipe';
-import { SectionHeaderComponent } from '../../../shared/components/section-header/section-header.component';
+import { SectionComponent } from '../../../shared/components/section/section.component';
 
 @Component({
   selector: 'app-table-selection-list',
@@ -13,7 +13,7 @@ import { SectionHeaderComponent } from '../../../shared/components/section-heade
     MatListOption,
     FormsModule,
     TranslatePipe,
-    SectionHeaderComponent,
+    SectionComponent,
   ],
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => TableSelectionListComponent), multi: true },

@@ -16,9 +16,10 @@
 
   &__container {
     display: flex;
-    align-items: center;
     justify-content: center;
     height: 100%;
+    overflow: auto;
+    align-items: safe center;
   }
 
   &__image {
@@ -54,9 +55,15 @@
     margin: 2rem;
     gap: 2rem;
 
-    h1 {
-      margin: 1rem 0;
+    header {
       text-align: center;
+      color: mat.get-theme-color(t.$theme, primary);
+      font: mat.get-theme-typography(t.$theme, title-medium);
+    }
+
+    h1 {
+      margin: 0.5rem 0 0;
+      color: mat.get-theme-color(t.$theme, on-surface);
     }
 
     form {
@@ -69,6 +76,7 @@
     .actions {
       display: flex;
       justify-content: end;
+      flex-wrap: wrap;
       gap: 0.5rem;
       width: 100%;
 

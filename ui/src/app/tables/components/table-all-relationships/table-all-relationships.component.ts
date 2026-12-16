@@ -31,7 +31,7 @@ export class TableAllRelationshipsComponent {
   private router = inject(Router);
   private tableService = inject(TableService);
 
-  tablesControl = new FormControl<string[]>([], [Validators.minLength(1)]);
+  tablesControl = new FormControl<string[]>([], [Validators.required]);
   tableNamesResource = rxResource({
     params: () => ({ projectId: this.projectId() }),
     stream: ({ params }) => this.tableService.getTableNames(params.projectId),

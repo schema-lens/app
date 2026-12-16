@@ -13,7 +13,7 @@ import { FormatGenericValidationErrorsPipe } from '../../../shared/pipes/format-
 import { portValidator } from '../../../core/validators/port.validator';
 import { ProjectCollaborationRole } from '../../models/project-collaboration-role.model';
 import { noStartEndWhitespaceValidator } from '../../../core/validators/no-start-end-whitespace.validator';
-import { SectionHeaderComponent } from '../../../shared/components/section-header/section-header.component';
+import { SectionComponent } from '../../../shared/components/section/section.component';
 
 @Component({
   selector: 'app-project-properties-form',
@@ -29,7 +29,7 @@ import { SectionHeaderComponent } from '../../../shared/components/section-heade
     MatSelect,
     TranslatePipe,
     FormatGenericValidationErrorsPipe,
-    SectionHeaderComponent,
+    SectionComponent,
   ],
 })
 export class ProjectPropertiesFormComponent {

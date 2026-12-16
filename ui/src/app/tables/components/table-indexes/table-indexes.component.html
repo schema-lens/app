@@ -7,7 +7,7 @@
       </td>
     </ng-container>
 
-    <ng-container matColumnDef="name">
+    <ng-container matColumnDef="name" sticky>
       <th mat-header-cell *matHeaderCellDef>{{ ('TABLES.INDEXES.NAME_LABEL' | translate)() }}</th>
       <td mat-cell class="text-code" *matCellDef="let index">{{ index.name }}</td>
     </ng-container>

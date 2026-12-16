@@ -1,3 +1,6 @@
+import { DataModelNodeSummary } from './data-model-node.model';
+import { TranslationParams } from '../../core/translate/translate.types';
+
 export interface DataModelEdge {
   edgeId: number | null;
   modelId: number;
@@ -18,4 +21,9 @@ export interface DataModelEdgeField {
   parentFieldId: number;
   name: string;
   position: number;
+}
+
+export function dataModelEdgeTitleParams(edge: DataModelEdge, nodes: DataModelNodeSummary[]): TranslationParams {
+  const nodeName = (nodeId: number) => nodes.find(node => node.nodeId === nodeId)?.name;
+  return { from: nodeName(edge.fromNodeId), to: nodeName(edge.toNodeId) };
 }

@@ -44,6 +44,10 @@ export class DataModelEditorSimpleHostComponent<O, E extends DataModelEditor> {
     const objectId = this.objectId();
     return isNaN(objectId) ? null : this.objectResolver()(objectId);
   });
+  titleParams = computed(() => {
+    const object = this.currentObject();
+    return object ? this.config().titleParamsResolver?.(object)() : undefined;
+  });
 
   editorHost = viewChild('editorHost', { read: ViewContainerRef });
   currentEditorRef: ComponentRef<E> | null = null;

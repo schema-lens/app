@@ -3,7 +3,7 @@
 @use '../utilities/breakpoints' as breakpoints;
 
 .profile {
-  .section-header:first-child {
+  .section:first-child .section__header {
     margin-top: 1.5rem;
   }
 

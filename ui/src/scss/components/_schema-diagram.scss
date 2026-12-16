@@ -156,6 +156,10 @@
     pointer-events: none;
   }
 
+  .djs-element.selected &__node__fields__wrapper {
+    box-shadow: inset 0 0 0 2px mat.get-theme-color(t.$theme, primary);
+  }
+
   &.connect-mode .djs-resizer {
     display: none;
   }

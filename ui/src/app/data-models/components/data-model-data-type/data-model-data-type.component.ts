@@ -23,7 +23,7 @@ import { DialogService } from '../../../core/dialog.service';
 import { DataModelStore } from '../../data-model.store';
 import { DataModelContextState } from '../../data-model-context.state';
 import { filter, finalize, switchMap, tap, map, startWith } from 'rxjs';
-import { SectionHeaderComponent } from '../../../shared/components/section-header/section-header.component';
+import { SectionComponent } from '../../../shared/components/section/section.component';
 import { SaveDeleteControlComponent } from '../../../shared/components/save-delete-control/save-delete-control.component';
 import { MatAutocomplete, MatOption, MatAutocompleteTrigger, MatOptgroup } from '@angular/material/autocomplete';
 import { DataModelPhysicalDataTypeService } from '../../services/data-model-physical-data-type.service';
@@ -48,7 +48,7 @@ import {
     MatFormField,
     MatLabel,
     MatError,
-    SectionHeaderComponent,
+    SectionComponent,
     SaveDeleteControlComponent,
     MatAutocomplete,
     MatOption,

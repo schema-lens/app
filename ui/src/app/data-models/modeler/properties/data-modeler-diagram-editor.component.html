@@ -1,7 +1,5 @@
 <form class="data-modeler__diagram-editor" [formGroup]="form">
-  <div>
-    <app-section-header [title]="('DATA_MODEL.MODELER.DIAGRAM.PROPERTIES_LABEL' | translate)()" icon="tune" />
-
+  <app-section [title]="('DATA_MODEL.MODELER.DIAGRAM.PROPERTIES_LABEL' | translate)()" icon="tune">
     <mat-form-field class="w-100">
       <mat-label>{{ ('DATA_MODEL.MODELER.DIAGRAM.NAME_LABEL' | translate)() }}</mat-label>
       <input matInput required formControlName="name" />
@@ -9,17 +7,17 @@
         <mat-error>{{ (form.controls.name.errors | formatGenericValidationErrors)() }}</mat-error>
       }
     </mat-form-field>
-  </div>
+  </app-section>
 
-  <div class="data-modeler__diagram-editor__danger-zone">
-    <app-section-header
-      variant="danger"
-      size="small"
-      icon="warning"
-      [title]="('DATA_MODEL.MODELER.DIAGRAM.DANGER_ZONE_LABEL' | translate)()"
-    />
+  <app-section
+    class="data-modeler__diagram-editor__danger-zone"
+    variant="danger"
+    size="small"
+    icon="warning"
+    [title]="('DATA_MODEL.MODELER.DIAGRAM.DANGER_ZONE_LABEL' | translate)()"
+  >
     <button mat-stroked-button (click)="delete()">
       {{ ('DATA_MODEL.MODELER.DIAGRAM.DELETE_LABEL' | translate)() }}
     </button>
-  </div>
+  </app-section>
 </form>

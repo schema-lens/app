@@ -7,48 +7,48 @@
   }
 
   <form class="data-model-data-type" [formGroup]="propertiesForm">
-    <app-section-header [title]="('DATA_MODEL.DATA_TYPE.PROPERTIES_LABEL' | translate)()" icon="tune" />
+    <app-section [title]="('DATA_MODEL.DATA_TYPE.PROPERTIES_LABEL' | translate)()" icon="tune">
+      <mat-form-field class="data-model-data-type__field">
+        <mat-label>{{ ('DATA_MODEL.DATA_TYPE.NAME_LABEL' | translate)() }}</mat-label>
+        <input matInput required formControlName="name" />
+        @if (nameControl.invalid) {
+          <mat-error>{{ (nameControl.errors | formatGenericValidationErrors)() }}</mat-error>
+        }
+      </mat-form-field>
 
-    <mat-form-field class="data-model-data-type__field">
-      <mat-label>{{ ('DATA_MODEL.DATA_TYPE.NAME_LABEL' | translate)() }}</mat-label>
-      <input matInput required formControlName="name" />
-      @if (nameControl.invalid) {
-        <mat-error>{{ (nameControl.errors | formatGenericValidationErrors)() }}</mat-error>
-      }
-    </mat-form-field>
-
-    <app-string-list-field
-      class="data-model-data-type__field"
-      [control]="parametersControl"
-      [label]="('DATA_MODEL.DATA_TYPE.PARAMETERS_LABEL' | translate)()"
-      [placeholder]="('DATA_MODEL.DATA_TYPE.PARAMETER_PLACEHOLDER' | translate)()" />
+      <app-string-list-field
+        class="data-model-data-type__field"
+        [control]="parametersControl"
+        [label]="('DATA_MODEL.DATA_TYPE.PARAMETERS_LABEL' | translate)()"
+        [placeholder]="('DATA_MODEL.DATA_TYPE.PARAMETER_PLACEHOLDER' | translate)()" />
+    </app-section>
 
     @if (contextState.dbSystem()) {
-      <app-section-header [title]="('DATA_MODEL.DATA_TYPE.MAPPING_LABEL' | translate)()" icon="swap_horiz" />
-
-      <div class="data-model-data-type__mapping-row">
-        <mat-form-field class="data-model-data-type__mapping-field">
-          <mat-label>{{ ('DATA_MODEL.DATA_TYPE.PHYSICAL_DATA_TYPE_LABEL' | translate)() }}</mat-label>
-          <input matInput formControlName="physicalDataType" [matAutocomplete]="physicalDataTypeAuto" />
-          <mat-autocomplete #physicalDataTypeAuto="matAutocomplete">
-            @for (category of filteredPhysicalDataTypes(); track category.labelKey) {
-              <mat-optgroup [label]="(category.labelKey | translate)()">
-                @for (type of category.types; track type) {
-                  <mat-option [value]="type">{{ type }}</mat-option>
-                }
-              </mat-optgroup>
+      <app-section [title]="('DATA_MODEL.DATA_TYPE.MAPPING_LABEL' | translate)()" icon="swap_horiz">
+        <div class="data-model-data-type__mapping-row">
+          <mat-form-field class="data-model-data-type__mapping-field">
+            <mat-label>{{ ('DATA_MODEL.DATA_TYPE.PHYSICAL_DATA_TYPE_LABEL' | translate)() }}</mat-label>
+            <input matInput formControlName="physicalDataType" [matAutocomplete]="physicalDataTypeAuto" />
+            <mat-autocomplete #physicalDataTypeAuto="matAutocomplete">
+              @for (category of filteredPhysicalDataTypes(); track category.labelKey) {
+                <mat-optgroup [label]="(category.labelKey | translate)()">
+                  @for (type of category.types; track type) {
+                    <mat-option [value]="type">{{ type }}</mat-option>
+                  }
+                </mat-optgroup>
+              }
+            </mat-autocomplete>
+            @if (physicalDataTypeControl.invalid) {
+              <mat-error>{{ (physicalDataTypeControl.errors | formatGenericValidationErrors)() }}</mat-error>
             }
-          </mat-autocomplete>
-          @if (physicalDataTypeControl.invalid) {
-            <mat-error>{{ (physicalDataTypeControl.errors | formatGenericValidationErrors)() }}</mat-error>
-          }
-        </mat-form-field>
+          </mat-form-field>
 
-        <mat-form-field class="data-model-data-type__mapping-field">
-          <mat-label>{{ ('DATA_MODEL.DATA_TYPE.CHECK_CONSTRAINT_LABEL' | translate)() }}</mat-label>
-          <textarea matInput formControlName="checkConstraint" rows="1"></textarea>
-        </mat-form-field>
-      </div>
+          <mat-form-field class="data-model-data-type__mapping-field">
+            <mat-label>{{ ('DATA_MODEL.DATA_TYPE.CHECK_CONSTRAINT_LABEL' | translate)() }}</mat-label>
+            <textarea matInput formControlName="checkConstraint" rows="1"></textarea>
+          </mat-form-field>
+        </div>
+      </app-section>
     }
 
     <app-save-delete-control

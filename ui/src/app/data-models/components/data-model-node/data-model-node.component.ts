@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { DataModelEditorSimpleHostComponent } from '../data-model-editor/data-model-editor-simple-host.component';
 import { DataModelNodeEditorComponent } from '../data-model-node-editor/data-model-node-editor.component';
 import { DataModelNode } from '../../models/data-model-node.model';
@@ -23,7 +23,7 @@ export class DataModelNodeComponent {
     objectInputPropertyKey: 'node',
     objectResolver: (id: number): DataModelNode | null => this.store.nodes().find(n => n.nodeId === id) ?? null,
     titleKey: 'DATA_MODEL.NODE.EDIT_TITLE',
-    titleParamsResolver: (node: DataModelNode) => ({ name: node.name }),
+    titleParamsResolver: (node: DataModelNode) => signal({ name: node.name }),
     deleteConfirmationOpener: () => this.dialogService.openDeleteNodeConfirmationDialog(),
     objectDeleter: (id: number) => this.store.deleteNode(id),
   };

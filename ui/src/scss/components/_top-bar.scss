@@ -30,11 +30,54 @@
     }
   }
 
-  &__menu a {
-    margin-left: .8rem;
-    text-decoration: none;
-    color: mat.get-theme-color(t.$theme, inverse-surface);
-    font-size: 1rem;
+  &__menu {
+    display: flex;
+    gap: 0.25rem;
+    margin-left: 1rem;
+
+    a {
+      padding: 0.625rem 1rem;
+      border-radius: 2rem;
+      text-decoration: none;
+      color: mat.get-theme-color(t.$theme, on-surface-variant);
+      font: mat.get-theme-typography(t.$theme, label-large);
+
+      &:hover {
+        background: mat.get-theme-color(t.$theme, surface-container-highest);
+      }
+
+      &[aria-current] {
+        background: mat.get-theme-color(t.$theme, secondary-container);
+        color: mat.get-theme-color(t.$theme, on-secondary-container);
+      }
+    }
+  }
+
+  @include breakpoints.breakpoint-up(lg) {
+    button.top-bar__destinations {
+      display: none;
+    }
+  }
+
+  @include breakpoints.breakpoint-down(lg) {
+    &__menu {
+      display: none;
+    }
+  }
+
+  @include breakpoints.breakpoint-down(md) {
+    gap: 0.25rem;
+
+    &:has(.project-selector:not(.is-hidden)) {
+      flex-wrap: wrap;
+      height: calc(var(--mat-toolbar-mobile-height) + 3.5rem);
+
+      app-project-selector {
+        order: 1;
+        width: 100%;
+        padding: 0 0.5rem 0.5rem;
+      }
+    }
   }
 
   &__separator {

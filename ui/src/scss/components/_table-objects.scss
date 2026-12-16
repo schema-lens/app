@@ -1,5 +1,6 @@
 @use '@angular/material' as mat;
 @use '../theme' as t;
+@use '../utilities/breakpoints' as breakpoints;
 
 .table-objects {
   > tbody {
@@ -45,6 +46,28 @@
 
       &.is-expanded {
         display: table-row;
+      }
+    }
+  }
+
+  .app-content & {
+    > tbody > .is-expanded:has(> .mat-column-expand) {
+      background-color: mat.get-theme-color(t.$theme, secondary-container);
+
+      &:hover {
+        background-color: color-mix(in srgb, mat.get-theme-color(t.$theme, primary) 8%, mat.get-theme-color(t.$theme, secondary-container));
+      }
+    }
+
+    @include breakpoints.breakpoint-down(md) {
+      > :is(thead, tbody) > tr > :is(th, td) {
+        padding-inline: 0.5rem;
+
+        &.mat-mdc-table-sticky {
+          min-width: 8rem;
+          max-width: 45vw;
+          overflow-wrap: break-word;
+        }
       }
     }
   }

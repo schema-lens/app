@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { DataModelEditorSimpleHostComponent } from '../data-model-editor/data-model-editor-simple-host.component';
 import { DataModelEdgeEditorComponent } from '../data-model-edge-editor/data-model-edge-editor.component';
-import { DataModelEdge } from '../../models/data-model-edge.model';
+import { DataModelEdge, dataModelEdgeTitleParams } from '../../models/data-model-edge.model';
 import { DataModelStore } from '../../data-model.store';
 import { DataModelEditorSimpleHostConfig } from '../data-model-editor/data-model-editor-simple-host.config';
 import { DataModelDialogService } from '../../services/data-model-dialog.service';
@@ -23,7 +23,7 @@ export class DataModelEdgeComponent {
     objectInputPropertyKey: 'edge',
     objectResolver: (id: number): DataModelEdge | null => this.store.edges().find(e => e.edgeId === id) ?? null,
     titleKey: 'DATA_MODEL.EDGE.EDIT_TITLE',
-    titleParamsResolver: (edge: DataModelEdge) => ({ name: `#${edge.edgeId}` }),
+    titleParamsResolver: (edge: DataModelEdge) => computed(() => dataModelEdgeTitleParams(edge, this.store.nodes())),
     deleteConfirmationOpener: () => this.dialogService.openDeleteEdgeConfirmationDialog(),
     objectDeleter: (id: number) => this.store.deleteEdge(id),
   };

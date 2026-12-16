@@ -20,7 +20,13 @@ export class DiagramZoomControlComponent {
 
   changeZoomLevel(direction: -1 | 1): void {
     const diagramHost = this.diagramHost();
-    const newZoomLevel = diagramHost.getZoomLevel() + direction * ZOOM_LEVEL_STEP;
+    const currentZoom = diagramHost.getZoomLevel();
+
+    if (direction === -1 && currentZoom <= MIN_ZOOM_LEVEL) {
+      return;
+    }
+
+    const newZoomLevel = currentZoom + direction * ZOOM_LEVEL_STEP;
     diagramHost.setZoomLevel(this.clampZoomLevel(newZoomLevel));
   }
 

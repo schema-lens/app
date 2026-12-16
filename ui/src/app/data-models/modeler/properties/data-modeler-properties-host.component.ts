@@ -47,6 +47,7 @@ export class DataModelerPropertiesHostComponent {
   private editorKind = computed(() => this.state.currentSelection()?.type ?? 'diagram');
   private editor = signal<ResolvedEditor>({ ref: null, titleKey: 'DATA_MODEL.MODELER.PROPERTIES.DIAGRAM_TITLE' });
   titleKey = computed(() => this.editor().titleKey);
+  titleParams = computed(() => this.editor().titleParams?.());
   formInvalid = signal<boolean>(false);
 
   constructor() {

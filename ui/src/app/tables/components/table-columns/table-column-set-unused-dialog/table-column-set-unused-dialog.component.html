@@ -39,20 +39,21 @@
       </form>
 
       <div class="table-modifying-dialog__preview">
-        <app-section-header size="small" icon="code" [level]="3" [title]="('TABLES.COLUMNS.SET_UNUSED.DIALOG.PREVIEW' | translate)()" />
-        @defer (on immediate) {
-          @if (previewSqlDebounce() || previewSqlResource.isLoading()) {
+        <app-section size="small" icon="code" [level]="3" [title]="('TABLES.COLUMNS.SET_UNUSED.DIALOG.PREVIEW' | translate)()">
+          @defer (on immediate) {
+            @if (previewSqlDebounce() || previewSqlResource.isLoading()) {
+              <app-progress-spinner [center]="true" size="small" />
+            } @else if (previewSqlResource.error()) {
+              <app-alert type="error">{{ ('TABLES.COLUMNS.SET_UNUSED.DIALOG.PREVIEW_GENERATE_ERROR' | translate)() }}</app-alert>
+            } @else {
+              <app-code-editor [ngModel]="previewSqlResource.value()" />
+            }
+          } @loading {
             <app-progress-spinner [center]="true" size="small" />
-          } @else if (previewSqlResource.error()) {
-            <app-alert type="error">{{ ('TABLES.COLUMNS.SET_UNUSED.DIALOG.PREVIEW_GENERATE_ERROR' | translate)() }}</app-alert>
-          } @else {
-            <app-code-editor [ngModel]="previewSqlResource.value()" />
+          } @error {
+            <app-alert type="error">{{ ('TABLES.COLUMNS.SET_UNUSED.DIALOG.PREVIEW_EDITOR_LOAD_ERROR' | translate)() }}</app-alert>
           }
-        } @loading {
-          <app-progress-spinner [center]="true" size="small" />
-        } @error {
-          <app-alert type="error">{{ ('TABLES.COLUMNS.SET_UNUSED.DIALOG.PREVIEW_EDITOR_LOAD_ERROR' | translate)() }}</app-alert>
-        }
+        </app-section>
       </div>
     }
   </div>

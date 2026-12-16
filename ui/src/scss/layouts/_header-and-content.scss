@@ -3,6 +3,9 @@
 
 .layout-header-and-content {
   height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
 
   &__header {
     display: grid;
@@ -19,8 +22,12 @@
       }
     }
 
-    h2 {
+    h2,
+    h3 {
       grid-area: header;
+      margin: 1rem 0;
+      overflow-wrap: anywhere;
+      color: mat.get-theme-color(t.$theme, on-surface);
     }
 
     &__action {
@@ -28,8 +35,13 @@
     }
   }
 
+  @media (max-width: 37.5rem) {
+    &__header h2 {
+      font: mat.get-theme-typography(t.$theme, headline-small);
+    }
+  }
+
   &__content {
-    max-height: calc(100% - 5rem);
     overflow-y: auto;
   }
 

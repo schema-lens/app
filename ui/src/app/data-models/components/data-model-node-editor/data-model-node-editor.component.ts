@@ -40,7 +40,7 @@ import { MatIconButton } from '@angular/material/button';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatIcon } from '@angular/material/icon';
 import { DataModelDialogService, NODE_FIELD_ADD_BUTTON_ID } from '../../services/data-model-dialog.service';
-import { SectionHeaderComponent } from '../../../shared/components/section-header/section-header.component';
+import { SectionComponent } from '../../../shared/components/section/section.component';
 import { TranslatePipe } from '../../../core/translate/translate.pipe';
 import { DataModelEditor } from '../data-model-editor/data-model-editor.component';
 import { DataModelModification } from '../../models/data-model.model';
@@ -63,7 +63,7 @@ import { GO_TO_EDGE_HANDLER } from '../../services/data-model-go-to-edge-handler
     MatIconButton,
     MatTooltip,
     MatIcon,
-    SectionHeaderComponent,
+    SectionComponent,
     FormatGenericValidationErrorsPipe,
     TranslatePipe,
   ],

@@ -7,28 +7,28 @@
   @defer (on immediate) {
     @for (section of data.sections; track section.titleKey) {
       <section class="help-dialog__section">
-        <app-section-header [title]="(section.titleKey | translate)()" [icon]="section.icon" [level]="3" />
+        <app-section [title]="(section.titleKey | translate)()" [icon]="section.icon" [level]="3">
+          @if (section.contentKey) {
+            <app-markdown-view [text]="(section.contentKey | translate)()" />
+          }
 
-        @if (section.contentKey) {
-          <app-markdown-view [text]="(section.contentKey | translate)()" />
-        }
-
-        @if (section.shortcuts?.length) {
-          <table class="help-dialog__shortcuts">
-            <tbody>
-              @for (shortcut of section.shortcuts; track shortcut.keysKey) {
-                <tr>
-                  <th scope="row" class="help-dialog__shortcut-keys">
-                    <app-markdown-view inline [text]="(shortcut.keysKey | translate)()" />
-                  </th>
-                  <td class="help-dialog__shortcut-description">
-                    <app-markdown-view inline [text]="(shortcut.descriptionKey | translate)()" />
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        }
+          @if (section.shortcuts?.length) {
+            <table class="help-dialog__shortcuts">
+              <tbody>
+                @for (shortcut of section.shortcuts; track shortcut.keysKey) {
+                  <tr>
+                    <th scope="row" class="help-dialog__shortcut-keys">
+                      <app-markdown-view inline [text]="(shortcut.keysKey | translate)()" />
+                    </th>
+                    <td class="help-dialog__shortcut-description">
+                      <app-markdown-view inline [text]="(shortcut.descriptionKey | translate)()" />
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </app-section>
       </section>
     }
   } @loading (after 100ms; minimum 300ms) {

@@ -13,14 +13,14 @@ import { DataModelModification } from '../../models/data-model.model';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { dataModelDiagramNameValidators } from '../../validators/data-model-name.validators';
 import { TranslatePipe } from '../../../core/translate/translate.pipe';
-import { SectionHeaderComponent } from '../../../shared/components/section-header/section-header.component';
+import { SectionComponent } from '../../../shared/components/section/section.component';
 import { FormatGenericValidationErrorsPipe } from '../../../shared/pipes/format-generic-validation-errors.pipe';
 
 @Component({
   selector: 'app-data-modeler-diagram-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './data-modeler-diagram-editor.component.html',
-  imports: [ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatButton, MatError, TranslatePipe, FormatGenericValidationErrorsPipe, SectionHeaderComponent],
+  imports: [ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatButton, MatError, TranslatePipe, FormatGenericValidationErrorsPipe, SectionComponent],
 })
 export class DataModelerDiagramEditorComponent implements DataModelEditor {
   private store = inject(DataModelStore);

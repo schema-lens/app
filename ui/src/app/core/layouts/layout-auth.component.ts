@@ -14,6 +14,7 @@ import { AlertComponent } from '../../shared/components/alert/alert.component';
   ],
 })
 export class LayoutAuthComponent {
+  appTitle = input.required<string>();
   title = input.required<string>();
   loading = input<boolean>(false);
   error = input<string | null>(null);
