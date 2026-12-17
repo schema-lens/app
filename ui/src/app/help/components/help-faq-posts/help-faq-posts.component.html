@@ -1,15 +1,9 @@
 <div class="help-faq__posts">
-  <mat-accordion multi>
-    @for (faqPost of faqPosts(); track faqPost) {
-      <mat-expansion-panel class="mat-elevation-z0">
-        <mat-expansion-panel-header>
-          <mat-panel-title>{{ faqPost.title }}</mat-panel-title>
-        </mat-expansion-panel-header>
-
-        <ng-template matExpansionPanelContent>
-          <app-markdown-view [text]="faqPost.answer" />
-        </ng-template>
-      </mat-expansion-panel>
-    }
-  </mat-accordion>
+  @for (faqPost of faqPosts(); track faqPost) {
+    <div class="help-faq__post">
+      <app-section [title]="faqPost.title">
+        <app-markdown-view [text]="faqPost.answer" />
+      </app-section>
+    </div>
+  }
 </div>

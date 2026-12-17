@@ -1,12 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { FaqPost } from '../../models/faq-post.model';
-import {
-  MatAccordion,
-  MatExpansionPanel,
-  MatExpansionPanelContent,
-  MatExpansionPanelHeader,
-  MatExpansionPanelTitle,
-} from '@angular/material/expansion';
+import { SectionComponent } from '../../../shared/components/section/section.component';
 import { MarkdownViewComponent } from '../../../shared/components/markdown-view/markdown-view.component';
 
 @Component({
@@ -14,11 +8,7 @@ import { MarkdownViewComponent } from '../../../shared/components/markdown-view/
   templateUrl: './help-faq-posts.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    MatAccordion,
-    MatExpansionPanel,
-    MatExpansionPanelHeader,
-    MatExpansionPanelTitle,
-    MatExpansionPanelContent,
+    SectionComponent,
     MarkdownViewComponent,
   ],
 })

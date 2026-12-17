@@ -1,13 +1,21 @@
-<app-content-card>
-  <app-layout-header-and-content [title]="('HELP.FAQ_LABEL' | translate)()" [includeSpacing]="true">
-    @if (loading()) {
-      <app-progress-spinner [center]="true" />
-    } @else if (error()) {
-      <app-alert type="error">{{ ('GENERIC.ERROR_LABEL' | translate)() }}</app-alert>
-    } @else if (faqPosts().length > 0) {
-      <app-help-faq-posts [faqPosts]="faqPosts()" />
+<app-layout-header-and-content [title]="('HELP.FAQ_LABEL' | translate)()" [includeSpacing]="true">
+  @if (loading()) {
+    <app-progress-spinner [center]="true" />
+  } @else if (error()) {
+    <app-alert type="error">{{ ('GENERIC.ERROR_LABEL' | translate)() }}</app-alert>
+  } @else if (faqPosts().length > 0) {
+    <div class="help-faq__search">
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ ('HELP.SEARCH_LABEL' | translate)() }}</mat-label>
+        <input matInput type="search" #search [value]="query()" (input)="query.set(search.value)">
+      </mat-form-field>
+    </div>
+    @if (filteredFaqPosts().length > 0) {
+      <app-help-faq-posts [faqPosts]="filteredFaqPosts()" />
     } @else {
-      <app-alert type="info">{{ ('HELP.FAQ_EMPTY_LABEL' | translate)() }}</app-alert>
+      <app-alert class="help-faq__no-results" type="info">{{ ('HELP.SEARCH_EMPTY_LABEL' | translate)() }}</app-alert>
     }
-  </app-layout-header-and-content>
-</app-content-card>
+  } @else {
+    <app-alert type="info">{{ ('HELP.FAQ_EMPTY_LABEL' | translate)() }}</app-alert>
+  }
+</app-layout-header-and-content>

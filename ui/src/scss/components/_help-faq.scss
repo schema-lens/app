@@ -1,5 +1,42 @@
+@use '@angular/material' as mat;
+@use '../theme' as t;
+
 .help-faq {
+  &__search {
+    padding: 0.5rem 1rem 1rem 1rem;
+
+    .mat-mdc-form-field {
+      width: 100%;
+    }
+  }
+
+  &__no-results {
+    display: block;
+    margin: 0 1rem;
+  }
+
   &__posts {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
     padding: 0 1rem 1rem 1rem;
+  }
+
+  &__post {
+    padding: 1rem;
+    border-radius: 0.75rem;
+    background-color: mat.get-theme-color(t.$theme, surface-container);
+
+    .section__header {
+      margin: 0;
+    }
+
+    .markdown-view {
+      padding-top: 0.5rem;
+
+      > :last-child {
+        margin-bottom: 0;
+      }
+    }
   }
 }

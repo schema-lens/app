@@ -25,11 +25,6 @@
         "externalDependencies": ["marked-katex-extension"],
         "assets": [
           {
-            "glob": "LICENSE.txt",
-            "input": "node_modules/altcha",
-            "output": "licenses/altcha"
-          },
-          {
             "glob": "**/*",
             "input": "public"
           }
@@ -75,7 +70,10 @@
       "defaultConfiguration": "development",
       "continuous": true,
       "options": {
-        "proxyConfig": "./src/proxy-local.config.json"
+        "proxyConfig": "./src/proxy-local.config.json",
+        "prebundle": {
+          "exclude": ["material-symbols"]
+        }
       },
       "configurations": {
         "production": {

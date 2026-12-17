@@ -6,6 +6,7 @@ export default {
   coverageDirectory: './coverage/schema-lens',
   moduleNameMapper: {
     '^icu:locales$': '<rootDir>/src/translations/icu-locales.mock.ts',
+    '/LICENSE$': '<rootDir>/src/app/help/services/license-text.mock.ts',
   },
   transform: {
     '^.+\\.(ts|mjs|js|html)$': [

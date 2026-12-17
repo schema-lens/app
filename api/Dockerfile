@@ -1,7 +1,6 @@
 FROM eclipse-temurin:25.0.5.1_2-jre-alpine
 
-RUN apk --no-cache add curl tzdata \
-    && addgroup -S -g 1000 app \
+RUN addgroup -S -g 1000 app \
     && adduser -S -D -H -u 1000 -G app -s /sbin/nologin app \
     && mkdir -p /app/profile-pictures \
     && chown 1000:1000 /app/profile-pictures \
@@ -20,7 +19,7 @@ ENV STORAGE_PROFILEPICTURE_FOLDERPATH=/app/profile-pictures \
 USER 1000:1000
 
 HEALTHCHECK --interval=1m --timeout=5s --start-period=45s --retries=3 \
-    CMD curl --fail --silent --show-error --max-time 3 http://127.0.0.1:8081/actuator/health || exit 1
+    CMD ["/bin/busybox", "wget", "-q", "-T", "3", "-O", "/dev/null", "http://127.0.0.1:8081/actuator/health"]
 
 EXPOSE 8080
 STOPSIGNAL SIGTERM

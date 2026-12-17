@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
-import { ContentCardComponent } from '../../../shared/components/content-card/content-card.component';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
 import { LayoutHeaderAndContentComponent } from '../../../core/layouts/layout-header-and-content.component';
 import { TranslatePipe } from '../../../core/translate/translate.pipe';
 import { TranslateService } from '../../../core/translate/translate.service';
@@ -16,18 +17,29 @@ import { HelpFaqPostsComponent } from '../help-faq-posts/help-faq-posts.componen
   templateUrl: './help-faq.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    ContentCardComponent,
     LayoutHeaderAndContentComponent,
     TranslatePipe,
     ProgressSpinnerComponent,
     AlertComponent,
     HelpFaqPostsComponent,
+    MatFormField,
+    MatLabel,
+    MatInput,
   ],
 })
 export class HelpFaqComponent {
   loading = signal<boolean>(true);
   error = signal<boolean>(false);
   faqPosts = signal<FaqPost[]>([]);
+  query = signal<string>('');
+
+  filteredFaqPosts = computed(() => {
+    const query = this.query().trim().toLocaleLowerCase();
+
+    return this.faqPosts().filter(post =>
+      post.title.toLocaleLowerCase().includes(query) || post.answer.toLocaleLowerCase().includes(query)
+    );
+  });
 
   constructor() {
     const locale = inject(TranslateService).locale;

@@ -236,6 +236,18 @@ HELP:
   LABEL: Pomoc
   FAQ_LABEL: Najčastejšie otázky
   FAQ_EMPTY_LABEL: Momentálne nie sú dostupné žiadne často kladené otázky.
+  LICENSES_LABEL: Licencie
+  LICENSES_OWN_LABEL: Licencia Schema Lens
+  LICENSES_OWN_DESCRIPTION: Samotný Schema Lens je licencovaný pod licenciou Apache 2.0.
+  LICENSES_THIRD_PARTY_LABEL: Softvér tretích strán
+  LICENSES_THIRD_PARTY_DESCRIPTION: Schema Lens používa nasledujúci softvér tretích strán. Každý komponent je licencovaný podľa vlastných podmienok uvedených tu, nie podľa licencie Schema Lens.
+  LICENSES_UI_LABEL: Webová aplikácia
+  LICENSES_API_LABEL: Server
+  LICENSES_FORMATTER_LABEL: Formátovač SQL
+  LICENSES_UNAVAILABLE_LABEL: Zoznam licencií nie je v tomto zostavení dostupný.
+  LICENSES_TEXT_LABEL: Text licencie
+  SEARCH_LABEL: Hľadať
+  SEARCH_EMPTY_LABEL: Vyhľadávaniu nič nezodpovedá.
 
 DIAGRAM:
   FIT_LABEL: Prispôsobiť diagram zobrazeniu

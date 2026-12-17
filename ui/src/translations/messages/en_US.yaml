@@ -238,6 +238,18 @@ HELP:
   LABEL: Help
   FAQ_LABEL: Frequently Asked Questions
   FAQ_EMPTY_LABEL: There are currently no frequently asked questions available.
+  LICENSES_LABEL: Licenses
+  LICENSES_OWN_LABEL: Schema Lens license
+  LICENSES_OWN_DESCRIPTION: Schema Lens itself is licensed under the Apache License 2.0.
+  LICENSES_THIRD_PARTY_LABEL: Third-party software
+  LICENSES_THIRD_PARTY_DESCRIPTION: Schema Lens uses the following third-party software. Each component is licensed under its own terms listed here, not under the Schema Lens license.
+  LICENSES_UI_LABEL: Web application
+  LICENSES_API_LABEL: Server
+  LICENSES_FORMATTER_LABEL: SQL formatter
+  LICENSES_UNAVAILABLE_LABEL: The list of licenses is not available in this build.
+  LICENSES_TEXT_LABEL: License text
+  SEARCH_LABEL: Search
+  SEARCH_EMPTY_LABEL: Nothing matches your search.
 
 DIAGRAM:
   FIT_LABEL: Fit diagram to view
