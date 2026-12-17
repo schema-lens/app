@@ -1,0 +1,39 @@
+<app-layout-header-and-content [title]="('HELP.LICENSES_LABEL' | translate)()" [includeSpacing]="true">
+  <div class="help-licenses">
+    <app-section size="large" icon="schema" [title]="('HELP.LICENSES_OWN_LABEL' | translate)()">
+      <p class="help-licenses__description">{{ ('HELP.LICENSES_OWN_DESCRIPTION' | translate)() }}</p>
+      <ul class="help-licenses__list">
+        <li class="help-licenses__item"><app-help-license-item [dependency]="schemaLensLicense" /></li>
+      </ul>
+    </app-section>
+
+    <app-section size="large" icon="package_2" [title]="('HELP.LICENSES_THIRD_PARTY_LABEL' | translate)()">
+      <p class="help-licenses__description">{{ ('HELP.LICENSES_THIRD_PARTY_DESCRIPTION' | translate)() }}</p>
+
+      <mat-form-field class="help-licenses__search" subscriptSizing="dynamic">
+        <mat-label>{{ ('HELP.SEARCH_LABEL' | translate)() }}</mat-label>
+        <input matInput type="search" #search [value]="query()" (input)="query.set(search.value)">
+      </mat-form-field>
+
+      @for (group of groups; track group.titleKey) {
+        <app-section [title]="(group.titleKey | translate)()">
+          @if (group.dependenciesResource.isLoading()) {
+            <app-progress-spinner [center]="true" />
+          } @else if (group.dependenciesResource.error()) {
+            <app-alert type="error">{{ ('GENERIC.ERROR_LABEL' | translate)() }}</app-alert>
+          } @else if (group.dependenciesResource.value().length === 0) {
+            <app-alert type="info">{{ ('HELP.LICENSES_UNAVAILABLE_LABEL' | translate)() }}</app-alert>
+          } @else if (group.filteredDependencies().length === 0) {
+            <app-alert type="info">{{ ('HELP.SEARCH_EMPTY_LABEL' | translate)() }}</app-alert>
+          } @else {
+            <ul class="help-licenses__list">
+              @for (dependency of group.filteredDependencies(); track dependency) {
+                <li class="help-licenses__item"><app-help-license-item [dependency]="dependency" /></li>
+              }
+            </ul>
+          }
+        </app-section>
+      }
+    </app-section>
+  </div>
+</app-layout-header-and-content>

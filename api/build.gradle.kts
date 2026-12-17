@@ -1,3 +1,10 @@
+import com.github.jk1.license.filter.DependencyFilter
+import com.github.jk1.license.filter.LicenseBundleNormalizer
+import com.github.jk1.license.render.ReportRenderer
+import com.github.jk1.license.render.TextReportRenderer
+import org.cyclonedx.model.License
+import org.cyclonedx.model.LicenseChoice
+
 plugins {
     kotlin("jvm") version "2.5.0"
     kotlin("plugin.spring") version "2.5.0"
@@ -5,6 +12,8 @@ plugins {
     kotlin("plugin.allopen") version "2.5.0"
     id("org.springframework.boot") version "4.2.0"
     id("io.spring.dependency-management") version "1.1.7"
+    id("org.cyclonedx.bom") version "3.6.1"
+    id("com.github.jk1.dependency-license-report") version "3.1.6"
 }
 
 group = "dev.zemco"
@@ -70,6 +79,31 @@ allOpen {
     annotation("jakarta.persistence.Entity")
     annotation("jakarta.persistence.Embeddable")
     annotation("jakarta.persistence.MappedSuperclass")
+}
+
+licenseReport {
+    configurations = arrayOf("productionRuntimeClasspath")
+    filters = arrayOf<DependencyFilter>(LicenseBundleNormalizer())
+    renderers = arrayOf<ReportRenderer>(TextReportRenderer())
+}
+
+tasks.cyclonedxDirectBom {
+    includeConfigs = listOf("productionRuntimeClasspath")
+}
+
+tasks.cyclonedxBom {
+    licenseChoice = LicenseChoice().apply { addLicense(License().apply { id = "Apache-2.0" }) }
+}
+
+tasks.bootJar {
+    includeTools = false
+    metaInf {
+        from("../LICENSE")
+        into("third-party") {
+            from(tasks.generateLicenseReport) { exclude("*.json") }
+            from("licenses/notices")
+        }
+    }
 }
 
 tasks.withType<Test> {

@@ -1,0 +1,63 @@
+@use '@angular/material' as mat;
+@use '../theme' as t;
+
+.help-licenses {
+  padding: 0 1rem 1rem 1rem;
+
+  &__description {
+    margin: 0 0 1rem 0;
+  }
+
+  &__search {
+    width: 100%;
+  }
+
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid mat.get-theme-color(t.$theme, outline-variant);
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+  }
+
+  &__name {
+    overflow-wrap: anywhere;
+    font: mat.get-theme-typography(t.$theme, title-small);
+  }
+
+  &__version {
+    margin-left: 0.5rem;
+    white-space: nowrap;
+    color: mat.get-theme-color(t.$theme, on-surface-variant);
+  }
+
+  &__license:not(:last-child)::after {
+    content: ', ';
+  }
+
+  details {
+    margin-top: 0.25rem;
+  }
+
+  summary {
+    cursor: pointer;
+    font: mat.get-theme-typography(t.$theme, body-medium);
+    color: mat.get-theme-color(t.$theme, on-surface-variant);
+  }
+
+  &__text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 0.75rem;
+  }
+}

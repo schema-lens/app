@@ -212,10 +212,21 @@ export const appRoutes: Route[] = [
       },
     ],
   },
-  { path: 'help', redirectTo: 'help/faq' },
   {
-    path: 'help/faq',
-    loadComponent: () => import('./help/components/help-faq/help-faq.component').then(c => c.HelpFaqComponent),
+    path: 'help',
+    loadComponent: () => import('./help/help.component').then(c => c.HelpComponent),
+    children: [
+      { path: '', redirectTo: 'faq', pathMatch: 'full' },
+      {
+        path: 'faq',
+        loadComponent: () => import('./help/components/help-faq/help-faq.component').then(c => c.HelpFaqComponent),
+      },
+      {
+        path: 'licenses',
+        loadComponent: () =>
+          import('./help/components/help-licenses/help-licenses.component').then(c => c.HelpLicensesComponent),
+      },
+    ],
   },
   {
     path: 'admin',

@@ -1,0 +1,30 @@
+@let item = dependency();
+
+<div class="help-licenses__row">
+  <span class="help-licenses__name">
+    {{ item.name }}
+    @if (item.version) {
+      <span class="help-licenses__version">{{ item.version }}</span>
+    }
+  </span>
+  <span>
+    @for (license of item.licenses; track $index) {
+      <span class="help-licenses__license">
+        @if (license.url) {
+          <a [href]="license.url" target="_blank" rel="noopener noreferrer">{{ license.name }}</a>
+        } @else {
+          <span>{{ license.name }}</span>
+        }
+      </span>
+    }
+  </span>
+</div>
+
+@if (item.text) {
+  <details>
+    <summary #textToggle>{{ ('HELP.LICENSES_TEXT_LABEL' | translate)() }}</summary>
+    @defer (on interaction(textToggle)) {
+      <pre class="help-licenses__text text-code">{{ item.text }}</pre>
+    }
+  </details>
+}

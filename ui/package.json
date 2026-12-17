@@ -1,7 +1,7 @@
 {
   "name": "@schema-lens/source",
   "version": "0.0.0",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "scripts": {
     "start": "nx serve",
     "start:proxy-dev": "nx serve --proxy-config=./src/proxy-dev.config.json",
@@ -59,7 +59,7 @@
     "@nx/js": "24.1.1",
     "@nx/web": "24.1.1",
     "@nx/workspace": "24.1.1",
-    "@schema-lens/esbuild-material-symbols": "github:schema-lens/esbuild-material-symbols#semver:1.0.0",
+    "@schema-lens/esbuild-material-symbols": "github:schema-lens/esbuild-material-symbols#semver:1.0.1",
     "@schematics/angular": "~22.3.0",
     "@swc-node/register": "1.12.1",
     "@swc/core": "1.16.30",

@@ -45,6 +45,7 @@ class SecurityConfiguration {
                 authorize(POST, "/user/login", permitAll)
                 authorize(POST, "/user/login/refresh", permitAll)
                 authorize(GET, "/help/faq/*", permitAll)
+                authorize(GET, "/help/license/*", permitAll)
                 authorize(GET, "/settings/public", permitAll)
                 authorize(GET, "/captcha", permitAll)
                 authorize("/admin/**", hasAuthority(Role.ADMIN.toString()))
