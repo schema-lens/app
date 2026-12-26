@@ -61,7 +61,7 @@ export class TopBarComponent {
 
   authService = inject(AuthService);
   sidebarState = inject(SidebarStateService);
-  homeLink = computed(() => this.authService.isAuthenticated() ? ['/project'] : ['/login']);
+  homeLink = computed(() => this.authService.isAuthenticated() ? ['/project'] : ['/']);
 
   toggleSidebar(): void {
     if (this.sidebarState.isOpen()) {

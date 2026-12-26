@@ -23,6 +23,7 @@ export class SystemSettingsService {
 
   readonly registrationEnabled = computed(() => this.settings().registrationEnabled);
   readonly registrationEnabled$ = this.settingsSubject.pipe(map(settings => settings.registrationEnabled));
+  readonly landingPageEnabled$ = this.settingsSubject.pipe(map(settings => settings.landingPageEnabled));
 
   loadPublicSettings(): Observable<PublicSystemSettings> {
     return this.systemSettingsHttpClient.getPublicSettings().pipe(

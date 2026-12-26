@@ -3,9 +3,16 @@ import { authGuard } from './core/guards/auth.guard';
 import { homeGuard } from './core/guards/home.guard';
 import { hasAdminRoleGuard } from './core/guards/has-role.guard';
 import { registrationEnabledGuard } from './core/guards/registration-enabled.guard';
+import { landingPageGuard } from './core/guards/landing-page.guard';
 import { dataModelerUnsavedGuard } from './data-models/modeler/data-modeler-unsaved.guard';
 
 export const appRoutes: Route[] = [
+  {
+    path: '',
+    pathMatch: 'full',
+    loadComponent: () => import('./landing/landing.component').then(c => c.LandingComponent),
+    canMatch: [landingPageGuard],
+  },
   { path: '', redirectTo: 'project', pathMatch: 'full' },
   { path: '404', loadComponent: () => import('./error-404.component').then(c => c.Error404Component) },
   {
