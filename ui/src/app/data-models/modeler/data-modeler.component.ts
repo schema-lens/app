@@ -141,6 +141,8 @@ export class DataModelerComponent {
       isMandatory: false,
       isIdentifying: false,
       comment: null,
+      foreignKeyName: null,
+      uniqueName: null,
       fields: [],
     };
 

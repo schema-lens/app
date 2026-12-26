@@ -321,10 +321,18 @@ export class DataModelNodeEditorComponent implements DataModelEditor {
       }
     }
 
-    const nodeId = this.node().nodeId ?? -1;
+    const { nodeId, primaryKeyName } = this.node();
     this.saving = true;
 
-    return this.store.updateNodeDefinition({ nodeId, name, comment, fields, edgeFields, unifiedFields }).pipe(
+    return this.store.updateNodeDefinition({
+      nodeId: nodeId ?? -1,
+      name,
+      comment,
+      primaryKeyName,
+      fields,
+      edgeFields,
+      unifiedFields,
+    }).pipe(
       tap(() => {
         this.propertiesModified = false;
         this.fieldDraft.update(draft => ({ ...draft, modified: false }));

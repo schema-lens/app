@@ -1,5 +1,6 @@
 package dev.zemco.schemalens.modeling.nodes
 
+import dev.zemco.schemalens.modeling.constraints.DATA_MODEL_CONSTRAINT_NAME_MAX_LENGTH
 import dev.zemco.schemalens.modeling.models.DATA_MODEL_COMMENT_MAX_LENGTH
 import dev.zemco.schemalens.modeling.fields.DataModelEdgeFieldEditDto
 import dev.zemco.schemalens.modeling.fields.DataModelFieldDto
@@ -16,6 +17,7 @@ data class DataModelNodeDto(
     val nodeId: Long,
     val name: String,
     val comment: String?,
+    val primaryKeyName: String?,
     val fields: List<DataModelFieldDto>,
     val unifiedFields: List<DataModelUnifiedFieldDto>,
 ) {
@@ -25,6 +27,7 @@ data class DataModelNodeDto(
                 nodeId = node.id!!,
                 name = node.name,
                 comment = node.comment,
+                primaryKeyName = node.primaryKeyName,
                 fields = node.nodeFields
                     .sortedBy { it.position }
                     .map { DataModelFieldDto.from(it) },
@@ -40,6 +43,8 @@ data class DataModelNodeDefinitionInputDto(
     val name: String,
     @field:Size(max = DATA_MODEL_COMMENT_MAX_LENGTH, groups = [OnCreate::class, OnUpdate::class])
     val comment: String? = null,
+    @field:Size(max = DATA_MODEL_CONSTRAINT_NAME_MAX_LENGTH, groups = [OnCreate::class, OnUpdate::class])
+    val primaryKeyName: String? = null,
     @field:Valid
     val fields: List<DataModelFieldInputDto>,
     @field:Size(max = 0, groups = [OnCreate::class])

@@ -5,6 +5,7 @@ export interface DataModelNodeSummary {
 
 export interface DataModelNode extends DataModelNodeSummary {
   comment: string | null;
+  primaryKeyName: string | null;
   fields: DataModelField[];
   unifiedFields: DataModelUnifiedField[];
 }
@@ -39,6 +40,7 @@ export interface DataModelUnifiedField extends DataModelUnifiedFieldInput {
 
 export interface DataModelNodeDefinitionUpdate extends DataModelNodeSummary {
   comment: string | null;
+  primaryKeyName: string | null;
   fields: DataModelField[];
   edgeFields?: DataModelEdgeFieldEdit[];
   unifiedFields?: DataModelUnifiedFieldInput[];

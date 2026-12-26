@@ -78,7 +78,9 @@ export class DataModelStore {
 
   updateProperties(dataModel: DataModel): Observable<DataModel> {
     return this.dataModelService.updateDataModel(dataModel).pipe(
-      tap(updated => this._model.update(m => m && this.dataModelId === updated.id ? { ...m, enabledContexts: updated.enabledContexts } : m)),
+      tap(({ id, enabledContexts, constraintNamePatterns }) =>
+        this._model.update(m => m && this.dataModelId === id ? { ...m, enabledContexts, constraintNamePatterns } : m),
+      ),
     );
   }
 

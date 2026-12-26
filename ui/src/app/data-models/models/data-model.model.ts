@@ -23,6 +23,7 @@ export interface DataModelEnabledContexts {
 
 export interface DataModelDetails {
   enabledContexts: DataModelEnabledContexts;
+  constraintNamePatterns: DataModelConstraintNamePatterns;
   dataTypes: DataModelDataType[];
   nodes: DataModelNode[];
   edges: DataModelEdge[];

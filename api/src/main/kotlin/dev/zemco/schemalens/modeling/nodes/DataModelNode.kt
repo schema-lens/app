@@ -39,6 +39,9 @@ class DataModelNode(
     @Column(name = "comment_text", length = 4000)
     var comment: String? = null,
 
+    @Column(name = "primary_key_name", length = 128)
+    var primaryKeyName: String? = null,
+
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "node", orphanRemoval = true, cascade = [CascadeType.ALL])
     @OnDelete(action = OnDeleteAction.CASCADE)
     var nodeFields: MutableSet<DataModelNodeField> = mutableSetOf(),

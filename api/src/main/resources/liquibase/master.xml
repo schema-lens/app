@@ -2101,4 +2101,25 @@
       </column>
     </addColumn>
   </changeSet>
+
+  <changeSet id="2026-12-26T2200-data-model-node-primary-key-name"
+             author="Erik Zemčík (zemcik.erik@gmail.com)">
+    <addColumn tableName="data_model_node">
+      <column name="primary_key_name" type="VARCHAR(128)" />
+    </addColumn>
+  </changeSet>
+
+  <changeSet id="2026-12-26T2201-data-model-edge-foreign-key-name"
+             author="Erik Zemčík (zemcik.erik@gmail.com)">
+    <addColumn tableName="data_model_edge">
+      <column name="foreign_key_name" type="VARCHAR(128)" />
+    </addColumn>
+  </changeSet>
+
+  <changeSet id="2026-12-26T2202-data-model-edge-unique-name"
+             author="Erik Zemčík (zemcik.erik@gmail.com)">
+    <addColumn tableName="data_model_edge">
+      <column name="unique_name" type="VARCHAR(128)" />
+    </addColumn>
+  </changeSet>
 </databaseChangeLog>

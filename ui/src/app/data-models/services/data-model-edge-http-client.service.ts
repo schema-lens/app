@@ -28,6 +28,8 @@ export class DataModelEdgeHttpClientService {
       isMandatory: edge.isMandatory,
       isIdentifying: edge.isIdentifying,
       comment: edge.comment,
+      foreignKeyName: edge.foreignKeyName,
+      uniqueName: edge.uniqueName,
       fields: edge.fields,
     });
   }

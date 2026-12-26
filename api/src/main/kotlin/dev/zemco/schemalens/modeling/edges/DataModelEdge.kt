@@ -56,6 +56,12 @@ class DataModelEdge(
     @Column(name = "comment_text", length = 4000)
     var comment: String? = null,
 
+    @Column(name = "foreign_key_name", length = 128)
+    var foreignKeyName: String? = null,
+
+    @Column(name = "unique_name", length = 128)
+    var uniqueName: String? = null,
+
     @OneToMany(
         mappedBy = "edge",
         cascade = [CascadeType.ALL],

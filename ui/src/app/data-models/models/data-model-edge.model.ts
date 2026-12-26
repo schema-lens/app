@@ -10,6 +10,8 @@ export interface DataModelEdge {
   isMandatory: boolean;
   isIdentifying: boolean;
   comment: string | null;
+  foreignKeyName: string | null;
+  uniqueName: string | null;
   fields: DataModelEdgeField[];
 }
 

@@ -1,5 +1,6 @@
 package dev.zemco.schemalens.modeling.nodes
 
+import dev.zemco.schemalens.modeling.constraints.normalizedConstraintName
 import dev.zemco.schemalens.modeling.diagrams.removeEdgesFromLoadedDiagrams
 import dev.zemco.schemalens.modeling.diagrams.removeNodesFromLoadedDiagrams
 import dev.zemco.schemalens.modeling.edges.DataModelEdge
@@ -58,6 +59,7 @@ class DataModelNodeServiceImpl(
                 model = model,
                 name = normalizedName,
                 comment = dto.comment.normalizedComment(),
+                primaryKeyName = dto.primaryKeyName.normalizedConstraintName(),
             )
         )
         model.nodes.add(node)
@@ -96,6 +98,7 @@ class DataModelNodeServiceImpl(
 
         node.name = normalizedName
         node.comment = dto.comment.normalizedComment()
+        node.primaryKeyName = dto.primaryKeyName.normalizedConstraintName()
 
         val primaryKeyChange = if (previousParents.values.toSet() != currentParents.values.toSet()) {
             PrimaryKeyChange.STRUCTURAL

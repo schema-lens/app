@@ -54,6 +54,7 @@ data class DataModelInputDto(
 
 data class DataModelDetailsDto(
     val enabledContexts: DataModelEnabledContextsDto,
+    val constraintNamePatterns: DataModelConstraintNamePatternsDto,
     val dataTypes: List<DataModelDataTypeDto>,
     val nodes: List<DataModelNodeDto>,
     val edges: List<DataModelEdgeDto>,
@@ -63,6 +64,7 @@ data class DataModelDetailsDto(
         fun from(model: DataModel): DataModelDetailsDto =
             DataModelDetailsDto(
                 enabledContexts = DataModelEnabledContextsDto.from(model.enabledContexts),
+                constraintNamePatterns = DataModelConstraintNamePatternsDto.from(model.constraintNamePatterns),
                 dataTypes = model.dataTypes
                     .sortedBy { it.name }
                     .map { DataModelDataTypeDto.from(it) },
