@@ -1,5 +1,6 @@
 ﻿import { computed, inject, Injectable } from '@angular/core';
 import { DataModelStore } from '../data-model.store';
+import { DataModelEdge } from '../models/data-model-edge.model';
 import { DataModelNode, DataModelUnifiedField, DataModelUnifiedFieldInput } from '../models/data-model-node.model';
 import { DirectResolvedField, EdgeResolvedField, ResolvedField, UnifiedResolvedField } from '../models/resolved-field.model';
 
@@ -12,9 +13,9 @@ export class DataModelNodeFieldResolver {
     return new Map(fields.map(field => [field.fieldId, field]));
   });
 
-  resolveFields(node: DataModelNode): ResolvedField[] {
+  resolveFields(node: DataModelNode, edges: DataModelEdge[] = this.store.edges()): ResolvedField[] {
     const directFields = node.fields.map<DirectResolvedField>(field => ({ source: 'direct', field }));
-    const edgeFields = this.resolveEdgeFields(node.nodeId);
+    const edgeFields = this.resolveEdgeFields(node.nodeId, edges);
     const unifiedFields = this.resolveUnifiedFields(node.unifiedFields, edgeFields);
 
     const groupedMembers = new Set(unifiedFields.flatMap(row => row.members));
@@ -23,11 +24,11 @@ export class DataModelNodeFieldResolver {
     return [...directFields, ...standaloneEdgeFields, ...unifiedFields].sort(this.compareFields);
   }
 
-  private resolveEdgeFields(nodeId: number | null): EdgeResolvedField[] {
+  private resolveEdgeFields(nodeId: number | null, edges: DataModelEdge[]): EdgeResolvedField[] {
     const sourceFieldsById = this.sourceFieldsById();
     const rows: EdgeResolvedField[] = [];
 
-    for (const edge of this.store.edges()) {
+    for (const edge of edges) {
       if (edge.toNodeId !== nodeId) {
         continue;
       }

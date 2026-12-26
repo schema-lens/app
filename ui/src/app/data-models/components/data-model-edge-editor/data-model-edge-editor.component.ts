@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { DataModelEditor } from '../data-model-editor/data-model-editor.component';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Observable, tap } from 'rxjs';
+import { map, Observable, tap } from 'rxjs';
 import { DataModelModification } from '../../models/data-model.model';
+import { otherConstraintNames } from '../../models/data-model-constraint.model';
 import { DataModelEdge, DataModelEdgeType } from '../../models/data-model-edge.model';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { MatError, MatFormField, MatInput, MatLabel } from '@angular/material/input';
@@ -15,17 +16,19 @@ import { deepEqual } from 'fast-equals';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { DataModelStore } from '../../data-model.store';
 import { DataModelEdgeCycleService } from '../../services/data-model-edge-cycle.service';
+import { DataModelNodeConstraintResolver } from '../../services/data-model-node-constraint.resolver';
 import { SectionComponent } from '../../../shared/components/section/section.component';
 import { TranslatePipe } from '../../../core/translate/translate.pipe';
 import { GO_TO_NODE_HANDLER } from '../../services/data-model-go-to-node-handler.service';
 import { dataModelCommentValidators } from '../../validators/data-model-comment.validators';
+import { dataModelConstraintNameValidators } from '../../validators/data-model-name.validators';
 import { FormatGenericValidationErrorsPipe } from '../../../shared/pipes/format-generic-validation-errors.pipe';
 
 function setControlEnabled(control: AbstractControl, enabled: boolean): void {
   if (enabled) {
-    control.enable({ emitEvent: false });
+    control.enable({ onlySelf: true, emitEvent: false });
   } else {
-    control.disable({ emitEvent: false });
+    control.disable({ onlySelf: true, emitEvent: false });
   }
 }
 
@@ -58,25 +61,27 @@ export class DataModelEdgeEditorComponent implements DataModelEditor {
   private fb = inject(FormBuilder);
   private cycleService = inject(DataModelEdgeCycleService);
   private goToNodeHandler = inject(GO_TO_NODE_HANDLER);
+  private constraintResolver = inject(DataModelNodeConstraintResolver);
 
   readonly form = this.fb.nonNullable.group({
     type: this.fb.nonNullable.control<DataModelEdgeType>('1:N', [Validators.required]),
     isMandatory: this.fb.nonNullable.control<boolean>(false),
     isIdentifying: this.fb.nonNullable.control<boolean>(false),
     comment: this.fb.nonNullable.control('', dataModelCommentValidators()),
+    foreignKeyName: this.fb.nonNullable.control(''),
+    uniqueName: this.fb.nonNullable.control(''),
   });
 
-  edgeModified = false;
-
   private persistedProperties = computed(() => {
-    const { modelId, edgeId, type, isMandatory, isIdentifying, comment } = this.edge();
-    return { modelId, edgeId, type, isMandatory, isIdentifying, comment };
+    const { modelId, edgeId, type, isMandatory, isIdentifying, comment, foreignKeyName, uniqueName } = this.edge();
+    return { modelId, edgeId, type, isMandatory, isIdentifying, comment, foreignKeyName, uniqueName };
   }, { equal: deepEqual });
 
   private fromNodeId = computed(() => this.edge().fromNodeId);
   private toNodeId = computed(() => this.edge().toNodeId);
   fromNodeName = computed(() => this.store.nodes().find(n => n.nodeId === this.fromNodeId())?.name ?? '');
-  toNodeName = computed(() => this.store.nodes().find(n => n.nodeId === this.toNodeId())?.name ?? '');
+  private toNode = computed(() => this.store.nodes().find(n => n.nodeId === this.toNodeId()));
+  toNodeName = computed(() => this.toNode()?.name ?? '');
   isSelfRelationship = computed(() => this.fromNodeId() === this.toNodeId());
 
   private isIdentifyingValue = toSignal(this.form.controls.isIdentifying.valueChanges, {
@@ -92,12 +97,40 @@ export class DataModelEdgeEditorComponent implements DataModelEditor {
   cannotEnableIdentifying = computed(() => !this.isIdentifyingValue() && this.identifyingWouldCycle());
   private disabled = signal<boolean>(false);
 
+  private formValue = toSignal(this.form.valueChanges.pipe(map(() => this.getFormValue())), {
+    initialValue: this.getFormValue(),
+  });
+
+  private constraintProperties = computed(() => {
+    const { type, isMandatory, isIdentifying, foreignKeyName, uniqueName } = this.formValue();
+    return { type, isMandatory, isIdentifying, foreignKeyName, uniqueName };
+  }, { equal: deepEqual });
+
+  private toNodeConstraints = computed(() => {
+    const node = this.toNode();
+    if (!node) {
+      return [];
+    }
+
+    const { edgeId } = this.edge();
+    const edges = this.store.edges().map(edge => edge.edgeId === edgeId ? { ...edge, ...this.constraintProperties() } : edge);
+    return this.constraintResolver.resolveImplicitConstraints(node, edges);
+  });
+
+  constraintsExpanded = signal<boolean>(false);
+  constraints = computed(() => this.toNodeConstraints().filter(constraint => 'edgeId' in constraint && constraint.edgeId === this.edge().edgeId));
+
   constructor() {
     effect(() => {
-      const { type, isMandatory, isIdentifying, comment } = this.persistedProperties();
-      this.form.reset({ type, isMandatory, isIdentifying, comment: comment ?? '' });
-
-      this.edgeModified = false;
+      const { type, isMandatory, isIdentifying, comment, foreignKeyName, uniqueName } = this.persistedProperties();
+      this.form.reset({
+        type,
+        isMandatory,
+        isIdentifying,
+        comment: comment ?? '',
+        foreignKeyName: foreignKeyName ?? '',
+        uniqueName: uniqueName ?? '',
+      });
     });
 
     effect(() => {
@@ -108,10 +141,12 @@ export class DataModelEdgeEditorComponent implements DataModelEditor {
         return;
       }
 
-      type.enable({ emitEvent: false });
-      comment.enable({ emitEvent: false });
+      setControlEnabled(type, true);
+      setControlEnabled(comment, true);
       setControlEnabled(isIdentifying, !this.cannotEnableIdentifying());
       setControlEnabled(isMandatory, !this.isIdentifyingValue() && !this.isSelfRelationship());
+      this.updateConstraintNameControls();
+      this.form.updateValueAndValidity();
     });
 
     this.form.controls.isIdentifying.valueChanges.pipe(takeUntilDestroyed()).subscribe(isIdentifying => {
@@ -121,8 +156,6 @@ export class DataModelEdgeEditorComponent implements DataModelEditor {
         this.form.controls.isMandatory.setValue(!selfRelationship, { emitEvent: false });
       }
     });
-
-    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => (this.edgeModified = true));
   }
 
   setDisabled(disabled: boolean): void {
@@ -130,19 +163,36 @@ export class DataModelEdgeEditorComponent implements DataModelEditor {
   }
 
   save(): Observable<DataModelModification> | null {
-    if (!this.edgeModified) {
+    if (!this.form.dirty) {
       return null;
     }
 
     if (this.form.invalid) {
+      const { foreignKeyName, uniqueName } = this.form.controls;
+      this.constraintsExpanded.set(foreignKeyName.invalid || uniqueName.invalid);
       this.form.markAllAsTouched();
       return null;
     }
 
-    const { type, isMandatory, isIdentifying, comment } = this.form.getRawValue();
-    const updated: DataModelEdge = { ...this.edge(), type, isMandatory, isIdentifying, comment };
+    const updated: DataModelEdge = { ...this.edge(), ...this.getFormValue() };
+    return this.store.updateEdge(updated).pipe(tap(() => this.form.markAsPristine()));
+  }
 
-    return this.store.updateEdge(updated).pipe(tap(() => (this.edgeModified = false)));
+  private updateConstraintNameControls(): void {
+    const { foreignKeyName, uniqueName } = this.form.controls;
+
+    for (const [type, control] of [['FOREIGN_KEY', foreignKeyName], ['UNIQUE', uniqueName]] as const) {
+      const constraint = this.constraints().find(row => row.type === type);
+      const existingNames = otherConstraintNames(this.toNodeConstraints(), constraint);
+
+      control.setValidators(dataModelConstraintNameValidators(existingNames));
+      setControlEnabled(control, constraint !== undefined);
+    }
+  }
+
+  private getFormValue() {
+    const { foreignKeyName, uniqueName, ...value } = this.form.getRawValue();
+    return { ...value, foreignKeyName: foreignKeyName || null, uniqueName: uniqueName || null };
   }
 
   goToNode(nodeId: number): void {

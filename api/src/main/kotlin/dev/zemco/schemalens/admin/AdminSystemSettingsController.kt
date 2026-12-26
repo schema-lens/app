@@ -20,16 +20,15 @@ class AdminSystemSettingsController(
 
     @PutMapping
     fun updateSettings(@RequestBody @Valid settingsDto: AdminSystemSettingsDto): AdminSystemSettingsDto {
-        val settings = SystemSettings(
-            registrationEnabled = settingsDto.registrationEnabled,
-            registrationCaptchaEnabled = settingsDto.registrationCaptchaEnabled,
-            landingPageEnabled = settingsDto.landingPageEnabled,
-            hostValidation = settingsDto.hostValidation,
-            ipVersion = settingsDto.ipVersion,
-            maxProjectsPerUser = settingsDto.maxProjectsPerUser,
-            maxModelsPerUser = settingsDto.maxModelsPerUser,
-            constraintNamePatterns = systemSettingsService.getSettings().constraintNamePatterns,
-        )
+        val settings = systemSettingsService.getSettings().apply {
+            registrationEnabled = settingsDto.registrationEnabled
+            registrationCaptchaEnabled = settingsDto.registrationCaptchaEnabled
+            landingPageEnabled = settingsDto.landingPageEnabled
+            hostValidation = settingsDto.hostValidation
+            ipVersion = settingsDto.ipVersion
+            maxProjectsPerUser = settingsDto.maxProjectsPerUser
+            maxModelsPerUser = settingsDto.maxModelsPerUser
+        }
         return systemSettingsService.updateSettings(settings).mapToDto()
     }
 

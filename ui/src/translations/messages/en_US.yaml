@@ -451,6 +451,7 @@ DATA_MODEL:
       EMPTY_LABEL: This {layer, select, logical {entity} other {table}} does not contain any constraints.
       RENAME_CONSTRAINT: Rename constraint
       DELETE_CONSTRAINT: Delete constraint
+      GENERATED_NAME: Generated name
   EDGE_FIELD:
     EDIT_LABEL: Edit Relationship {layer, select, logical {Attribute} other {Column}}
   EDGE:
@@ -466,6 +467,7 @@ DATA_MODEL:
     IDENTIFYING_LABEL: Identifying
     IDENTIFYING_CYCLE_TOOLTIP: Cannot mark this edge as identifying because it would create a cycle in identifying relationships.
     MANDATORY_LABEL: Mandatory
+    CONSTRAINTS_LABEL: Constraints
     COMMENT_LABEL: Comment
     MANDATORY_SELF_RELATIONSHIP_TOOLTIP: A relationship to the same {layer, select, logical {entity} other {table}} cannot be mandatory.
     DELETE_TITLE: Delete Relationship

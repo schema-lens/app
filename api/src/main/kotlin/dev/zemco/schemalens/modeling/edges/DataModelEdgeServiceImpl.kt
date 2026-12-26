@@ -1,6 +1,5 @@
 package dev.zemco.schemalens.modeling.edges
 
-import dev.zemco.schemalens.modeling.constraints.normalizedConstraintName
 import dev.zemco.schemalens.modeling.diagrams.removeEdgesFromLoadedDiagrams
 import dev.zemco.schemalens.modeling.fields.DataModelEdgeReferencedFieldsImmutableException
 import dev.zemco.schemalens.modeling.fields.validateNodeFieldNames
@@ -48,9 +47,8 @@ class DataModelEdgeServiceImpl(
             isMandatory = dto.isMandatory,
             isIdentifying = dto.isIdentifying,
             comment = dto.comment.normalizedComment(),
-            foreignKeyName = dto.foreignKeyName.normalizedConstraintName(),
-            uniqueName = dto.normalizedUniqueName(),
         )
+        edge.updateConstraintNames(dto.foreignKeyName, dto.uniqueName)
 
         val saved = edgeRepository.save(edge)
         model.edges.add(saved)
@@ -97,8 +95,7 @@ class DataModelEdgeServiceImpl(
         edge.isMandatory = dto.isMandatory
         edge.isIdentifying = dto.isIdentifying
         edge.comment = dto.comment.normalizedComment()
-        edge.foreignKeyName = dto.foreignKeyName.normalizedConstraintName()
-        edge.uniqueName = dto.normalizedUniqueName()
+        edge.updateConstraintNames(dto.foreignKeyName, dto.uniqueName)
 
         validateNodeFieldNames(
             edge.toNode.nodeFields.map { it.name },
@@ -141,9 +138,6 @@ class DataModelEdgeServiceImpl(
             visuallyStaleNodeIds = visuallyStaleNodeIds,
         )
     }
-
-    private fun DataModelEdgeInputDto.normalizedUniqueName(): String? =
-        uniqueName.normalizedConstraintName().takeIf { type == DataModelEdgeType.ONE_TO_ONE }
 
     private fun checkMandatorySelfRelationship(fromNodeId: Long, toNodeId: Long, isMandatory: Boolean) {
         if (isMandatory && fromNodeId == toNodeId) {

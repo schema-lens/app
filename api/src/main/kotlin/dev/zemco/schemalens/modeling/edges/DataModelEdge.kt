@@ -1,5 +1,6 @@
 package dev.zemco.schemalens.modeling.edges
 
+import dev.zemco.schemalens.modeling.constraints.normalizedConstraintName
 import dev.zemco.schemalens.modeling.fields.DataModelEdgeField
 import dev.zemco.schemalens.modeling.models.DataModel
 import dev.zemco.schemalens.modeling.nodes.DataModelNode
@@ -70,3 +71,8 @@ class DataModelEdge(
     )
     var fields: MutableSet<DataModelEdgeField> = mutableSetOf(),
 )
+
+internal fun DataModelEdge.updateConstraintNames(foreignKeyName: String?, uniqueName: String?) {
+    this.foreignKeyName = foreignKeyName.normalizedConstraintName()
+    this.uniqueName = uniqueName.normalizedConstraintName().takeIf { type == DataModelEdgeType.ONE_TO_ONE }
+}

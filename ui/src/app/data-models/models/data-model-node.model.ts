@@ -1,3 +1,5 @@
+import { DataModelEdgeConstraintNames } from './data-model-constraint.model';
+
 export interface DataModelNodeSummary {
   nodeId: number | null;
   name: string;
@@ -44,6 +46,7 @@ export interface DataModelNodeDefinitionUpdate extends DataModelNodeSummary {
   fields: DataModelField[];
   edgeFields?: DataModelEdgeFieldEdit[];
   unifiedFields?: DataModelUnifiedFieldInput[];
+  edgeConstraintNames?: DataModelEdgeConstraintNames[];
 }
 
 export interface DataModelEdgeFieldEdit {

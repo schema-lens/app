@@ -9,7 +9,7 @@ import { FormatGenericValidationErrorsPipe } from '../../pipes/format-generic-va
 export interface InputDialogData {
   titleKey: string;
   labelKey: string;
-  placeholderKey?: string;
+  placeholder?: string;
   initialValue?: string;
   confirmLabelKey?: string;
   cancelLabelKey?: string;
@@ -27,9 +27,8 @@ export interface InputDialogData {
           <input
             type="text"
             matInput
-            required
             formControlName="value"
-            [placeholder]="placeholderKey ? (placeholderKey | translate)() : ''"
+            [placeholder]="placeholder"
             (keydown.enter)="confirm()" />
           @if (form.controls.value.invalid && (form.controls.value.touched || form.controls.value.dirty)) {
             <mat-error>{{ (form.controls.value.errors | formatGenericValidationErrors)() }}</mat-error>
@@ -64,7 +63,7 @@ export class InputDialogComponent {
 
   titleKey = this.data.titleKey;
   labelKey = this.data.labelKey;
-  placeholderKey = this.data.placeholderKey;
+  placeholder = this.data.placeholder ?? '';
   confirmLabelKey = this.data.confirmLabelKey ?? 'GENERIC.CONFIRM_LABEL';
   cancelLabelKey = this.data.cancelLabelKey ?? 'GENERIC.CANCEL_LABEL';
 

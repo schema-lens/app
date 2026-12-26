@@ -9,6 +9,7 @@ default:
   - arrow_downward
   - arrow_upward
   - article
+  - auto_fix_high
   - backup
   - calendar_today
   - call_merge

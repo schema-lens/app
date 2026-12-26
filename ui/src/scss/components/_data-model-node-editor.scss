@@ -36,6 +36,7 @@
 
     &__empty {
       justify-content: center;
+      height: auto;
       padding: 1rem;
       text-align: center;
       color: mat.get-theme-color(t.$theme, on-surface-variant);
@@ -44,7 +45,7 @@
 
     @container (max-width: 38rem) {
       .mat-mdc-header-row,
-      .mat-mdc-row {
+      .mat-mdc-row:not(.mat-mdc-no-data-row) {
         display: grid;
         grid-template-columns: 2.5rem minmax(0, 1fr) auto 2.75rem;
         grid-template-areas: "start name name actions" "start . . actions";
@@ -114,16 +115,6 @@
       width: 1.25rem;
     }
 
-    &__primary-key-icon,
-    &__edge-icon {
-      flex-shrink: 0;
-      margin-left: 0.5rem;
-      font-size: 1rem;
-      height: 1rem;
-      width: 1rem;
-      line-height: 1.5rem;
-    }
-
     &__primary-key-icon {
       color: mat.get-theme-color(t.$theme, primary);
     }
@@ -143,6 +134,21 @@
     &__empty-row--hidden {
       display: none;
     }
+  }
+
+  &__fields-table__primary-key-icon,
+  &__fields-table__edge-icon,
+  &__constraints-table__generated-name-icon {
+    flex-shrink: 0;
+    margin-left: 0.5rem;
+    font-size: 1rem;
+    height: 1rem;
+    width: 1rem;
+    line-height: 1.5rem;
+  }
+
+  &__constraints-table__generated-name-icon {
+    color: mat.get-theme-color(t.$theme, outline);
   }
 
   &__field-form {

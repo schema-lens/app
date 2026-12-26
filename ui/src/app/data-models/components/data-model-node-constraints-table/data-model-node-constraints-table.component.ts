@@ -3,6 +3,7 @@ import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatTableModule } from '@angular/material/table';
+import { MatTooltip } from '@angular/material/tooltip';
 import { TranslatePipe } from '../../../core/translate/translate.pipe';
 import { DataModelConstraint } from '../../models/data-model-constraint.model';
 import { DataModelConstraintIconComponent } from '../data-model-constraint-icon/data-model-constraint-icon.component';
@@ -19,6 +20,7 @@ import { DataModelConstraintIconComponent } from '../data-model-constraint-icon/
     MatMenuTrigger,
     MatMenuContent,
     MatMenuItem,
+    MatTooltip,
     DataModelConstraintIconComponent,
     TranslatePipe,
   ],
@@ -33,7 +35,8 @@ export class DataModelNodeConstraintsTableComponent {
     this.compact() ? ['icon', 'name', 'fields', 'actions'] : ['icon', 'name', 'type', 'fields', 'actions'],
   );
 
-  trackById(_index: number, constraint: DataModelConstraint): number | null {
-    return constraint.constraintId;
+  trackById(_index: number, constraint: DataModelConstraint): string {
+    const edgeId = 'edgeId' in constraint ? constraint.edgeId : null;
+    return `${constraint.constraintId}-${constraint.type}-${edgeId}`;
   }
 }

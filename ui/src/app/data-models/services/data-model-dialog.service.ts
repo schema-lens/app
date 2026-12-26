@@ -14,6 +14,7 @@ import {
   DataModelEdgeFieldFormDialogData,
 } from '../components/data-model-edge-field-form-dialog/data-model-edge-field-form-dialog.component';
 import { DataModelEdgeField } from '../models/data-model-edge.model';
+import { DataModelConstraint } from '../models/data-model-constraint.model';
 import {
   dataModelConstraintNameValidators,
   dataModelDataTypeNameValidators,
@@ -91,11 +92,12 @@ export class DataModelDialogService {
     });
   }
 
-  openRenameConstraintDialog(name: string, existingNames: string[]): Observable<string | null> {
+  openRenameConstraintDialog({ customName, generatedName }: DataModelConstraint, existingNames: string[]): Observable<string | null> {
     return this.dialogService.openInputDialog({
       titleKey: 'DATA_MODEL.NODE.CONSTRAINTS_TABLE.RENAME_CONSTRAINT',
       labelKey: 'DATA_MODEL.NODE.CONSTRAINT_PROPERTIES.NAME',
-      initialValue: name,
+      placeholder: generatedName ?? '',
+      initialValue: customName ?? '',
       validators: dataModelConstraintNameValidators(existingNames),
     });
   }

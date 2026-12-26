@@ -1,6 +1,7 @@
 package dev.zemco.schemalens.modeling.nodes
 
 import dev.zemco.schemalens.modeling.constraints.DATA_MODEL_CONSTRAINT_NAME_MAX_LENGTH
+import dev.zemco.schemalens.modeling.edges.DataModelEdgeConstraintNamesDto
 import dev.zemco.schemalens.modeling.models.DATA_MODEL_COMMENT_MAX_LENGTH
 import dev.zemco.schemalens.modeling.fields.DataModelEdgeFieldEditDto
 import dev.zemco.schemalens.modeling.fields.DataModelFieldDto
@@ -51,4 +52,7 @@ data class DataModelNodeDefinitionInputDto(
     val edgeFields: List<DataModelEdgeFieldEditDto> = emptyList(),
     @field:Size(max = 0, groups = [OnCreate::class])
     val unifiedFields: List<DataModelUnifiedFieldInputDto>? = null,
+    @field:Valid
+    @field:Size(max = 0, groups = [OnCreate::class])
+    val edgeConstraintNames: List<DataModelEdgeConstraintNamesDto> = emptyList(),
 )

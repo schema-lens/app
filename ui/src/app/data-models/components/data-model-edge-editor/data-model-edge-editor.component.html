@@ -8,6 +8,7 @@
         </div>
         <button
           mat-icon-button
+          type="button"
           [matTooltip]="('DATA_MODEL.EDGE.GO_TO_NODE_TOOLTIP' | translate)()"
           (click)="goToNode(edge().fromNodeId)">
           <mat-icon>link</mat-icon>
@@ -21,6 +22,7 @@
         </div>
         <button
           mat-icon-button
+          type="button"
           [matTooltip]="('DATA_MODEL.EDGE.GO_TO_NODE_TOOLTIP' | translate)()"
           (click)="goToNode(edge().toNodeId)">
           <mat-icon>link</mat-icon>
@@ -47,6 +49,21 @@
       </span>
     </div>
   </app-section>
+
+  @if (constraints().length) {
+    <app-section [title]="('DATA_MODEL.EDGE.CONSTRAINTS_LABEL' | translate)()" icon="rule" [expanded]="constraintsExpanded()">
+      @for (constraint of constraints(); track constraint.type) {
+        @let controlName = constraint.type === 'FOREIGN_KEY' ? 'foreignKeyName' : 'uniqueName';
+        <mat-form-field class="w-100" floatLabel="always">
+          <mat-label>{{ ('DATA_MODEL.NODE.CONSTRAINT_TYPE.' + constraint.type | translate)() }}</mat-label>
+          <input matInput [formControlName]="controlName" [placeholder]="constraint.generatedName ?? ''">
+          @if (form.controls[controlName].invalid) {
+            <mat-error>{{ (form.controls[controlName].errors | formatGenericValidationErrors)() }}</mat-error>
+          }
+        </mat-form-field>
+      }
+    </app-section>
+  }
 
   <app-section [title]="('DATA_MODEL.EDGE.COMMENT_LABEL' | translate)()" icon="subject">
     <mat-form-field class="w-100" subscriptSizing="dynamic">

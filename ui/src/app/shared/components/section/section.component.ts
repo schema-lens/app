@@ -17,7 +17,7 @@ const SECTION_SIZE_TO_LEVEL: Record<SectionSize, SectionLevel> = {
   host: { class: 'section' },
   template: `
     <div
-      cdkAccordionItem #item="cdkAccordionItem" [expanded]="true"
+      cdkAccordionItem #item="cdkAccordionItem" [expanded]="expanded()"
       class="section__header"
       [class.section__header--small]="size() === 'small'"
       [class.section__header--large]="size() === 'large'"
@@ -58,6 +58,7 @@ export class SectionComponent {
   size = input<SectionSize>('medium');
   variant = input<'default' | 'danger'>('default');
   level = input<SectionLevel>();
+  expanded = input<boolean>(true);
 
   headingLevel = computed(() => this.level() ?? SECTION_SIZE_TO_LEVEL[this.size()]);
 }

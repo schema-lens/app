@@ -35,11 +35,12 @@ import {
   UnifiedResolvedField,
 } from '../../models/resolved-field.model';
 import { DataModelEdge } from '../../models/data-model-edge.model';
-import { DataModelConstraint } from '../../models/data-model-constraint.model';
+import { DataModelConstraint, otherConstraintNames } from '../../models/data-model-constraint.model';
+import { DataModelNodeConstraintResolver } from '../../services/data-model-node-constraint.resolver';
 import { DataModelNodeFieldResolver } from '../../services/data-model-node-field.resolver';
 import { filter, finalize, Observable, tap } from 'rxjs';
 import { DataModelStore } from '../../data-model.store';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatIconButton } from '@angular/material/button';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatIcon } from '@angular/material/icon';
@@ -52,13 +53,6 @@ import { dataModelNodeNameValidators } from '../../validators/data-model-name.va
 import { dataModelCommentValidators } from '../../validators/data-model-comment.validators';
 import { FormatGenericValidationErrorsPipe } from '../../../shared/pipes/format-generic-validation-errors.pipe';
 import { GO_TO_EDGE_HANDLER } from '../../services/data-model-go-to-edge-handler.service';
-
-const PLACEHOLDER_CONSTRAINTS: DataModelConstraint[] = [
-  { constraintId: 1, name: 'PK_EMPLOYEE', type: 'PRIMARY_KEY', fieldNames: ['ID'] },
-  { constraintId: 2, name: 'FK_EMPLOYEE_DEPARTMENT', type: 'FOREIGN_KEY', fieldNames: ['DEPARTMENT_ID'] },
-  { constraintId: 3, name: 'UQ_EMPLOYEE_NAME', type: 'UNIQUE', fieldNames: ['FIRST_NAME', 'LAST_NAME'] },
-  { constraintId: 4, name: 'CK_EMPLOYEE_SALARY', type: 'CHECK', fieldNames: ['SALARY'] },
-];
 
 @Component({
   selector: 'app-data-model-node-editor',
@@ -89,6 +83,7 @@ export class DataModelNodeEditorComponent implements DataModelEditor {
   store = inject(DataModelStore);
   private goToEdgeHandler = inject(GO_TO_EDGE_HANDLER);
   private fieldResolver = inject(DataModelNodeFieldResolver);
+  private constraintResolver = inject(DataModelNodeConstraintResolver);
   private fb = inject(FormBuilder);
   private modelDialogService = inject(DataModelDialogService);
   private destroyRef = inject(DestroyRef);
@@ -103,21 +98,32 @@ export class DataModelNodeEditorComponent implements DataModelEditor {
     return { nodeId, name, comment };
   }, { equal: deepEqual });
 
-  private readonly persistedFields = computed(() => {
+  private persistedFields = computed(() => {
     const node = this.node();
     return { nodeId: node.nodeId, fields: this.fieldResolver.resolveFields(node) };
   }, {
     equal: (previous, current) => previous.nodeId === current.nodeId && sameResolvedFields(previous.fields, current.fields),
   });
 
-  private readonly fieldDraft = linkedSignal(() => ({ fields: this.persistedFields().fields, modified: false }));
-  fields = computed(() => this.fieldDraft().fields);
-  constraints = linkedSignal({
-    source: () => this.node().nodeId,
-    computation: () => PLACEHOLDER_CONSTRAINTS,
+  fields = linkedSignal(() => this.persistedFields().fields);
+
+  private nameDraft = toSignal(this.form.controls.name.valueChanges, { initialValue: '' });
+  private persistedConstraintNames = computed(() => {
+    const node = this.node();
+    return { nodeId: node.nodeId, names: this.constraintResolver.resolveImplicitConstraintNames(node) };
+  }, { equal: deepEqual });
+
+  private constraintNames = linkedSignal(() => this.persistedConstraintNames().names);
+
+  constraints = linkedSignal(() => {
+    const { primaryKeyName, edgeConstraintNames } = this.constraintNames();
+    const node = { ...this.node(), name: this.nameDraft(), primaryKeyName };
+    const edges = this.store.edges()
+      .map(edge => ({ ...edge, ...edgeConstraintNames.find(names => names.edgeId === edge.edgeId) }));
+
+    return this.constraintResolver.resolveImplicitConstraints(node, edges, this.fields());
   });
 
-  private propertiesModified = false;
   private saving = false;
 
   constructor() {
@@ -134,14 +140,12 @@ export class DataModelNodeEditorComponent implements DataModelEditor {
     effect(() => {
       const { name, comment } = this.persistedProperties();
       this.form.reset({ name, comment: comment ?? '' });
-      this.propertiesModified = false;
     });
-
-    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => (this.propertiesModified = true));
   }
 
   setFields(fields: ResolvedField[]): void {
-    this.fieldDraft.set({ fields, modified: true });
+    this.fields.set(fields);
+    this.form.markAsDirty();
   }
 
   addDirectField(): void {
@@ -156,8 +160,7 @@ export class DataModelNodeEditorComponent implements DataModelEditor {
         }
 
         const fields = this.fields();
-        const position = fields.reduce((count, row) => count + (row.source === 'unified' ? row.members.length : 1), 0);
-        const newField: DataModelField = { ...field, fieldId: null, position };
+        const newField: DataModelField = { ...field, fieldId: null, position: fields.length };
         this.setFields([...fields, { source: 'direct', field: newField }]);
       });
   }
@@ -199,14 +202,8 @@ export class DataModelNodeEditorComponent implements DataModelEditor {
   }
 
   unifyFields({ first, second }: UnifyFieldsRequest): void {
-    const fields = this.fields();
-
-    if (this.saving || first.field.sourceNodeFieldId !== second.field.sourceNodeFieldId) {
-      return;
-    }
-
-    const orderedRows = fields.filter((row): row is InheritedResolvedField => row === first || row === second);
-    if (orderedRows.length !== 2) {
+    const orderedRows = this.fields().filter((row): row is InheritedResolvedField => row === first || row === second);
+    if (this.saving || orderedRows.length !== 2) {
       return;
     }
 
@@ -222,9 +219,9 @@ export class DataModelNodeEditorComponent implements DataModelEditor {
     }, members);
 
     const [keep, remove] = orderedRows;
-    const updated = fields.filter(row => row !== remove).map(row => row === keep ? unified : row);
     this.addFieldButton().focus();
-    this.setFields(updated);
+    this.replaceField(remove);
+    this.replaceField(keep, unified);
   }
 
   renameUnifiedField(field: UnifiedResolvedField): void {
@@ -253,14 +250,12 @@ export class DataModelNodeEditorComponent implements DataModelEditor {
   }
 
   renameConstraint(constraint: DataModelConstraint): void {
-    const existingNames = this.constraints().filter(row => row !== constraint).map(row => row.name);
-
     this.modelDialogService
-      .openRenameConstraintDialog(constraint.name, existingNames)
+      .openRenameConstraintDialog(constraint, otherConstraintNames(this.constraints(), constraint))
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(name => {
         if (name !== null) {
-          this.constraints.update(rows => rows.map(row => row === constraint ? { ...row, name } : row));
+          this.setConstraintName(constraint, name || null);
         }
       });
   }
@@ -288,7 +283,7 @@ export class DataModelNodeEditorComponent implements DataModelEditor {
   }
 
   save(): Observable<DataModelModification> | null {
-    if (this.saving || (!this.propertiesModified && !this.fieldDraft().modified)) {
+    if (this.saving || !this.form.dirty) {
       return null;
     }
 
@@ -321,24 +316,40 @@ export class DataModelNodeEditorComponent implements DataModelEditor {
       }
     }
 
-    const { nodeId, primaryKeyName } = this.node();
     this.saving = true;
 
     return this.store.updateNodeDefinition({
-      nodeId: nodeId ?? -1,
+      nodeId: this.node().nodeId ?? -1,
       name,
       comment,
-      primaryKeyName,
       fields,
       edgeFields,
       unifiedFields,
+      ...this.constraintNames(),
     }).pipe(
-      tap(() => {
-        this.propertiesModified = false;
-        this.fieldDraft.update(draft => ({ ...draft, modified: false }));
-      }),
+      tap(() => this.form.markAsPristine()),
       finalize(() => this.saving = false),
     );
+  }
+
+  private setConstraintName(constraint: DataModelConstraint, name: string | null): void {
+    if (constraint.type === 'CHECK') {
+      return;
+    }
+
+    this.constraintNames.update(names => {
+      if (constraint.type === 'PRIMARY_KEY') {
+        return { ...names, primaryKeyName: name };
+      }
+
+      const change = constraint.type === 'FOREIGN_KEY' ? { foreignKeyName: name } : { uniqueName: name };
+      const edgeConstraintNames = names.edgeConstraintNames
+        .map(edgeNames => edgeNames.edgeId === constraint.edgeId ? { ...edgeNames, ...change } : edgeNames);
+
+      return { ...names, edgeConstraintNames };
+    });
+
+    this.form.markAsDirty();
   }
 
   private replaceField(original: ResolvedField, ...replacements: ResolvedField[]): void {

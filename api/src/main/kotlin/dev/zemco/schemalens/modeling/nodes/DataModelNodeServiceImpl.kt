@@ -4,8 +4,10 @@ import dev.zemco.schemalens.modeling.constraints.normalizedConstraintName
 import dev.zemco.schemalens.modeling.diagrams.removeEdgesFromLoadedDiagrams
 import dev.zemco.schemalens.modeling.diagrams.removeNodesFromLoadedDiagrams
 import dev.zemco.schemalens.modeling.edges.DataModelEdge
+import dev.zemco.schemalens.modeling.edges.DataModelEdgeConstraintNamesDto
 import dev.zemco.schemalens.modeling.edges.DataModelEdgeDto
 import dev.zemco.schemalens.modeling.edges.DataModelEdgeWriteService
+import dev.zemco.schemalens.modeling.edges.updateConstraintNames
 import dev.zemco.schemalens.modeling.fields.DataModelEdgeField
 import dev.zemco.schemalens.modeling.fields.DataModelField
 import dev.zemco.schemalens.modeling.fields.DataModelFieldDataTypeParameterService
@@ -93,6 +95,7 @@ class DataModelNodeServiceImpl(
         fun inheritedKeyParents() = identifyingFields.associateWith { it.unifiedField ?: it }
 
         val previousParents = inheritedKeyParents()
+        val renamedEdges = updateEdgeConstraintNames(nodeId, incomingEdges, dto.edgeConstraintNames)
         val editedEdges = updateInheritedFields(node, incomingEdges, dto)
         val currentParents = inheritedKeyParents()
 
@@ -153,7 +156,7 @@ class DataModelNodeServiceImpl(
         }
         val updatedCascadeEdges = edgeWriteService.persistAndMapEdges(cascade.updatedEdges, cascade.parentChanges)
 
-        val updatedEdges = (updatedCascadeEdges + editedEdges.map(DataModelEdgeDto::from))
+        val updatedEdges = (updatedCascadeEdges + (editedEdges + renamedEdges).distinct().map(DataModelEdgeDto::from))
             .distinctBy { it.edgeId }
 
         val cascadeNodeIds = visuallyAffectedEdges
@@ -224,6 +227,23 @@ class DataModelNodeServiceImpl(
         return replacements.filter { (current, previous) ->
             previousCounts.getValue(previous) == 1 && currentCounts.getValue(current) == 1
         }.toMap()
+    }
+
+    private fun updateEdgeConstraintNames(
+        nodeId: Long,
+        incomingEdges: List<DataModelEdge>,
+        inputs: List<DataModelEdgeConstraintNamesDto>,
+    ): List<DataModelEdge> {
+        val edgesById = incomingEdges.associateBy { it.id!! }
+        val inputsById = inputs.associateBy { it.edgeId }
+
+        if (inputsById.size != inputs.size || !edgesById.keys.containsAll(inputsById.keys)) {
+            throw DataModelNodeEdgeConstraintNamesInvalidException(nodeId)
+        }
+
+        return inputs.map { input ->
+            edgesById.getValue(input.edgeId).apply { updateConstraintNames(input.foreignKeyName, input.uniqueName) }
+        }
     }
 
     private fun updateInheritedFields(

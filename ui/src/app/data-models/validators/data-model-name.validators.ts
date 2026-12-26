@@ -26,7 +26,6 @@ export const dataModelFieldNameValidators = (existingNames: string[]): Validator
 ];
 
 export const dataModelConstraintNameValidators = (existingNames: string[]): ValidatorFn[] => [
-  Validators.required,
   noStartEndWhitespaceValidator,
   Validators.maxLength(128),
   uniqueStringValidator(existingNames),

@@ -50,6 +50,14 @@ data class DataModelEdgeDto(
     }
 }
 
+data class DataModelEdgeConstraintNamesDto(
+    val edgeId: Long,
+    @field:Size(max = DATA_MODEL_CONSTRAINT_NAME_MAX_LENGTH, groups = [OnCreate::class, OnUpdate::class])
+    val foreignKeyName: String? = null,
+    @field:Size(max = DATA_MODEL_CONSTRAINT_NAME_MAX_LENGTH, groups = [OnCreate::class, OnUpdate::class])
+    val uniqueName: String? = null,
+)
+
 data class DataModelEdgeInputDto(
     var fromNodeId: Long,
     var toNodeId: Long,

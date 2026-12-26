@@ -8,7 +8,16 @@
 
   <ng-container matColumnDef="name">
     <mat-header-cell *matHeaderCellDef>{{ ('DATA_MODEL.NODE.CONSTRAINT_PROPERTIES.NAME' | translate)() }}</mat-header-cell>
-    <mat-cell *matCellDef="let constraint" class="text-code">{{ constraint.name }}</mat-cell>
+    <mat-cell *matCellDef="let constraint">
+      <span class="text-code">{{ constraint.customName ?? constraint.generatedName }}</span>
+      @if (constraint.customName === null && constraint.generatedName !== null) {
+        <mat-icon
+          class="data-model-node-editor__constraints-table__generated-name-icon"
+          [matTooltip]="('DATA_MODEL.NODE.CONSTRAINTS_TABLE.GENERATED_NAME' | translate)()"
+        >auto_fix_high
+        </mat-icon>
+      }
+    </mat-cell>
   </ng-container>
 
   <ng-container matColumnDef="type">
@@ -45,9 +54,11 @@
       <mat-icon>edit</mat-icon>
       {{ ('DATA_MODEL.NODE.CONSTRAINTS_TABLE.RENAME_CONSTRAINT' | translate)() }}
     </button>
-    <button mat-menu-item (click)="trigger.closeMenu(); deleteConstraint.emit(constraint)">
-      <mat-icon>delete</mat-icon>
-      {{ ('DATA_MODEL.NODE.CONSTRAINTS_TABLE.DELETE_CONSTRAINT' | translate)() }}
-    </button>
+    @if (constraint.constraintId !== null) {
+      <button mat-menu-item (click)="trigger.closeMenu(); deleteConstraint.emit(constraint)">
+        <mat-icon>delete</mat-icon>
+        {{ ('DATA_MODEL.NODE.CONSTRAINTS_TABLE.DELETE_CONSTRAINT' | translate)() }}
+      </button>
+    }
   </ng-template>
 </mat-menu>
