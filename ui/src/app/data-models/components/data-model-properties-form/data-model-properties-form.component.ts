@@ -6,12 +6,16 @@ import { MatInput } from '@angular/material/input';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { FormatGenericValidationErrorsPipe } from '../../../shared/pipes/format-generic-validation-errors.pipe';
 import { noStartEndWhitespaceValidator } from '../../../core/validators/no-start-end-whitespace.validator';
-import { DataModel } from '../../models/data-model.model';
+import { DataModel, DataModelInput } from '../../models/data-model.model';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { SectionComponent } from '../../../shared/components/section/section.component';
 import {
   SaveDeleteControlComponent
 } from '../../../shared/components/save-delete-control/save-delete-control.component';
+import {
+  createConstraintNamePatternsFormGroup,
+  DataModelConstraintNamePatternsFormComponent,
+} from '../data-model-constraint-name-patterns-form/data-model-constraint-name-patterns-form.component';
 
 @Component({
   selector: 'app-data-model-properties-form',
@@ -26,17 +30,19 @@ import {
     SectionComponent,
     SaveDeleteControlComponent,
     MatSlideToggle,
+    DataModelConstraintNamePatternsFormComponent,
   ],
 })
 export class DataModelPropertiesFormComponent {
   properties = input<DataModel | null>(null);
-  save = output<DataModel>();
+  save = output<DataModelInput>();
   delete = output();
 
   private fb = inject(FormBuilder);
   propertiesForm = this.fb.nonNullable.group({
     name: this.fb.nonNullable.control('', [Validators.required, noStartEndWhitespaceValidator, Validators.maxLength(64)]),
     oracleEnabled: this.fb.nonNullable.control(true),
+    constraintNamePatterns: createConstraintNamePatternsFormGroup(),
   });
 
   constructor() {
@@ -47,9 +53,12 @@ export class DataModelPropertiesFormComponent {
           this.propertiesForm.reset({
             name: properties.name,
             oracleEnabled: properties.enabledContexts.oracleEnabled,
+            constraintNamePatterns: properties.constraintNamePatterns,
           });
+          this.propertiesForm.controls.constraintNamePatterns.enable();
         } else {
           this.propertiesForm.reset();
+          this.propertiesForm.controls.constraintNamePatterns.disable();
         }
       });
   }
@@ -60,12 +69,12 @@ export class DataModelPropertiesFormComponent {
       return;
     }
 
-    const { name, oracleEnabled } = this.propertiesForm.getRawValue();
+    const { name, oracleEnabled, constraintNamePatterns } = this.propertiesForm.getRawValue();
 
     this.save.emit({
-      id: this.properties()?.id ?? null,
       name: name,
       enabledContexts: { oracleEnabled },
+      constraintNamePatterns: this.properties() ? constraintNamePatterns : undefined,
     });
   }
 

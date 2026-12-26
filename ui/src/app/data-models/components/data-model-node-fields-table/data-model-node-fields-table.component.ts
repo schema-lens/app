@@ -78,7 +78,7 @@ export class DataModelNodeFieldsTableComponent {
   private readonly destroyRef = inject(DestroyRef);
 
   displayedColumns = computed(() =>
-    this.compact() ? ['drag', 'name', 'actions'] : ['drag', 'name', 'type', 'nullable', 'actions'],
+    this.compact() ? ['drag', 'name', 'type', 'actions'] : ['drag', 'name', 'type', 'nullable', 'actions'],
   );
 
   unificationOptions(field: InheritedResolvedField): InheritedResolvedField[] {

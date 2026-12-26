@@ -28,6 +28,7 @@ class AdminSystemSettingsController(
             ipVersion = settingsDto.ipVersion,
             maxProjectsPerUser = settingsDto.maxProjectsPerUser,
             maxModelsPerUser = settingsDto.maxModelsPerUser,
+            constraintNamePatterns = systemSettingsService.getSettings().constraintNamePatterns,
         )
         return systemSettingsService.updateSettings(settings).mapToDto()
     }

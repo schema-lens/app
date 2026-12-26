@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
-import { LayoutHeaderAndContentComponent } from '../../../core/layouts/layout-header-and-content.component';
 import { TranslatePipe } from '../../../core/translate/translate.pipe';
 import { AdminDataTypeInput, AdminDataType } from '../../models/admin-data-type.model';
 import { AdminDataTypeService } from '../../services/admin-data-type.service';
@@ -7,15 +6,16 @@ import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, finalize, mergeMap, Observable, tap } from 'rxjs';
 import { ProgressSpinnerComponent } from '../../../shared/components/progress-spinner/progress-spinner.component';
 import { AlertComponent } from '../../../shared/components/alert/alert.component';
+import { SectionComponent } from '../../../shared/components/section/section.component';
 import { AdminDataTypeTableComponent } from '../admin-data-type-table/admin-data-type-table.component';
 import { MatDialog } from '@angular/material/dialog';
 import {
   AdminDataTypeModifyDialogComponent,
   AdminDataTypeModifyDialogData,
 } from '../admin-data-type-modify-dialog/admin-data-type-modify-dialog.component';
-import { MatButton } from '@angular/material/button';
-import { IconEmphasisDirective } from '../../../shared/directives/icon-emphasis.directive';
+import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
+import { MatTooltip } from '@angular/material/tooltip';
 import { DialogService } from '../../../core/dialog.service';
 
 @Component({
@@ -23,14 +23,14 @@ import { DialogService } from '../../../core/dialog.service';
   templateUrl: './admin-data-types.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    LayoutHeaderAndContentComponent,
+    SectionComponent,
     TranslatePipe,
     ProgressSpinnerComponent,
     AlertComponent,
     AdminDataTypeTableComponent,
-    MatButton,
+    MatIconButton,
     MatIcon,
-    IconEmphasisDirective,
+    MatTooltip,
   ],
 })
 export class AdminDataTypesComponent {

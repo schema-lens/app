@@ -3,23 +3,87 @@
 
 .data-model-node-editor {
   // selector for specificity to override mat-table
-  & &__fields-table {
+  & &__table {
+    width: 100%;
+    container-type: inline-size;
     border-radius: 0.5rem 0.5rem 0 0;
     overflow: hidden;
 
     .mat-mdc-header-row {
       background-color: mat.get-theme-color(t.$theme, surface-container);
     }
+
+    .mat-mdc-cell {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .mat-column-drag,
+    .mat-column-icon {
+      flex: 0 0 4rem;
+      color: mat.get-theme-color(t.$theme, on-surface-variant);
+    }
+
+    .mat-column-actions {
+      flex: 0 0 4rem;
+      justify-content: flex-end;
+    }
+
+    app-status-icon,
+    app-data-model-constraint-icon {
+      display: flex;
+    }
+
+    &__empty {
+      justify-content: center;
+      padding: 1rem;
+      text-align: center;
+      color: mat.get-theme-color(t.$theme, on-surface-variant);
+      font-style: italic;
+    }
+
+    @container (max-width: 38rem) {
+      .mat-mdc-header-row,
+      .mat-mdc-row {
+        display: grid;
+        grid-template-columns: 2.5rem minmax(0, 1fr) auto 2.75rem;
+        grid-template-areas: "start name name actions" "start . . actions";
+        padding-block: 0.5rem;
+        border-bottom: 1px solid mat.get-theme-color(t.$theme, outline-variant);
+
+        > * {
+          padding: 0;
+          border: 0;
+          min-height: 1.5rem;
+          color: mat.get-theme-color(t.$theme, on-surface-variant);
+          font-size: 0.75rem;
+        }
+
+        .mat-column-drag,
+        .mat-column-icon {
+          grid-area: start;
+          justify-content: center;
+        }
+
+        .mat-column-name {
+          grid-area: name;
+          color: inherit;
+          font-size: inherit;
+          font-weight: 500;
+        }
+
+        .mat-column-actions {
+          grid-area: actions;
+        }
+
+        .mat-column-fields {
+          order: -1;
+        }
+      }
+    }
   }
 
   &__fields-table {
-    width: 100%;
-    container-type: inline-size;
-
-    &__nullable-label {
-      display: none;
-    }
-
     &__row {
       &.cdk-drag-preview {
         background: mat.get-theme-color(t.$theme, surface-container);
@@ -29,95 +93,22 @@
         opacity: 0.5;
       }
 
-      .mat-column-drag,
-      .mat-column-actions {
-        flex: 0 0 4rem;
-      }
-
       .mat-column-nullable {
         flex: 0 0 6rem;
         justify-content: center;
       }
+    }
 
-      .mat-column-actions {
-        justify-content: flex-end;
-      }
-
-      .mat-column-name {
-        min-width: 0;
+    @container (width > 38rem) {
+      &__row .mat-column-name span {
         overflow: hidden;
-
-        span {
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
-        }
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
     }
 
-    @container (max-width: 38rem) {
-      mat-header-row:has(.mat-column-type) {
-        display: none;
-      }
-
-      &__row .mat-column-name span,
-      &__row .mat-column-type span {
-        white-space: normal;
-        overflow-wrap: anywhere;
-      }
-
-      mat-row:has(.mat-column-type) {
-        display: grid;
-        grid-template-columns: 2rem minmax(0, 1fr) auto 2.75rem;
-        grid-template-areas: "drag name name actions" "drag type nullable actions";
-        padding-block: 0.5rem;
-        border-bottom: 1px solid mat.get-theme-color(t.$theme, outline-variant);
-
-        mat-cell {
-          padding: 0;
-          border: 0;
-          min-height: 0;
-        }
-
-        .mat-column-drag {
-          grid-area: drag;
-          justify-content: center;
-        }
-
-        .mat-column-name {
-          grid-area: name;
-          font-weight: 500;
-        }
-
-        .mat-column-type {
-          grid-area: type;
-        }
-
-        .mat-column-nullable {
-          grid-area: nullable;
-          margin: 0;
-          gap: 0.25rem;
-        }
-
-        .mat-column-type,
-        .mat-column-nullable {
-          color: mat.get-theme-color(t.$theme, on-surface-variant);
-          font: mat.get-theme-typography(t.$theme, body-small);
-        }
-
-        .mat-column-actions {
-          grid-area: actions;
-        }
-      }
-
-      &__nullable-label {
-        display: inline;
-      }
-    }
-
-    &__drag-handle {
+    &__drag-handle.mat-icon {
       cursor: move;
-      color: mat.get-theme-color(t.$theme, on-surface-variant);
       font-size: 1.25rem;
       height: 1.25rem;
       width: 1.25rem;
@@ -146,15 +137,7 @@
     }
 
     &__nullable-status {
-      margin-top: 0.25rem;
       color: mat.get-theme-color(t.$theme, secondary);
-    }
-
-    &__empty {
-      justify-content: center;
-      padding: 1rem;
-      color: mat.get-theme-color(t.$theme, on-surface-variant);
-      font-style: italic;
     }
 
     &__empty-row--hidden {

@@ -288,6 +288,9 @@ ADMIN:
     CONFIRM_DELETE_TITLE: Odstrániť používateľa
     CONFIRM_DELETE_DESCRIPTION: Naozaj chcete odstrániť tohto používateľa? Odstránia sa aj jeho projekty, dátové modely a prístupy k spolupráci. Túto akciu nemožno vrátiť späť.
     CONFLICT_LABEL: Používateľské meno alebo e-mail sa už používa, alebo by táto zmena odobrala vaše administrátorské oprávnenia.
+  MODELER_SETTINGS:
+    LABEL: Nastavenia modelovania
+    CONSTRAINT_NAME_PATTERNS_LABEL: Predvolené vzory názvov integritných obmedzení
   PANEL_LABEL: Administračný panel
   ID_LABEL: ID
   FAQ:

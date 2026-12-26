@@ -31,7 +31,8 @@ class DataModelServiceImpl(
 
     @Transactional
     override fun createModel(dto: DataModelInputDto, user: User): DataModelDto {
-        checkUserLimit(user, settingsService.getSettings().maxModelsPerUser) {
+        val settings = settingsService.getSettings()
+        checkUserLimit(user, settings.maxModelsPerUser) {
             repository.countByOwnerId(user.id!!)
         }
 
@@ -39,6 +40,7 @@ class DataModelServiceImpl(
             name = dto.name,
             ownerId = user.id!!,
             enabledContexts = dto.enabledContexts.toEntity(),
+            constraintNamePatterns = dto.constraintNamePatterns?.toEntity() ?: settings.constraintNamePatterns.copy(),
             owner = user,
         )
         val saved = repository.save(entity)
@@ -78,6 +80,7 @@ class DataModelServiceImpl(
         val model = modelLoader.load(modelId, DataModelAccess.WRITE).apply {
             name = dto.name
             enabledContexts = dto.enabledContexts.toEntity()
+            dto.constraintNamePatterns?.let { constraintNamePatterns = it.toEntity() }
         }
 
         return DataModelDto.from(model)

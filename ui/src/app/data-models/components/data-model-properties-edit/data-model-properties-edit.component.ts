@@ -9,7 +9,7 @@ import { DialogService } from '../../../core/dialog.service';
 import { ProgressSpinnerComponent } from '../../../shared/components/progress-spinner/progress-spinner.component';
 import { LayoutHeaderAndContentComponent } from '../../../core/layouts/layout-header-and-content.component';
 import { AlertComponent } from '../../../shared/components/alert/alert.component';
-import { DataModel } from '../../models/data-model.model';
+import { DataModel, DataModelInput } from '../../models/data-model.model';
 import { Router } from '@angular/router';
 
 @Component({
@@ -69,11 +69,17 @@ export class DataModelPropertiesEditComponent {
     });
   }
 
-  updateProperties(properties: DataModel): void {
+  updateProperties(input: DataModelInput): void {
+    const properties = this.properties();
+
+    if (properties === null) {
+      return;
+    }
+
     this.loading.set(true);
 
     this.dataModelStore
-      .updateProperties(properties)
+      .updateProperties({ ...properties, ...input })
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.loading.set(false)),

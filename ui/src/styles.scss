@@ -58,6 +58,7 @@
 @use './scss/components/data-model-node-editor';
 @use './scss/components/data-model-edge-editor';
 @use './scss/components/data-model-data-type-editor';
+@use './scss/components/data-model-constraint-name-patterns';
 
 @include mat.elevation-classes();
 @include mat.app-background();

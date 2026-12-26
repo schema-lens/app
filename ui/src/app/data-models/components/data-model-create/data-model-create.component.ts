@@ -8,7 +8,7 @@ import { finalize } from 'rxjs';
 import { LayoutHeaderAndContentComponent } from '../../../core/layouts/layout-header-and-content.component';
 import { AlertComponent } from '../../../shared/components/alert/alert.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DataModel } from '../../models/data-model.model';
+import { DataModelInput } from '../../models/data-model.model';
 import { DataModelPropertiesFormComponent } from '../data-model-properties-form/data-model-properties-form.component';
 
 @Component({
@@ -44,7 +44,7 @@ export class DataModelCreateComponent {
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
 
-  createDataModel(dataModel: DataModel): void {
+  createDataModel(dataModel: DataModelInput): void {
     this.loading.set(true);
 
     this.dataModelService

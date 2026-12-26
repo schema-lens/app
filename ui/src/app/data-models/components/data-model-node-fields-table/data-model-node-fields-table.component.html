@@ -1,6 +1,6 @@
 <mat-table [dataSource]="fields()" cdkDropList cdkDropListLockAxis="y"
            (cdkDropListDropped)="onDrop($event)"
-           class="data-model-node-editor__fields-table">
+           class="data-model-node-editor__table data-model-node-editor__fields-table">
   <ng-container matColumnDef="drag">
     <mat-header-cell *matHeaderCellDef/>
     <mat-cell *matCellDef="let _row">
@@ -39,7 +39,6 @@
   <ng-container matColumnDef="nullable">
     <mat-header-cell *matHeaderCellDef>{{ ('DATA_MODEL.NODE.FIELD_PROPERTIES.NULLABLE' | translate)() }}</mat-header-cell>
     <mat-cell *matCellDef="let row" class="data-model-node-editor__fields-table__nullable-status">
-      <span class="data-model-node-editor__fields-table__nullable-label">{{ ('DATA_MODEL.NODE.FIELD_PROPERTIES.NULLABLE' | translate)() }}</span>
       <app-status-icon [status]="row.field.isNullable" />
     </mat-cell>
   </ng-container>
@@ -56,7 +55,7 @@
   </ng-container>
 
   <ng-container matColumnDef="noData">
-    <mat-footer-cell *matFooterCellDef class="data-model-node-editor__fields-table__empty">
+    <mat-footer-cell *matFooterCellDef class="data-model-node-editor__table__empty">
       {{ ('DATA_MODEL.NODE.FIELDS_TABLE.EMPTY_LABEL' | translate)() }}
     </mat-footer-cell>
   </ng-container>

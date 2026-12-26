@@ -290,6 +290,9 @@ ADMIN:
     CONFIRM_DELETE_TITLE: Delete User
     CONFIRM_DELETE_DESCRIPTION: Are you sure you want to delete this user? Their projects, data models and collaboration access will also be removed. This cannot be undone.
     CONFLICT_LABEL: The username or email is already in use, or this change would remove your own administrator access.
+  MODELER_SETTINGS:
+    LABEL: Modeler Settings
+    CONSTRAINT_NAME_PATTERNS_LABEL: Default Constraint Name Patterns
   DATA_TYPES:
     LABEL: Default Data Types
     ADD_LABEL: Add default data type
@@ -377,6 +380,10 @@ DATA_MODEL:
     CONTEXT_SECTION_LABEL: Modeling Contexts
     NAME_LABEL: Model Name
     ORACLE_ENABLED_LABEL: Enable physical modeling (Oracle)
+  CONSTRAINT_NAME_PATTERNS:
+    LABEL: Constraint Name Patterns
+    HINT: "Available placeholders: {placeholders}"
+    INVALID: "Start with a letter or a placeholder, and use only letters, digits, _, $, # and the placeholders {placeholders}. {required} is required."
   DIAGRAM:
     EDIT_TITLE: "{name}"
     CREATE:
@@ -428,6 +435,22 @@ DATA_MODEL:
       UNIFY_WITH: Unify with
       RENAME_UNIFIED_FIELD: Rename unified {layer, select, logical {attribute} other {column}}
       SPLIT_FIELD: Split {layer, select, logical {attribute} other {column}}
+    CONSTRAINTS_LABEL: Constraints
+    DELETE_CONSTRAINT_TITLE: Delete Constraint
+    DELETE_CONSTRAINT_DESCRIPTION: Are you sure you want to delete this constraint?
+    CONSTRAINT_PROPERTIES:
+      NAME: Name
+      TYPE: Type
+      FIELDS: "{layer, select, logical {Attributes} other {Columns}}"
+    CONSTRAINT_TYPE:
+      PRIMARY_KEY: Primary Key
+      FOREIGN_KEY: "{layer, select, logical {Relationship} other {Foreign Key}}"
+      UNIQUE: "{layer, select, logical {Alternate Key} other {Unique}}"
+      CHECK: "{layer, select, logical {Business Rule} other {Check}}"
+    CONSTRAINTS_TABLE:
+      EMPTY_LABEL: This {layer, select, logical {entity} other {table}} does not contain any constraints.
+      RENAME_CONSTRAINT: Rename constraint
+      DELETE_CONSTRAINT: Delete constraint
   EDGE_FIELD:
     EDIT_LABEL: Edit Relationship {layer, select, logical {Attribute} other {Column}}
   EDGE:

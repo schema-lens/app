@@ -1,0 +1,53 @@
+<mat-table [dataSource]="constraints()" [trackBy]="trackById" class="data-model-node-editor__table">
+  <ng-container matColumnDef="icon">
+    <mat-header-cell *matHeaderCellDef/>
+    <mat-cell *matCellDef="let constraint">
+      <app-data-model-constraint-icon [type]="constraint.type" />
+    </mat-cell>
+  </ng-container>
+
+  <ng-container matColumnDef="name">
+    <mat-header-cell *matHeaderCellDef>{{ ('DATA_MODEL.NODE.CONSTRAINT_PROPERTIES.NAME' | translate)() }}</mat-header-cell>
+    <mat-cell *matCellDef="let constraint" class="text-code">{{ constraint.name }}</mat-cell>
+  </ng-container>
+
+  <ng-container matColumnDef="type">
+    <mat-header-cell *matHeaderCellDef>{{ ('DATA_MODEL.NODE.CONSTRAINT_PROPERTIES.TYPE' | translate)() }}</mat-header-cell>
+    <mat-cell *matCellDef="let constraint">{{ ('DATA_MODEL.NODE.CONSTRAINT_TYPE.' + constraint.type | translate)() }}</mat-cell>
+  </ng-container>
+
+  <ng-container matColumnDef="fields">
+    <mat-header-cell *matHeaderCellDef>{{ ('DATA_MODEL.NODE.CONSTRAINT_PROPERTIES.FIELDS' | translate)() }}</mat-header-cell>
+    <mat-cell *matCellDef="let constraint" class="text-code">{{ constraint.fieldNames.join(', ') }}</mat-cell>
+  </ng-container>
+
+  <ng-container matColumnDef="actions">
+    <mat-header-cell *matHeaderCellDef/>
+    <mat-cell *matCellDef="let constraint">
+      <button mat-icon-button #trigger="matMenuTrigger"
+              [matMenuTriggerFor]="constraintMenu"
+              [matMenuTriggerData]="{ constraint, trigger }">
+        <mat-icon>more_vert</mat-icon>
+      </button>
+    </mat-cell>
+  </ng-container>
+
+  <mat-header-row *matHeaderRowDef="displayedColumns()"/>
+  <mat-row *matRowDef="let constraint; columns: displayedColumns();"/>
+  <div *matNoDataRow class="data-model-node-editor__table__empty">
+    {{ ('DATA_MODEL.NODE.CONSTRAINTS_TABLE.EMPTY_LABEL' | translate)() }}
+  </div>
+</mat-table>
+
+<mat-menu #constraintMenu xPosition="before">
+  <ng-template matMenuContent let-constraint="constraint" let-trigger="trigger">
+    <button mat-menu-item (click)="trigger.closeMenu(); renameConstraint.emit(constraint)">
+      <mat-icon>edit</mat-icon>
+      {{ ('DATA_MODEL.NODE.CONSTRAINTS_TABLE.RENAME_CONSTRAINT' | translate)() }}
+    </button>
+    <button mat-menu-item (click)="trigger.closeMenu(); deleteConstraint.emit(constraint)">
+      <mat-icon>delete</mat-icon>
+      {{ ('DATA_MODEL.NODE.CONSTRAINTS_TABLE.DELETE_CONSTRAINT' | translate)() }}
+    </button>
+  </ng-template>
+</mat-menu>

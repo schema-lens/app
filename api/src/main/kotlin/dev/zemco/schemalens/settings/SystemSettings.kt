@@ -1,6 +1,8 @@
 package dev.zemco.schemalens.settings
 
+import dev.zemco.schemalens.modeling.constraints.DataModelConstraintNamePatterns
 import jakarta.persistence.Column
+import jakarta.persistence.Embedded
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
@@ -30,6 +32,9 @@ class SystemSettings(
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 32)
     var ipVersion: IpVersion = IpVersion.BOTH,
+
+    @Embedded
+    var constraintNamePatterns: DataModelConstraintNamePatterns = DataModelConstraintNamePatterns(),
 ) {
     enum class HostValidation { NON_LOCAL_IP, IP_ONLY, FULL }
     enum class IpVersion { BOTH, IPV4, IPV6 }

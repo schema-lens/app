@@ -1,5 +1,6 @@
 package dev.zemco.schemalens.settings
 
+import dev.zemco.schemalens.modeling.constraints.DataModelConstraintNamePatterns
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 
@@ -19,6 +20,11 @@ class SystemSettingsServiceImpl(
         return settingsRepository.save(settings).also {
             LOGGER.info("Updated system settings: registrationEnabled={}", it.registrationEnabled)
         }
+    }
+
+    override fun updateConstraintNamePatterns(patterns: DataModelConstraintNamePatterns): SystemSettings {
+        val settings = getSettings().apply { constraintNamePatterns = patterns }
+        return settingsRepository.save(settings)
     }
 
     private companion object {

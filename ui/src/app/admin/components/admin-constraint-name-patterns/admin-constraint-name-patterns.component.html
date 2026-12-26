@@ -1,0 +1,24 @@
+<app-section size="large" icon="rule" [title]="('ADMIN.MODELER_SETTINGS.CONSTRAINT_NAME_PATTERNS_LABEL' | translate)()">
+  @if (loadState() === 'loading') {
+    <app-progress-spinner [center]="true" />
+  } @else if (loadState() === 'failed') {
+    <app-alert class="d-block" type="error">{{ ('GENERIC.ERROR_LABEL' | translate)() }}</app-alert>
+  } @else {
+    @if (saveFailed()) {
+      <app-alert class="d-block mb-1" type="error">{{ ('GENERIC.ERROR_LABEL' | translate)() }}</app-alert>
+    }
+
+    <app-data-model-constraint-name-patterns-form [form]="patternsForm" />
+
+    <div class="admin-settings__actions">
+      <button mat-flat-button type="button" [disabled]="saveInProgress() || patternsForm.invalid" (click)="save()">
+        <mat-icon>save</mat-icon>
+        @if (saveInProgress()) {
+          <app-progress-spinner [center]="true" size="small" />
+        } @else {
+          {{ ('GENERIC.SAVE_LABEL' | translate)() }}
+        }
+      </button>
+    </div>
+  }
+</app-section>

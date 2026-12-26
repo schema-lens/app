@@ -13,6 +13,7 @@ default:
   - calendar_today
   - call_merge
   - call_split
+  - category
   - center_focus_strong
   - check
   - close
@@ -54,6 +55,7 @@ default:
   - pin
   - raw_on
   - report
+  - rule
   - save
   - schema
   - subject

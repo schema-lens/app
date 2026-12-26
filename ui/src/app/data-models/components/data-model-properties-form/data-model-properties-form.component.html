@@ -15,6 +15,12 @@
     </mat-slide-toggle>
   </app-section>
 
+  @if (properties()) {
+    <app-section [title]="('DATA_MODEL.CONSTRAINT_NAME_PATTERNS.LABEL' | translate)()" icon="rule">
+      <app-data-model-constraint-name-patterns-form [form]="propertiesForm.controls.constraintNamePatterns" />
+    </app-section>
+  }
+
   <app-save-delete-control
     [deleteVisible]="properties() !== null"
     (save)="submit()"

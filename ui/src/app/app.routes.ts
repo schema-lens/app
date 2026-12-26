@@ -243,10 +243,6 @@ export const appRoutes: Route[] = [
         loadComponent: () => import('./admin/components/admin-faq/admin-faq.component').then(c => c.AdminFaqComponent),
       },
       {
-        path: 'default-data-types',
-        loadComponent: () => import('./admin/components/admin-data-types/admin-data-types.component').then(c => c.AdminDataTypesComponent),
-      },
-      {
         path: 'backup',
         loadComponent: () => import('./admin/components/admin-backup/admin-backup.component').then(c => c.AdminBackupComponent),
       },
@@ -254,6 +250,11 @@ export const appRoutes: Route[] = [
         path: 'settings',
         loadComponent: () =>
           import('./admin/components/admin-system-settings/admin-system-settings.component').then(c => c.AdminSystemSettingsComponent),
+      },
+      {
+        path: 'modeler-settings',
+        loadComponent: () =>
+          import('./admin/components/admin-modeler-settings/admin-modeler-settings.component').then(c => c.AdminModelerSettingsComponent),
       },
     ],
   },

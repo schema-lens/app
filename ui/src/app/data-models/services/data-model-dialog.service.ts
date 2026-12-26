@@ -15,6 +15,7 @@ import {
 } from '../components/data-model-edge-field-form-dialog/data-model-edge-field-form-dialog.component';
 import { DataModelEdgeField } from '../models/data-model-edge.model';
 import {
+  dataModelConstraintNameValidators,
   dataModelDataTypeNameValidators,
   dataModelDiagramNameValidators,
   dataModelFieldNameValidators,
@@ -90,6 +91,15 @@ export class DataModelDialogService {
     });
   }
 
+  openRenameConstraintDialog(name: string, existingNames: string[]): Observable<string | null> {
+    return this.dialogService.openInputDialog({
+      titleKey: 'DATA_MODEL.NODE.CONSTRAINTS_TABLE.RENAME_CONSTRAINT',
+      labelKey: 'DATA_MODEL.NODE.CONSTRAINT_PROPERTIES.NAME',
+      initialValue: name,
+      validators: dataModelConstraintNameValidators(existingNames),
+    });
+  }
+
   openDeleteNodeConfirmationDialog(): Observable<boolean | null> {
     return this.dialogService.openConfirmationDialog(
       'DATA_MODEL.NODE.DELETE_TITLE',
@@ -112,6 +122,15 @@ export class DataModelDialogService {
       'DATA_MODEL.NODE.DELETE_FIELD_DESCRIPTION',
       'danger',
       { restoreFocus: `#${NODE_FIELD_ADD_BUTTON_ID}` },
+    );
+  }
+
+  openDeleteConstraintConfirmationDialog(): Observable<boolean | null> {
+    return this.dialogService.openConfirmationDialog(
+      'DATA_MODEL.NODE.DELETE_CONSTRAINT_TITLE',
+      'DATA_MODEL.NODE.DELETE_CONSTRAINT_DESCRIPTION',
+      'danger',
+      { restoreFocus: true },
     );
   }
 }

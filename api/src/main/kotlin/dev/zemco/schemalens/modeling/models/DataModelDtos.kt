@@ -1,17 +1,20 @@
 package dev.zemco.schemalens.modeling.models
 
+import dev.zemco.schemalens.modeling.constraints.DataModelConstraintNamePatternsDto
 import dev.zemco.schemalens.modeling.diagrams.DataModelDiagramSimpleDto
 import dev.zemco.schemalens.modeling.edges.DataModelEdgeDto
 import dev.zemco.schemalens.modeling.nodes.DataModelNodeDto
 import dev.zemco.schemalens.modeling.types.DataModelDataTypeDto
 import dev.zemco.schemalens.validation.OnCreate
 import dev.zemco.schemalens.validation.OnUpdate
+import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
 
 data class DataModelDto(
     val id: Long? = null,
     val name: String,
     val enabledContexts: DataModelEnabledContextsDto,
+    val constraintNamePatterns: DataModelConstraintNamePatternsDto,
 ) {
     companion object {
         fun from(model: DataModel): DataModelDto =
@@ -19,6 +22,7 @@ data class DataModelDto(
                 id = model.id,
                 name = model.name,
                 enabledContexts = DataModelEnabledContextsDto.from(model.enabledContexts),
+                constraintNamePatterns = DataModelConstraintNamePatternsDto.from(model.constraintNamePatterns),
             )
     }
 }
@@ -44,6 +48,8 @@ data class DataModelInputDto(
     @field:NotBlank(groups = [OnCreate::class, OnUpdate::class])
     val name: String,
     val enabledContexts: DataModelEnabledContextsDto = DataModelEnabledContextsDto(),
+    @field:Valid
+    val constraintNamePatterns: DataModelConstraintNamePatternsDto? = null,
 )
 
 data class DataModelDetailsDto(

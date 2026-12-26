@@ -32,6 +32,14 @@
       (goToEdge)="goToEdge($event)" />
   </app-section>
 
+  <app-section [title]="('DATA_MODEL.NODE.CONSTRAINTS_LABEL' | translate)()" icon="rule">
+    <app-data-model-node-constraints-table
+      [constraints]="constraints()"
+      [compact]="compact()"
+      (renameConstraint)="renameConstraint($event)"
+      (deleteConstraint)="deleteConstraint($event)" />
+  </app-section>
+
   <app-section [title]="('DATA_MODEL.NODE.COMMENT_LABEL' | translate)()" icon="subject">
     <mat-form-field class="w-100" subscriptSizing="dynamic">
       <textarea matInput formControlName="comment"></textarea>

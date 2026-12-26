@@ -18,6 +18,9 @@ import {
   UnifyFieldsRequest,
 } from '../data-model-node-fields-table/data-model-node-fields-table.component';
 import {
+  DataModelNodeConstraintsTableComponent,
+} from '../data-model-node-constraints-table/data-model-node-constraints-table.component';
+import {
   DataModelEdgeFieldEdit,
   DataModelField,
   DataModelNode,
@@ -32,6 +35,7 @@ import {
   UnifiedResolvedField,
 } from '../../models/resolved-field.model';
 import { DataModelEdge } from '../../models/data-model-edge.model';
+import { DataModelConstraint } from '../../models/data-model-constraint.model';
 import { DataModelNodeFieldResolver } from '../../services/data-model-node-field.resolver';
 import { filter, finalize, Observable, tap } from 'rxjs';
 import { DataModelStore } from '../../data-model.store';
@@ -49,6 +53,13 @@ import { dataModelCommentValidators } from '../../validators/data-model-comment.
 import { FormatGenericValidationErrorsPipe } from '../../../shared/pipes/format-generic-validation-errors.pipe';
 import { GO_TO_EDGE_HANDLER } from '../../services/data-model-go-to-edge-handler.service';
 
+const PLACEHOLDER_CONSTRAINTS: DataModelConstraint[] = [
+  { constraintId: 1, name: 'PK_EMPLOYEE', type: 'PRIMARY_KEY', fieldNames: ['ID'] },
+  { constraintId: 2, name: 'FK_EMPLOYEE_DEPARTMENT', type: 'FOREIGN_KEY', fieldNames: ['DEPARTMENT_ID'] },
+  { constraintId: 3, name: 'UQ_EMPLOYEE_NAME', type: 'UNIQUE', fieldNames: ['FIRST_NAME', 'LAST_NAME'] },
+  { constraintId: 4, name: 'CK_EMPLOYEE_SALARY', type: 'CHECK', fieldNames: ['SALARY'] },
+];
+
 @Component({
   selector: 'app-data-model-node-editor',
   templateUrl: './data-model-node-editor.component.html',
@@ -60,6 +71,7 @@ import { GO_TO_EDGE_HANDLER } from '../../services/data-model-go-to-edge-handler
     MatInput,
     MatError,
     DataModelNodeFieldsTableComponent,
+    DataModelNodeConstraintsTableComponent,
     MatIconButton,
     MatTooltip,
     MatIcon,
@@ -100,6 +112,10 @@ export class DataModelNodeEditorComponent implements DataModelEditor {
 
   private readonly fieldDraft = linkedSignal(() => ({ fields: this.persistedFields().fields, modified: false }));
   fields = computed(() => this.fieldDraft().fields);
+  constraints = linkedSignal({
+    source: () => this.node().nodeId,
+    computation: () => PLACEHOLDER_CONSTRAINTS,
+  });
 
   private propertiesModified = false;
   private saving = false;
@@ -234,6 +250,29 @@ export class DataModelNodeEditorComponent implements DataModelEditor {
 
     this.addFieldButton().focus();
     this.replaceField(field, ...field.members);
+  }
+
+  renameConstraint(constraint: DataModelConstraint): void {
+    const existingNames = this.constraints().filter(row => row !== constraint).map(row => row.name);
+
+    this.modelDialogService
+      .openRenameConstraintDialog(constraint.name, existingNames)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(name => {
+        if (name !== null) {
+          this.constraints.update(rows => rows.map(row => row === constraint ? { ...row, name } : row));
+        }
+      });
+  }
+
+  deleteConstraint(constraint: DataModelConstraint): void {
+    this.modelDialogService
+      .openDeleteConstraintConfirmationDialog()
+      .pipe(
+        filter(r => !!r),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => this.constraints.update(rows => rows.filter(row => row !== constraint)));
   }
 
   goToEdge(edge: DataModelEdge): void {

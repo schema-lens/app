@@ -2,6 +2,7 @@ package dev.zemco.schemalens.modeling.models
 
 import dev.zemco.schemalens.ResourceNotFoundException
 import dev.zemco.schemalens.auth.User
+import dev.zemco.schemalens.modeling.constraints.DataModelConstraintNamePatterns
 import dev.zemco.schemalens.modeling.diagrams.DataModelDiagram
 import dev.zemco.schemalens.modeling.edges.DataModelEdge
 import dev.zemco.schemalens.modeling.nodes.DataModelNode
@@ -35,6 +36,9 @@ class DataModel(
 
     @Embedded
     var enabledContexts: DataModelEnabledContexts = DataModelEnabledContexts(),
+
+    @Embedded
+    var constraintNamePatterns: DataModelConstraintNamePatterns = DataModelConstraintNamePatterns(),
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "owner_id", nullable = false, insertable = false, updatable = false)

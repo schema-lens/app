@@ -2071,4 +2071,34 @@
       </column>
     </addColumn>
   </changeSet>
+
+  <changeSet id="2026-12-26T1800-default-constraint-name-patterns"
+             author="Erik Zemčík (zemcik.erik@gmail.com)">
+    <addColumn tableName="system_settings">
+      <column name="primary_key_name_pattern" type="VARCHAR(128)" defaultValue="PK_{table}">
+        <constraints nullable="false" />
+      </column>
+      <column name="foreign_key_name_pattern" type="VARCHAR(128)" defaultValue="FK_{table}_{referenced_table}">
+        <constraints nullable="false" />
+      </column>
+      <column name="unique_name_pattern" type="VARCHAR(128)" defaultValue="UQ_{table}_{referenced_table}">
+        <constraints nullable="false" />
+      </column>
+    </addColumn>
+  </changeSet>
+
+  <changeSet id="2026-12-26T1801-data-model-constraint-name-patterns"
+             author="Erik Zemčík (zemcik.erik@gmail.com)">
+    <addColumn tableName="data_model">
+      <column name="primary_key_name_pattern" type="VARCHAR(128)">
+        <constraints nullable="false" />
+      </column>
+      <column name="foreign_key_name_pattern" type="VARCHAR(128)">
+        <constraints nullable="false" />
+      </column>
+      <column name="unique_name_pattern" type="VARCHAR(128)">
+        <constraints nullable="false" />
+      </column>
+    </addColumn>
+  </changeSet>
 </databaseChangeLog>
