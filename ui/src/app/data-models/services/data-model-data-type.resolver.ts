@@ -26,7 +26,7 @@ export class DataModelDataTypeResolver {
     return this.applyParameters(template, parameters);
   }
 
-  private applyParameters(template: string, parameters: DataModelFieldDataTypeParameter[]): string {
+  applyParameters(template: string, parameters: DataModelFieldDataTypeParameter[]): string {
     if (!parameters.length) {
       return template;
     }

@@ -39,6 +39,7 @@ import { DataModelConstraint, otherConstraintNames } from '../../models/data-mod
 import { DataModelNodeConstraintResolver } from '../../services/data-model-node-constraint.resolver';
 import { DataModelNodeFieldResolver } from '../../services/data-model-node-field.resolver';
 import { filter, finalize, Observable, tap } from 'rxjs';
+import { DataModelContextState } from '../../data-model-context.state';
 import { DataModelStore } from '../../data-model.store';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatIconButton } from '@angular/material/button';
@@ -81,6 +82,7 @@ export class DataModelNodeEditorComponent implements DataModelEditor {
   private readonly addFieldButton = viewChild.required(MatIconButton);
 
   store = inject(DataModelStore);
+  private contextState = inject(DataModelContextState);
   private goToEdgeHandler = inject(GO_TO_EDGE_HANDLER);
   private fieldResolver = inject(DataModelNodeFieldResolver);
   private constraintResolver = inject(DataModelNodeConstraintResolver);
@@ -121,7 +123,7 @@ export class DataModelNodeEditorComponent implements DataModelEditor {
     const edges = this.store.edges()
       .map(edge => ({ ...edge, ...edgeConstraintNames.find(names => names.edgeId === edge.edgeId) }));
 
-    return this.constraintResolver.resolveImplicitConstraints(node, edges, this.fields());
+    return this.constraintResolver.resolveImplicitConstraints(node, edges, this.contextState.dbSystem(), this.fields());
   });
 
   private saving = false;
@@ -334,6 +336,13 @@ export class DataModelNodeEditorComponent implements DataModelEditor {
 
   private setConstraintName(constraint: DataModelConstraint, name: string | null): void {
     if (constraint.type === 'CHECK') {
+      const [fieldName] = constraint.fieldNames;
+
+      this.setFields(this.fields().map(row =>
+        row.source === 'direct' && row.field.name === fieldName
+          ? { ...row, field: { ...row.field, checkName: name } }
+          : row,
+      ));
       return;
     }
 

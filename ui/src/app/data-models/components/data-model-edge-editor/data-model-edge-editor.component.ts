@@ -14,6 +14,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 import { deepEqual } from 'fast-equals';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { DataModelContextState } from '../../data-model-context.state';
 import { DataModelStore } from '../../data-model.store';
 import { DataModelEdgeCycleService } from '../../services/data-model-edge-cycle.service';
 import { DataModelNodeConstraintResolver } from '../../services/data-model-node-constraint.resolver';
@@ -58,6 +59,7 @@ export class DataModelEdgeEditorComponent implements DataModelEditor {
   compact = input<boolean>(false);
 
   private store = inject(DataModelStore);
+  private contextState = inject(DataModelContextState);
   private fb = inject(FormBuilder);
   private cycleService = inject(DataModelEdgeCycleService);
   private goToNodeHandler = inject(GO_TO_NODE_HANDLER);
@@ -114,7 +116,7 @@ export class DataModelEdgeEditorComponent implements DataModelEditor {
 
     const { edgeId } = this.edge();
     const edges = this.store.edges().map(edge => edge.edgeId === edgeId ? { ...edge, ...this.constraintProperties() } : edge);
-    return this.constraintResolver.resolveImplicitConstraints(node, edges);
+    return this.constraintResolver.resolveImplicitConstraints(node, edges, this.contextState.dbSystem());
   });
 
   constraintsExpanded = signal<boolean>(false);

@@ -1,15 +1,18 @@
 import { inject, Injectable } from '@angular/core';
+import { DataModelingDbSystem } from '../data-model-context.state';
 import { DataModelStore } from '../data-model.store';
-import { DataModelConstraint, DataModelImplicitConstraintNames } from '../models/data-model-constraint.model';
+import { DataModelCheckConstraint, DataModelConstraint, DataModelImplicitConstraintNames } from '../models/data-model-constraint.model';
 import { DataModelEdge } from '../models/data-model-edge.model';
 import { DataModelNode } from '../models/data-model-node.model';
 import { inheritedMembers, ResolvedField } from '../models/resolved-field.model';
+import { DataModelDataTypeResolver } from './data-model-data-type.resolver';
 import { DataModelNodeFieldResolver } from './data-model-node-field.resolver';
 
 @Injectable({ providedIn: 'root' })
 export class DataModelNodeConstraintResolver {
   private store = inject(DataModelStore);
   private fieldResolver = inject(DataModelNodeFieldResolver);
+  private typeResolver = inject(DataModelDataTypeResolver);
 
   resolveImplicitConstraintNames({ nodeId, primaryKeyName }: DataModelNode): DataModelImplicitConstraintNames {
     const edgeConstraintNames = this.store.edges()
@@ -22,6 +25,7 @@ export class DataModelNodeConstraintResolver {
   resolveImplicitConstraints(
     node: DataModelNode,
     edges: DataModelEdge[],
+    dbSystem: DataModelingDbSystem | null,
     fields: ResolvedField[] = this.fieldResolver.resolveFields(node, edges),
   ): DataModelConstraint[] {
     const patterns = this.store.model()?.constraintNamePatterns;
@@ -38,7 +42,7 @@ export class DataModelNodeConstraintResolver {
         type: 'PRIMARY_KEY',
         constraintId: null,
         customName: primaryKeyName,
-        generatedName: this.generateName(patterns.primaryKey, name),
+        generatedName: this.generateName(patterns.primaryKey, { table: name }),
         fieldNames: primaryKeyFields.map(row => row.field.name),
       });
     }
@@ -64,7 +68,7 @@ export class DataModelNodeConstraintResolver {
         constraintId: null,
         edgeId,
         customName: foreignKeyName,
-        generatedName: this.generateName(patterns.foreignKey, name, referencedName),
+        generatedName: this.generateName(patterns.foreignKey, { table: name, referenced_table: referencedName }),
         fieldNames,
       });
 
@@ -77,20 +81,49 @@ export class DataModelNodeConstraintResolver {
           constraintId: null,
           edgeId,
           customName: uniqueName,
-          generatedName: this.generateName(patterns.unique, name, referencedName),
+          generatedName: this.generateName(patterns.unique, { table: name, referenced_table: referencedName }),
           fieldNames,
         });
       }
     }
 
-    return constraints;
+    return dbSystem ? [...constraints, ...this.resolveCheckConstraints(name, fields, dbSystem)] : constraints;
+  }
+
+  private resolveCheckConstraints(table: string, fields: ResolvedField[], dbSystem: DataModelingDbSystem): DataModelCheckConstraint[] {
+    return fields.flatMap<DataModelCheckConstraint>(row => {
+      if (row.source !== 'direct') {
+        // values of inherited fields are already checked in the table they come from
+        return [];
+      }
+
+      const { name, typeId, typeParameters, checkName } = row.field;
+
+      const mapping = this.store.dataTypes()
+        .find(type => type.typeId === typeId)?.mappings
+        .find(mapping => mapping.dbSystem === dbSystem);
+
+      if (!mapping?.checkConstraint) {
+        return [];
+      }
+
+      const pattern = mapping.checkConstraintNamePattern;
+      return [{
+        type: 'CHECK',
+        constraintId: null,
+        customName: checkName,
+        generatedName: pattern && this.generateName(pattern, { table, column: name }),
+        fieldNames: [name],
+        expression: this.typeResolver.applyParameters(mapping.checkConstraint, typeParameters).replaceAll('{column}', () => name),
+      }];
+    });
   }
 
   private belongsToEdge(row: ResolvedField, edgeId: number): boolean {
     return row.source !== 'direct' && inheritedMembers(row).some(member => member.edge.edgeId === edgeId);
   }
 
-  private generateName(pattern: string, table: string, referencedTable = ''): string {
-    return pattern.replace(/{(referenced_)?table}/g, (_, referenced) => referenced ? referencedTable : table);
+  private generateName(pattern: string, values: Record<string, string | undefined>): string {
+    return pattern.replace(/{(\w+)}/g, (_, placeholder) => values[placeholder] ?? '');
   }
 }

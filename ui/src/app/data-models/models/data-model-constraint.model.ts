@@ -23,6 +23,7 @@ export interface DataModelUniqueConstraint extends BaseDataModelConstraint {
 
 export interface DataModelCheckConstraint extends BaseDataModelConstraint {
   type: 'CHECK';
+  expression: string;
 }
 
 export type DataModelConstraint =

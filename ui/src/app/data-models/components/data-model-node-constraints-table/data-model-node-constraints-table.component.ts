@@ -37,6 +37,7 @@ export class DataModelNodeConstraintsTableComponent {
 
   trackById(_index: number, constraint: DataModelConstraint): string {
     const edgeId = 'edgeId' in constraint ? constraint.edgeId : null;
-    return `${constraint.constraintId}-${constraint.type}-${edgeId}`;
+    const fieldName = constraint.type === 'CHECK' ? constraint.fieldNames[0] : null;
+    return `${constraint.constraintId}-${constraint.type}-${edgeId}-${fieldName}`;
   }
 }

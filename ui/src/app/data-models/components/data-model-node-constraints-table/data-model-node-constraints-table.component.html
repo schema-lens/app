@@ -1,4 +1,4 @@
-<mat-table [dataSource]="constraints()" [trackBy]="trackById" class="data-model-node-editor__table">
+<mat-table [dataSource]="constraints()" [trackBy]="trackById" class="data-model-node-editor__table data-model-node-editor__constraints-table">
   <ng-container matColumnDef="icon">
     <mat-header-cell *matHeaderCellDef/>
     <mat-cell *matCellDef="let constraint">
@@ -27,7 +27,9 @@
 
   <ng-container matColumnDef="fields">
     <mat-header-cell *matHeaderCellDef>{{ ('DATA_MODEL.NODE.CONSTRAINT_PROPERTIES.FIELDS' | translate)() }}</mat-header-cell>
-    <mat-cell *matCellDef="let constraint" class="text-code">{{ constraint.fieldNames.join(', ') }}</mat-cell>
+    <mat-cell *matCellDef="let constraint" class="text-code">
+      {{ constraint.type === 'CHECK' ? constraint.expression : constraint.fieldNames.join(', ') }}
+    </mat-cell>
   </ng-container>
 
   <ng-container matColumnDef="actions">
