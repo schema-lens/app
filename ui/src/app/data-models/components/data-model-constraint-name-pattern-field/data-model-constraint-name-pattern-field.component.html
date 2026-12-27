@@ -1,0 +1,10 @@
+<mat-form-field class="w-100" subscriptSizing="dynamic">
+  <mat-label>{{ label() }}</mat-label>
+  <input matInput [required]="required()" [formControl]="control()">
+  <mat-hint>{{ ('DATA_MODEL.CONSTRAINT_NAME_PATTERNS.HINT' | translate: { placeholders: placeholders() })() }}</mat-hint>
+  @if (control().hasError('pattern')) {
+    <mat-error>{{ ('DATA_MODEL.CONSTRAINT_NAME_PATTERNS.INVALID' | translate: { placeholders: placeholders(), required: '{table}' })() }}</mat-error>
+  } @else if (control().invalid) {
+    <mat-error>{{ (control().errors | formatGenericValidationErrors)() }}</mat-error>
+  }
+</mat-form-field>

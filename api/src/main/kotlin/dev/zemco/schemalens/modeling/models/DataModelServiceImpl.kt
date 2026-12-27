@@ -68,6 +68,7 @@ class DataModelServiceImpl(
                     dataType = dataType,
                     physical = mapping.physical,
                     checkConstraint = mapping.checkConstraint,
+                    checkConstraintNamePattern = mapping.checkConstraintNamePattern,
                 )
             }
 

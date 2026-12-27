@@ -160,7 +160,7 @@ export class DataModelNodeEditorComponent implements DataModelEditor {
         }
 
         const fields = this.fields();
-        const newField: DataModelField = { ...field, fieldId: null, position: fields.length };
+        const newField: DataModelField = { ...field, fieldId: null, position: fields.length, checkName: null };
         this.setFields([...fields, { source: 'direct', field: newField }]);
       });
   }

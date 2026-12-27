@@ -2122,4 +2122,25 @@
       <column name="unique_name" type="VARCHAR(128)" />
     </addColumn>
   </changeSet>
+
+  <changeSet id="2026-12-27T0002-data-model-data-type-check-constraint-name-pattern"
+             author="Erik Zemčík (zemcik.erik@gmail.com)">
+    <addColumn tableName="data_model_data_type_oracle">
+      <column name="check_constraint_name_pattern" type="VARCHAR(128)" />
+    </addColumn>
+  </changeSet>
+
+  <changeSet id="2026-12-27T0003-data-model-default-data-type-check-constraint-name-pattern"
+             author="Erik Zemčík (zemcik.erik@gmail.com)">
+    <addColumn tableName="data_model_default_data_type_oracle">
+      <column name="check_constraint_name_pattern" type="VARCHAR(128)" />
+    </addColumn>
+  </changeSet>
+
+  <changeSet id="2026-12-27T0004-data-model-node-field-check-name"
+             author="Erik Zemčík (zemcik.erik@gmail.com)">
+    <addColumn tableName="data_model_node_field">
+      <column name="check_name" type="VARCHAR(128)" />
+    </addColumn>
+  </changeSet>
 </databaseChangeLog>

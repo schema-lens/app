@@ -14,16 +14,11 @@ class DataModelDataTypeOracleServiceImpl : DataModelDataTypeOracleService {
         }
 
         val physical = normalizePhysicalDataType(requestedMapping)
-        val checkConstraint = requestedMapping.checkConstraint.normalizeCheckConstraint()
-
-        dataType.oracle = dataType.oracle?.apply {
-            this.physical = physical
-            this.checkConstraint = checkConstraint
-        } ?: DataModelDataTypeOracle(
-            dataType = dataType,
-            physical = physical,
-            checkConstraint = checkConstraint,
-        )
+        val oracleMapping = dataType.oracle ?: DataModelDataTypeOracle(dataType = dataType, physical = physical)
+        oracleMapping.physical = physical
+        oracleMapping.checkConstraint = requestedMapping.checkConstraint?.trim()?.ifEmpty { null }
+        oracleMapping.checkConstraintNamePattern = requestedMapping.checkConstraintNamePattern
+        dataType.oracle = oracleMapping
     }
 
     private fun findRequestedOracleMapping(mappings: List<DataModelDataTypeMappingDto>): DataModelDataTypeMappingDto? {
@@ -47,9 +42,6 @@ class DataModelDataTypeOracleServiceImpl : DataModelDataTypeOracleService {
 
         return physical
     }
-
-    private fun String?.normalizeCheckConstraint(): String? =
-        this?.trim()?.takeIf { it.isNotEmpty() }
 
     private companion object {
         const val ORACLE_DB_SYSTEM = "oracle"

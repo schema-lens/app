@@ -42,7 +42,7 @@ export class DataModelNodeFieldResolver {
         rows.push({
           source: 'edge',
           edge,
-          field: { ...source, ...field, isPrimaryKey: edge.isIdentifying, isNullable: !edge.isMandatory },
+          field: { ...source, ...field, isPrimaryKey: edge.isIdentifying, isNullable: !edge.isMandatory, checkName: null },
         });
       }
     }
@@ -81,6 +81,7 @@ export class DataModelNodeFieldResolver {
         isPrimaryKey: members.some(member => member.field.isPrimaryKey),
         isNullable: members.every(member => member.field.isNullable),
         comment: null,
+        checkName: null,
       },
     };
   }

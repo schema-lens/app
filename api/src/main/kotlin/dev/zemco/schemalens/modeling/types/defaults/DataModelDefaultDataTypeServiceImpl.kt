@@ -99,22 +99,24 @@ class DataModelDefaultDataTypeServiceImpl(
         }
 
         val physical = mapping.physicalDataType.trim()
-        val checkConstraint = mapping.checkConstraint?.trim()?.takeIf { it.isNotEmpty() }
-        oracle = oracle?.apply {
-            this.physical = physical
-            this.checkConstraint = checkConstraint
-        } ?: DataModelDefaultDataTypeOracle(
-            dataType = this,
-            physical = physical,
-            checkConstraint = checkConstraint,
-        )
+        val oracleMapping = oracle ?: DataModelDefaultDataTypeOracle(dataType = this, physical = physical)
+        oracleMapping.physical = physical
+        oracleMapping.checkConstraint = mapping.checkConstraint?.trim()?.ifEmpty { null }
+        oracleMapping.checkConstraintNamePattern = mapping.checkConstraintNamePattern
+        oracle = oracleMapping
     }
 
     private fun DataModelDefaultDataType.toDto(): AdminDataTypeDto = AdminDataTypeDto(
         typeId = id!!,
         name = name,
         parameters = parameters.map { DataModelDataTypeParameterDto(it.id.name) }.sortedBy { it.name },
-        mappings = oracle?.let { listOf(DataModelDataTypeMappingDto("oracle", it.physical, it.checkConstraint)) }
-            ?: emptyList(),
+        mappings = listOfNotNull(oracle?.let {
+            DataModelDataTypeMappingDto(
+                dbSystem = "oracle",
+                physicalDataType = it.physical,
+                checkConstraint = it.checkConstraint,
+                checkConstraintNamePattern = it.checkConstraintNamePattern,
+            )
+        }),
     )
 }

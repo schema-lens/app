@@ -5,9 +5,10 @@ import dev.zemco.schemalens.validation.OnUpdate
 import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.Size
 
-private const val NAME_PATTERN_MAX_LENGTH = 128
+internal const val NAME_PATTERN_MAX_LENGTH = 128
 private const val TABLE_PATTERN = """(?![\d_$#])(?=.*\{table})([\w$#]|\{table})+"""
 private const val RELATIONSHIP_PATTERN = """(?![\d_$#])(?=.*\{table})([\w$#]|\{(referenced_)?table})+"""
+internal const val CHECK_PATTERN = """(?![\d_$#])(?=.*\{table})([\w$#]|\{(table|column)})+"""
 
 data class DataModelConstraintNamePatternsDto(
     @field:Size(max = NAME_PATTERN_MAX_LENGTH, groups = [OnCreate::class, OnUpdate::class])

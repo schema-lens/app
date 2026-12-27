@@ -1,15 +1,8 @@
 <div class="data-model-constraint-name-patterns" [formGroup]="form()">
   @for (field of fields; track field.control) {
-    @let control = form().controls[field.control];
-    <mat-form-field subscriptSizing="dynamic">
-      <mat-label>{{ ('DATA_MODEL.NODE.CONSTRAINT_TYPE.' + field.type | translate)() }}</mat-label>
-      <input matInput required [formControlName]="field.control">
-      <mat-hint>{{ ('DATA_MODEL.CONSTRAINT_NAME_PATTERNS.HINT' | translate: { placeholders: field.placeholders })() }}</mat-hint>
-      @if (control.hasError('pattern')) {
-        <mat-error>{{ ('DATA_MODEL.CONSTRAINT_NAME_PATTERNS.INVALID' | translate: { placeholders: field.placeholders, required: '{table}' })() }}</mat-error>
-      } @else if (control.invalid) {
-        <mat-error>{{ (control.errors | formatGenericValidationErrors)() }}</mat-error>
-      }
-    </mat-form-field>
+    <app-data-model-constraint-name-pattern-field
+      [control]="form().controls[field.control]"
+      [label]="('DATA_MODEL.NODE.CONSTRAINT_TYPE.' + field.type | translate)()"
+      [type]="field.type" />
   }
 </div>

@@ -21,6 +21,7 @@ export interface DataModelField {
   position: number;
   typeParameters: DataModelFieldDataTypeParameter[];
   comment: string | null;
+  checkName: string | null;
 }
 
 export interface DataModelFieldDataTypeParameter {

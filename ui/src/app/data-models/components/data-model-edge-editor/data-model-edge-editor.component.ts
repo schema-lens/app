@@ -180,10 +180,16 @@ export class DataModelEdgeEditorComponent implements DataModelEditor {
 
   private updateConstraintNameControls(): void {
     const { foreignKeyName, uniqueName } = this.form.controls;
+    const saved = this.edge();
 
-    for (const [type, control] of [['FOREIGN_KEY', foreignKeyName], ['UNIQUE', uniqueName]] as const) {
+    for (const [type, control, savedName] of [
+      ['FOREIGN_KEY', foreignKeyName, saved.foreignKeyName],
+      ['UNIQUE', uniqueName, saved.uniqueName],
+    ] as const) {
       const constraint = this.constraints().find(row => row.type === type);
-      const existingNames = otherConstraintNames(this.toNodeConstraints(), constraint);
+      // a saved name can start to clash after a table rename or a pattern change, which must not block other edits
+      const isSavedName = constraint?.customName === savedName;
+      const existingNames = isSavedName ? [] : otherConstraintNames(this.toNodeConstraints(), constraint);
 
       control.setValidators(dataModelConstraintNameValidators(existingNames));
       setControlEnabled(control, constraint !== undefined);

@@ -10,6 +10,7 @@
     align-items: flex-start;
     gap: 1rem;
     width: 100%;
+    margin-bottom: 1rem;
   }
 
   &__mapping-field {
@@ -25,7 +26,6 @@
   @include breakpoints.breakpoint-down(md) {
     &__mapping-row {
       flex-direction: column;
-      gap: 0;
     }
 
     &__mapping-field {

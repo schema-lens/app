@@ -15,4 +15,5 @@ export interface DataModelDataTypeMapping {
   dbSystem: DataModelingDbSystem;
   physicalDataType: string;
   checkConstraint: string | null;
+  checkConstraintNamePattern: string | null;
 }

@@ -124,6 +124,7 @@ class DataModelNodeServiceImpl(
                     isNullable = input.isNullable
                     position = input.position
                     comment = input.comment.normalizedComment()
+                    checkName = input.checkName.normalizedConstraintName()
                 }
 
                 fieldDataTypeParameterService.syncParameters(
@@ -398,6 +399,7 @@ class DataModelNodeServiceImpl(
             isNullable = isNullable,
             position = position,
             comment = comment.normalizedComment(),
+            checkName = checkName.normalizedConstraintName(),
         )
     }
 

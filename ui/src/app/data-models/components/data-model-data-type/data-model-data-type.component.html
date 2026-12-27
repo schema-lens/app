@@ -26,7 +26,7 @@
     @if (contextState.dbSystem()) {
       <app-section [title]="('DATA_MODEL.DATA_TYPE.MAPPING_LABEL' | translate)()" icon="swap_horiz">
         <div class="data-model-data-type__mapping-row">
-          <mat-form-field class="data-model-data-type__mapping-field">
+          <mat-form-field class="data-model-data-type__mapping-field" subscriptSizing="dynamic">
             <mat-label>{{ ('DATA_MODEL.DATA_TYPE.PHYSICAL_DATA_TYPE_LABEL' | translate)() }}</mat-label>
             <input matInput formControlName="physicalDataType" [matAutocomplete]="physicalDataTypeAuto" />
             <mat-autocomplete #physicalDataTypeAuto="matAutocomplete">
@@ -38,16 +38,24 @@
                 </mat-optgroup>
               }
             </mat-autocomplete>
+            <mat-hint>{{ ('DATA_MODEL.DATA_TYPE.PHYSICAL_DATA_TYPE_HINT' | translate)() }}</mat-hint>
             @if (physicalDataTypeControl.invalid) {
               <mat-error>{{ (physicalDataTypeControl.errors | formatGenericValidationErrors)() }}</mat-error>
             }
           </mat-form-field>
 
-          <mat-form-field class="data-model-data-type__mapping-field">
+          <mat-form-field class="data-model-data-type__mapping-field" subscriptSizing="dynamic">
             <mat-label>{{ ('DATA_MODEL.DATA_TYPE.CHECK_CONSTRAINT_LABEL' | translate)() }}</mat-label>
             <textarea matInput formControlName="checkConstraint" rows="1"></textarea>
+            <mat-hint>{{ ('DATA_MODEL.DATA_TYPE.CHECK_CONSTRAINT_HINT' | translate)() }}</mat-hint>
           </mat-form-field>
         </div>
+
+        <app-data-model-constraint-name-pattern-field
+          [control]="propertiesForm.controls.checkConstraintNamePattern"
+          [label]="('DATA_MODEL.DATA_TYPE.CHECK_CONSTRAINT_NAME_PATTERN_LABEL' | translate)()"
+          type="CHECK"
+          [required]="!!propertiesForm.controls.checkConstraint.value?.trim()" />
       </app-section>
     }
 

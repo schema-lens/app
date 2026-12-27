@@ -28,4 +28,7 @@ class DataModelDefaultDataTypeOracle(
     @Lob
     @Column(name = "check_constraint")
     var checkConstraint: String? = null,
+
+    @Column(name = "check_constraint_name_pattern", length = 128)
+    var checkConstraintNamePattern: String? = null,
 )

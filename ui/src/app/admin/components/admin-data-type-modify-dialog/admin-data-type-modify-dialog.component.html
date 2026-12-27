@@ -16,7 +16,7 @@
       [label]="('DATA_MODEL.DATA_TYPE.PARAMETERS_LABEL' | translate)()"
       [placeholder]="('DATA_MODEL.DATA_TYPE.PARAMETER_PLACEHOLDER' | translate)()" />
 
-    <mat-form-field>
+    <mat-form-field subscriptSizing="dynamic">
       <mat-label>{{ ('ADMIN.DATA_TYPES.ORACLE_MAPPING_LABEL' | translate)() }}</mat-label>
       <input matInput formControlName="physicalDataType" [matAutocomplete]="physicalTypes" />
 
@@ -30,15 +30,23 @@
         }
       </mat-autocomplete>
 
+      <mat-hint>{{ ('DATA_MODEL.DATA_TYPE.PHYSICAL_DATA_TYPE_HINT' | translate)() }}</mat-hint>
       @if (formGroup.controls.physicalDataType.invalid) {
         <mat-error>{{ (formGroup.controls.physicalDataType.errors | formatGenericValidationErrors)() }}</mat-error>
       }
     </mat-form-field>
 
-    <mat-form-field>
+    <mat-form-field subscriptSizing="dynamic">
       <mat-label>{{ ('DATA_MODEL.DATA_TYPE.CHECK_CONSTRAINT_LABEL' | translate)() }}</mat-label>
       <textarea matInput formControlName="checkConstraint"></textarea>
+      <mat-hint>{{ ('DATA_MODEL.DATA_TYPE.CHECK_CONSTRAINT_HINT' | translate)() }}</mat-hint>
     </mat-form-field>
+
+    <app-data-model-constraint-name-pattern-field
+      [control]="formGroup.controls.checkConstraintNamePattern"
+      [label]="('DATA_MODEL.DATA_TYPE.CHECK_CONSTRAINT_NAME_PATTERN_LABEL' | translate)()"
+      type="CHECK"
+      [required]="!!formGroup.controls.checkConstraint.value?.trim()" />
   </form>
 </mat-dialog-content>
 

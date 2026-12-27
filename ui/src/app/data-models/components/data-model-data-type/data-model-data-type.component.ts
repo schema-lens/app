@@ -9,9 +9,9 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { TranslatePipe } from '../../../core/translate/translate.pipe';
 import { MatInput } from '@angular/material/input';
 import { FormatGenericValidationErrorsPipe } from '../../../shared/pipes/format-generic-validation-errors.pipe';
@@ -26,9 +26,12 @@ import { filter, finalize, switchMap, tap, map, startWith } from 'rxjs';
 import { SectionComponent } from '../../../shared/components/section/section.component';
 import { SaveDeleteControlComponent } from '../../../shared/components/save-delete-control/save-delete-control.component';
 import { MatAutocomplete, MatOption, MatAutocompleteTrigger, MatOptgroup } from '@angular/material/autocomplete';
+import { createDataTypeMappingControls, dataTypeMappingFromForm } from './data-model-data-type-mapping.form';
 import { DataModelPhysicalDataTypeService } from '../../services/data-model-physical-data-type.service';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { StringListFieldComponent } from '../../../shared/components/string-list-field/string-list-field.component';
+import {
+  DataModelConstraintNamePatternFieldComponent,
+} from '../data-model-constraint-name-pattern-field/data-model-constraint-name-pattern-field.component';
 import {
   dataModelDataTypeNameValidators,
   dataModelDataTypeParameterValidators,
@@ -46,6 +49,7 @@ import {
     LayoutHeaderAndContentComponent,
     AlertComponent,
     MatFormField,
+    MatHint,
     MatLabel,
     MatError,
     SectionComponent,
@@ -55,6 +59,7 @@ import {
     MatOptgroup,
     MatAutocompleteTrigger,
     StringListFieldComponent,
+    DataModelConstraintNamePatternFieldComponent,
   ],
 })
 export class DataModelDataTypeComponent {
@@ -75,8 +80,7 @@ export class DataModelDataTypeComponent {
   propertiesForm = this.fb.nonNullable.group({
     name: this.fb.nonNullable.control('', []),
     parameters: this.fb.nonNullable.control<string[]>([], dataModelDataTypeParameterValidators()),
-    physicalDataType: this.fb.nonNullable.control('', [Validators.maxLength(38)]),
-    checkConstraint: this.fb.control(''),
+    ...createDataTypeMappingControls(),
   });
 
   currentMappings = computed(() => {
@@ -136,7 +140,7 @@ export class DataModelDataTypeComponent {
       const mapping = this.currentMappings();
 
       if (mapping !== null) {
-        this.propertiesForm.patchValue(mapping, { emitEvent: false });
+        this.propertiesForm.patchValue(mapping);
       }
     });
   }
@@ -224,21 +228,14 @@ export class DataModelDataTypeComponent {
     const dbSystem = this.contextState.dbSystem();
 
     if (dbSystem == null) {
-      return this.dataType()?.mappings ?? [];
+      return currentMappings;
     }
 
-    const { physicalDataType, checkConstraint } = this.propertiesForm.getRawValue();
-    const normalizedPhysicalDataType = physicalDataType.trim();
-
-    if (normalizedPhysicalDataType.length === 0) {
+    const updatedMapping = dataTypeMappingFromForm(dbSystem, this.propertiesForm.getRawValue());
+    if (!updatedMapping) {
       return currentMappings.filter(mapping => mapping.dbSystem !== dbSystem);
     }
 
-    const updatedMapping: DataModelDataTypeMapping = {
-      dbSystem,
-      physicalDataType: normalizedPhysicalDataType,
-      checkConstraint: (checkConstraint?.length ?? 0) > 0 ? checkConstraint : null,
-    };
     const existingIndex = currentMappings.findIndex(mapping => mapping.dbSystem === dbSystem);
 
     return existingIndex !== -1

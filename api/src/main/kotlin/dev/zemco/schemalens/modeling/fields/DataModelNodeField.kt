@@ -40,6 +40,9 @@ class DataModelNodeField(
     @Column(name = "comment_text", length = 4000)
     var comment: String? = null,
 
+    @Column(name = "check_name", length = 128)
+    var checkName: String? = null,
+
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "field", cascade = [CascadeType.ALL], orphanRemoval = true)
     @OnDelete(action = OnDeleteAction.CASCADE)
     var typeParameters: MutableSet<DataModelFieldDataTypeParameter> = mutableSetOf(),

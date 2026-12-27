@@ -392,10 +392,13 @@ DATA_MODEL:
   DATA_TYPE:
     NAME_LABEL: Name
     PHYSICAL_DATA_TYPE_LABEL: Physical Data Type
+    PHYSICAL_DATA_TYPE_HINT: Use $ for parameters, e.g. VARCHAR2($length).
     PARAMETERS_LABEL: Parameters
     PARAMETER_PLACEHOLDER: Type new parameter
     MAPPING_LABEL: Mapping
     CHECK_CONSTRAINT_LABEL: Check Constraint
+    CHECK_CONSTRAINT_HINT: "Use '{column}' to reference the column name, e.g. '{column}' > 0."
+    CHECK_CONSTRAINT_NAME_PATTERN_LABEL: Check Constraint Name Pattern
     NO_MAPPING_LABEL: No mapping set
     CREATE_TITLE: Create New {layer, select, logical {Domain} other {Data Type}}
     SELECT_TITLE: Select {layer, select, logical {Domain} other {Data Type}}

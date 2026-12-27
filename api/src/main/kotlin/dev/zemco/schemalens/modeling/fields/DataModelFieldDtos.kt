@@ -1,5 +1,6 @@
 package dev.zemco.schemalens.modeling.fields
 
+import dev.zemco.schemalens.modeling.constraints.DATA_MODEL_CONSTRAINT_NAME_MAX_LENGTH
 import dev.zemco.schemalens.modeling.models.DATA_MODEL_COMMENT_MAX_LENGTH
 import dev.zemco.schemalens.validation.OnCreate
 import dev.zemco.schemalens.validation.OnUpdate
@@ -27,6 +28,8 @@ data class DataModelFieldInputDto(
     val typeParameters: List<DataModelFieldDataTypeParameterInputDto>? = null,
     @field:Size(max = DATA_MODEL_COMMENT_MAX_LENGTH, groups = [OnCreate::class, OnUpdate::class])
     val comment: String? = null,
+    @field:Size(max = DATA_MODEL_CONSTRAINT_NAME_MAX_LENGTH, groups = [OnCreate::class, OnUpdate::class])
+    val checkName: String? = null,
 )
 
 data class DataModelFieldDto(
@@ -38,6 +41,7 @@ data class DataModelFieldDto(
     val position: Short,
     val typeParameters: List<DataModelFieldDataTypeParameterDto> = emptyList(),
     val comment: String? = null,
+    val checkName: String? = null,
 ) {
     companion object {
         fun from(field: DataModelNodeField): DataModelFieldDto {
@@ -63,6 +67,7 @@ data class DataModelFieldDto(
                 position = field.position,
                 typeParameters = typeParameters,
                 comment = field.comment,
+                checkName = field.checkName,
             )
         }
     }
