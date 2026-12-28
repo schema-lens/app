@@ -12,6 +12,7 @@
       mat-icon-button
       type="button"
       [id]="addFieldButtonId"
+      [disabled]="!canEdit()"
       [matTooltip]="('DATA_MODEL.NODE.ADD_FIELD_LABEL' | translate)()"
       (click)="addDirectField()"
     >
@@ -22,6 +23,7 @@
       [fields]="fields()"
       [dataTypes]="store.dataTypes()"
       [compact]="compact()"
+      [readOnly]="!canEdit()"
       (orderChanged)="setFields($event)"
       (editDirectField)="editDirectField($event)"
       (deleteDirectField)="deleteDirectField($event)"

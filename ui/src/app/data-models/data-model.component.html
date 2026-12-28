@@ -2,6 +2,7 @@
   <app-data-model-nav ngProjectAs="sidebar" [dataModelId]="numericDataModelId()"/>
 
   <app-content-card>
+    <app-data-model-edit-status class="data-model__edit-status" />
     @if (store.loading()) {
       <app-progress-spinner [center]="true" />
     } @else if (store.error()) {

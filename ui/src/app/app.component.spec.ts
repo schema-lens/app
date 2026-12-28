@@ -15,6 +15,7 @@ import { HasRolePipe } from './core/pipes/has-role.pipe';
 import { TranslatePipe } from './core/translate/translate.pipe';
 import { DataModelService } from './data-models/services/data-model.service';
 import { SystemSettingsService } from './core/settings/system-settings.service';
+import { DataModelEditSessionService } from './data-models/edit-session/data-model-edit-session.service';
 
 describe('AppComponent', () => {
   ngMocks.faster();
@@ -49,6 +50,7 @@ describe('AppComponent', () => {
       } as const),
       registrationEnabled: signal(true),
     })
+    .mock(DataModelEditSessionService)
     .mock(HasRolePipe, () => signal(false))
     .mock(TranslatePipe, () => signal('')));
 

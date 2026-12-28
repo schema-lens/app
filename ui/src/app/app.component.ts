@@ -19,6 +19,7 @@ import { MatButton } from '@angular/material/button';
 import { TranslatePipe } from './core/translate/translate.pipe';
 import { ChangeLocaleButtonComponent } from './shared/components/change-locale-button/change-locale-button.component';
 import { DataModelService } from './data-models/services/data-model.service';
+import { DataModelEditSessionService } from './data-models/edit-session/data-model-edit-session.service';
 import { SystemSettingsService } from './core/settings/system-settings.service';
 
 @Component({
@@ -46,6 +47,7 @@ export class AppComponent {
   private matDialog = inject(MatDialog);
   private translateService = inject(TranslateService);
   private systemSettingsService = inject(SystemSettingsService);
+  private editSession = inject(DataModelEditSessionService);
 
   loading = signal<boolean>(true);
   error = signal<string | null>(null);
@@ -90,6 +92,7 @@ export class AppComponent {
   }
 
   logout(): void {
+    this.editSession.close(); // cannot be done without being logged in
     this.authService.logout();
     this.router.navigate(['/login']);
   }

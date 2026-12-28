@@ -1,4 +1,4 @@
-<mat-table [dataSource]="fields()" cdkDropList cdkDropListLockAxis="y"
+<mat-table [dataSource]="fields()" cdkDropList cdkDropListLockAxis="y" [cdkDropListDisabled]="readOnly()"
            (cdkDropListDropped)="onDrop($event)"
            class="data-model-node-editor__fields-table">
   <ng-container matColumnDef="drag">
@@ -47,11 +47,13 @@
   <ng-container matColumnDef="actions">
     <mat-header-cell *matHeaderCellDef/>
     <mat-cell *matCellDef="let row">
-      <button mat-icon-button #trigger="matMenuTrigger"
-              [matMenuTriggerFor]="row.source === 'direct' ? directFieldMenu : inheritedFieldMenu"
-              [matMenuTriggerData]="{ row, trigger }">
-        <mat-icon>more_vert</mat-icon>
-      </button>
+      @if (!readOnly() || row.source === 'edge') {
+        <button mat-icon-button #trigger="matMenuTrigger"
+                [matMenuTriggerFor]="row.source === 'direct' ? directFieldMenu : inheritedFieldMenu"
+                [matMenuTriggerData]="{ row, trigger }">
+          <mat-icon>more_vert</mat-icon>
+        </button>
+      }
     </mat-cell>
   </ng-container>
 
@@ -84,10 +86,12 @@
 <mat-menu #inheritedFieldMenu xPosition="before">
   <ng-template matMenuContent let-row="row" let-trigger="trigger">
     @if (row.source === 'edge') {
-      <button mat-menu-item (click)="editEdgeField.emit(row)">
-        <mat-icon>edit</mat-icon>
-        {{ ('DATA_MODEL.NODE.FIELDS_TABLE.EDIT_EDGE_FIELD' | translate)() }}
-      </button>
+      @if (!readOnly()) {
+        <button mat-menu-item (click)="editEdgeField.emit(row)">
+          <mat-icon>edit</mat-icon>
+          {{ ('DATA_MODEL.NODE.FIELDS_TABLE.EDIT_EDGE_FIELD' | translate)() }}
+        </button>
+      }
       <button mat-menu-item (click)="goToEdge.emit(row.edge)">
         <mat-icon>link</mat-icon>
         {{ ('DATA_MODEL.NODE.FIELDS_TABLE.GO_TO_EDGE' | translate)() }}
@@ -103,7 +107,7 @@
       </button>
     }
     @let options = unificationOptions(row);
-    @if (options.length) {
+    @if (options.length && !readOnly()) {
       <button mat-menu-item [matMenuTriggerFor]="unifyFieldMenu" [matMenuTriggerData]="{ row, options, trigger }">
         <mat-icon>call_merge</mat-icon>
         {{ ('DATA_MODEL.NODE.FIELDS_TABLE.UNIFY_WITH' | translate)() }}

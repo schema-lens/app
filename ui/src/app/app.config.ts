@@ -8,6 +8,7 @@ import { MAT_TOOLTIP_DEFAULT_OPTIONS } from '@angular/material/tooltip';
 import { MAT_ICON_DEFAULT_OPTIONS } from '@angular/material/icon';
 import { unauthorizedInterceptor } from './core/interceptors/unauthorized.interceptor';
 import { jwtInterceptor } from './core/interceptors/jwt.interceptor';
+import { dataModelEditSessionInterceptor } from './data-models/edit-session/data-model-edit-session.interceptor';
 import { FullscreenOverlayContainer, OverlayContainer } from '@angular/cdk/overlay';
 import { TRANSLATION_CONTEXT } from './core/translate/translate.types';
 import { DataModelTranslationContextProvider } from './data-models/services/data-model-translation-context.provider';
@@ -20,7 +21,7 @@ export const appConfig: ApplicationConfig = {
       withRouterConfig({ paramsInheritanceStrategy: 'always' }),
     ),
     provideHttpClient(
-      withInterceptors([apiInterceptor, jwtInterceptor, unauthorizedInterceptor]),
+      withInterceptors([dataModelEditSessionInterceptor, apiInterceptor, jwtInterceptor, unauthorizedInterceptor]),
     ),
     { provide: LOCAL_STORAGE, useFactory: () => window.localStorage },
     { provide: MAT_TOOLTIP_DEFAULT_OPTIONS, useValue: { position: 'above' } },

@@ -21,6 +21,7 @@ import { DataModelerDiagramState } from '../data-modeler-diagram.state';
 import { DataModelerDialogService } from '../data-modeler-dialog.service';
 import { DataModelerEditorCreationService, ResolvedEditor } from './data-modeler-editor-creation.service';
 import { TranslatePipe } from '../../../core/translate/translate.pipe';
+import { DataModelEditSessionService } from '../../edit-session/data-model-edit-session.service';
 
 @Component({
   selector: 'app-data-modeler-properties-host',
@@ -39,6 +40,7 @@ export class DataModelerPropertiesHostComponent {
   private dialogs = inject(DataModelerDialogService);
   private state = inject(DataModelerState);
   private diagramState = inject(DataModelerDiagramState);
+  canEdit = inject(DataModelEditSessionService).canEdit;
   private editorResolver = inject(DataModelerEditorCreationService);
   private destroyRef = inject(DestroyRef);
 
@@ -80,8 +82,8 @@ export class DataModelerPropertiesHostComponent {
 
   private disableFormWhenBusy(): void {
     effect(() => {
-      const loading = this.state.loading();
-      this.editor().ref?.instance.setDisabled(loading);
+      const disabled = this.state.loading() || !this.canEdit();
+      this.editor().ref?.instance.setDisabled(disabled);
     });
   }
 
@@ -91,7 +93,7 @@ export class DataModelerPropertiesHostComponent {
   }
 
   saveChanges(): void {
-    if (this.formInvalid() || this.state.loading()) {
+    if (this.formInvalid() || this.state.loading() || !this.canEdit()) {
       return;
     }
 

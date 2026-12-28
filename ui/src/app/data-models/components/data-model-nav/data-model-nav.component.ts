@@ -9,6 +9,7 @@ import { MatIconButton } from '@angular/material/button';
 import { TranslatePipe } from '../../../core/translate/translate.pipe';
 import { TranslateService } from '../../../core/translate/translate.service';
 import { DataModelStore } from '../../data-model.store';
+import { DataModelEditSessionService } from '../../edit-session/data-model-edit-session.service';
 import { DataModelDialogService } from '../../services/data-model-dialog.service';
 import { ObjectSelectorComponent, ObjectSelectorEntry } from '../../../shared/components/object-selector/object-selector.component';
 import { DataModelContextSwitcherComponent } from '../data-model-context-switcher/data-model-context-switcher.component';
@@ -38,6 +39,7 @@ export class DataModelNavComponent {
   dataModelId = input.required<number>();
   contextState = inject(DataModelContextState);
   store = inject(DataModelStore);
+  canEdit = inject(DataModelEditSessionService).canEdit;
   private destroyRef = inject(DestroyRef);
   private dialogService = inject(DataModelDialogService);
   private translateService = inject(TranslateService);

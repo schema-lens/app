@@ -21,6 +21,7 @@ import { Router } from '@angular/router';
 import { AlertComponent } from '../../../shared/components/alert/alert.component';
 import { DialogService } from '../../../core/dialog.service';
 import { DataModelStore } from '../../data-model.store';
+import { DataModelEditSessionService } from '../../edit-session/data-model-edit-session.service';
 import { DataModelContextState } from '../../data-model-context.state';
 import { filter, finalize, switchMap, tap, map, startWith } from 'rxjs';
 import { SectionComponent } from '../../../shared/components/section/section.component';
@@ -71,6 +72,7 @@ export class DataModelDataTypeComponent {
   private router = inject(Router);
   private physicalDataTypeService = inject(DataModelPhysicalDataTypeService);
   contextState = inject(DataModelContextState);
+  canEdit = inject(DataModelEditSessionService).canEdit;
 
   propertiesForm = this.fb.nonNullable.group({
     name: this.fb.nonNullable.control('', []),
@@ -104,6 +106,14 @@ export class DataModelDataTypeComponent {
   });
 
   constructor() {
+    effect(() => {
+      if (this.canEdit()) {
+        this.propertiesForm.enable({ emitEvent: false });
+      } else {
+        this.propertiesForm.disable({ emitEvent: false });
+      }
+    });
+
     effect(() => {
       const dataType = this.dataType();
       const existingNames = this.store

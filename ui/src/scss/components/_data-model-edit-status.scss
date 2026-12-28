@@ -1,0 +1,47 @@
+@use '@angular/material' as mat;
+@use '../theme' as t;
+
+.data-model-edit-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2rem;
+  padding: 0 0.75rem;
+  border-radius: 1rem;
+  font: mat.get-theme-typography(t.$theme, body-medium);
+
+  &--editing {
+    background-color: mat.get-theme-color(t.$theme, primary-container);
+    color: mat.get-theme-color(t.$theme, on-primary-container);
+  }
+
+  &--viewing {
+    background-color: mat.get-theme-color(t.$theme, secondary-container);
+    color: mat.get-theme-color(t.$theme, on-secondary-container);
+  }
+
+  &--disconnected {
+    background-color: mat.get-theme-color(t.$theme, error-container);
+    color: mat.get-theme-color(t.$theme, on-error-container);
+  }
+
+  &__icon {
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    font-size: 1.25rem;
+  }
+
+  &__text {
+    overflow-wrap: anywhere;
+  }
+
+  &__reload {
+    margin-right: -0.75rem;
+  }
+}
+
+.data-model__edit-status:not(:empty) {
+  display: block;
+  padding-top: 0.75rem;
+}

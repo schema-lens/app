@@ -14,19 +14,19 @@
     >{{ ('DATA_MODEL.NAV.PROPERTIES' | translate)() }}</a>
 
     <app-object-selector [title]="('DATA_MODEL.NAV.DATA_TYPES' | translate)()" [loadEntries]="dataTypeLoadEntries" [loading]="dataTypeCreating()">
-      <button matIconButton object-selector-action (click)="$event.stopPropagation(); addNewDataType()">
+      <button matIconButton object-selector-action [disabled]="!canEdit()" (click)="$event.stopPropagation(); addNewDataType()">
         <mat-icon>add</mat-icon>
       </button>
     </app-object-selector>
 
     <app-object-selector [title]="('DATA_MODEL.NAV.DIAGRAMS' | translate)()" [loadEntries]="diagramLoadEntries" [loading]="diagramCreating()">
-      <button matIconButton object-selector-action (click)="$event.stopPropagation(); addNewDiagram()">
+      <button matIconButton object-selector-action [disabled]="!canEdit()" (click)="$event.stopPropagation(); addNewDiagram()">
         <mat-icon>add</mat-icon>
       </button>
     </app-object-selector>
 
     <app-object-selector [title]="('DATA_MODEL.NAV.NODES' | translate)()" [loadEntries]="nodeLoadEntries" [loading]="nodeCreating()">
-      <button matIconButton object-selector-action (click)="$event.stopPropagation(); addNewNode()">
+      <button matIconButton object-selector-action [disabled]="!canEdit()" (click)="$event.stopPropagation(); addNewNode()">
         <mat-icon>add</mat-icon>
       </button>
     </app-object-selector>

@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { DataModel } from '../models/data-model.model';
+import { DataModel, DataModelProperties } from '../models/data-model.model';
 
 @Injectable({
   providedIn: 'root',
@@ -13,17 +13,19 @@ export class DataModelHttpClientService {
     return this.httpClient.get<DataModel[]>('/model');
   }
 
-  createDataModel(dataModel: DataModel): Observable<DataModel> {
+  createDataModel(dataModel: DataModelProperties): Observable<DataModel> {
     return this.httpClient.post<DataModel>('/model', {
       name: dataModel.name,
       enabledContexts: dataModel.enabledContexts,
+      projectId: dataModel.projectId,
     });
   }
 
-  updateDataModel(updatedModel: DataModel): Observable<DataModel> {
+  updateDataModel(updatedModel: DataModelProperties): Observable<DataModel> {
     return this.httpClient.put<DataModel>(`/model/${updatedModel.id}`, {
       name: updatedModel.name,
       enabledContexts: updatedModel.enabledContexts,
+      projectId: updatedModel.projectId,
     });
   }
 

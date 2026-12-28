@@ -15,8 +15,24 @@
     </mat-slide-toggle>
   </app-section>
 
+  @if (projectOptions().length > 0) {
+    <app-section [title]="('DATA_MODEL.PROPERTIES.SHARING_SECTION_LABEL' | translate)()" icon="group">
+      <mat-form-field class="w-100">
+        <mat-label>{{ ('DATA_MODEL.PROPERTIES.PROJECT_LABEL' | translate)() }}</mat-label>
+        <mat-select formControlName="projectId">
+          <mat-option [value]="null">{{ ('DATA_MODEL.PROPERTIES.PROJECT_NONE_LABEL' | translate)() }}</mat-option>
+          @for (project of projectOptions(); track project.id) {
+            <mat-option [value]="project.id">{{ project.name }}</mat-option>
+          }
+        </mat-select>
+        <mat-hint>{{ ('DATA_MODEL.PROPERTIES.PROJECT_HINT' | translate)() }}</mat-hint>
+      </mat-form-field>
+    </app-section>
+  }
+
   <app-save-delete-control
-    [deleteVisible]="properties() !== null"
+    [saveVisible]="!readOnly()"
+    [deleteVisible]="!readOnly() && properties()?.role === 'OWNER'"
     (save)="submit()"
     (delete)="delete.emit()"/>
 </form>

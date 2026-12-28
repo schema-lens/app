@@ -16,7 +16,7 @@
     icon="warning"
     [title]="('DATA_MODEL.MODELER.DIAGRAM.DANGER_ZONE_LABEL' | translate)()"
   >
-    <button mat-stroked-button (click)="delete()">
+    <button mat-stroked-button type="button" [disabled]="!canEdit()" (click)="delete()">
       {{ ('DATA_MODEL.MODELER.DIAGRAM.DELETE_LABEL' | translate)() }}
     </button>
   </app-section>

@@ -10,6 +10,8 @@
     <ng-container #editorHost/>
 
     <app-save-delete-control
+      [saveVisible]="canEdit()"
+      [deleteVisible]="canEdit()"
       [saveLoading]="updateLoading()"
       [deleteLoading]="deleteLoading()"
       [saveDisabled]="loading()"

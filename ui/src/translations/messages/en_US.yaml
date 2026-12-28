@@ -367,6 +367,25 @@ DATA_MODEL:
     NODES: "{layer, select, logical {Entities} other {Tables}}"
     EDGES: Relationships
     DATA_TYPES: "{layer, select, logical {Domains} other {Data Types}}"
+  EDIT_SESSION:
+    STATUS:
+      EDITING: Editing
+      VIEWING: Viewing only
+      CONNECTION_LOST: Connection lost, reconnecting…
+      VIEWER_ROLE: your project role is Viewer
+      RELOAD_TO_EDIT: Reload to edit
+      EDITED_BY: "{place, select, THIS_DIAGRAM {{username} is editing this diagram} DIAGRAM {{username} is editing diagram “{name}”} NODE {{layer, select, logical {{username} is editing entity “{name}”} other {{username} is editing table “{name}”}}} EDGE {{username} is editing relationship “{name}”} DATA_TYPE {{layer, select, logical {{username} is editing domain “{name}”} other {{username} is editing data type “{name}”}}} PROPERTIES {{username} is editing the model properties} other {{username} is editing}}"
+      EDITED_BY_YOU: "{place, select, THIS_DIAGRAM {you are editing this diagram in another window} DIAGRAM {you are editing diagram “{name}” in another window} NODE {{layer, select, logical {you are editing entity “{name}” in another window} other {you are editing table “{name}” in another window}}} EDGE {you are editing relationship “{name}” in another window} DATA_TYPE {{layer, select, logical {you are editing domain “{name}” in another window} other {you are editing data type “{name}” in another window}}} PROPERTIES {you are editing the model properties in another window} other {you are editing in another window}}"
+    INACTIVITY:
+      TITLE: Are you still there?
+      DESCRIPTION: "Your editing session will end in {seconds} s due to inactivity."
+      KEEP_EDITING: Keep editing
+    ENDED:
+      TITLE: Editing session ended
+      TAKEN_OVER: You are no longer editing this model, because your connection was lost and somebody else started editing it. Changes that were not saved, including the diagram layout, cannot be saved.
+      NO_ACCESS: Your access to this model has changed and you can no longer edit it. Changes that were not saved, including the diagram layout, cannot be saved.
+      INACTIVE: Your editing session ended due to inactivity. The diagram layout was saved. Reload the page to continue editing.
+      INACTIVE_NOT_SAVED: Your editing session ended due to inactivity. The diagram layout could not be saved. Reload the page to continue editing.
   CONTEXT:
     SWITCHER_LABEL: Modeling Context
     LOGICAL: Logical
@@ -377,6 +396,10 @@ DATA_MODEL:
     CONTEXT_SECTION_LABEL: Modeling Contexts
     NAME_LABEL: Model Name
     ORACLE_ENABLED_LABEL: Enable physical modeling (Oracle)
+    SHARING_SECTION_LABEL: Sharing
+    PROJECT_LABEL: Project
+    PROJECT_NONE_LABEL: Not shared
+    PROJECT_HINT: Collaborators of the project can open this model. Project viewers can only view it.
   DIAGRAM:
     EDIT_TITLE: "{name}"
     CREATE:

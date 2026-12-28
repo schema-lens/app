@@ -24,11 +24,13 @@ import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
-import { catchError, defer, filter, from, map, mergeMap, NEVER, Observable, of, switchMap, tap } from 'rxjs';
+import { catchError, defer, filter, from, map, merge, mergeMap, NEVER, Observable, of, switchMap, tap } from 'rxjs';
 import { AlertComponent } from '../../shared/components/alert/alert.component';
 import { DataModelerState } from './data-modeler.state';
 import { DataModelerDiagramState } from './data-modeler-diagram.state';
 import { DataModelStore } from '../data-model.store';
+import { DataModelEditSessionService } from '../edit-session/data-model-edit-session.service';
+import { DataModelEditStatusComponent } from '../edit-session/data-model-edit-status.component';
 import { TranslatePipe } from '../../core/translate/translate.pipe';
 import { DataModelerStateModule } from './data-modeler-state.module';
 import { DataModelerDialogService } from './data-modeler-dialog.service';
@@ -47,6 +49,7 @@ import { InputDeviceService } from '../../core/services/input-device.service';
     ContentCardComponent,
     LayoutHeaderAndContentComponent,
     DataModelerActionsComponent,
+    DataModelEditStatusComponent,
     FullscreenDirective,
     DataModelerPropertiesHostComponent,
     SchemaDiagramComponent,
@@ -66,6 +69,7 @@ export class DataModelerComponent {
   store = inject(DataModelStore);
   state = inject(DataModelerState);
   diagramState = inject(DataModelerDiagramState);
+  session = inject(DataModelEditSessionService);
   private contextState = inject(DataModelContextState);
   private dialogs = inject(DataModelerDialogService);
   private destroyRef = inject(DestroyRef);
@@ -77,16 +81,24 @@ export class DataModelerComponent {
 
   constructor() {
     this.notifyUserOfUnsupportedInputDevice();
+    this.disableConnectModeWhenViewing();
+    this.saveLayoutBeforeSessionEnds();
 
-    toObservable(computed(() => [this.dataModelId(), this.diagramId()] as const))
+    const ids = computed(() => [+this.dataModelId(), +this.diagramId()] as const);
+
+    merge(
+      toObservable(ids).pipe(
+        switchMap(([dataModelId, diagramId]) =>
+          isNaN(dataModelId) || isNaN(diagramId) ? this.redirectTo404() : this.session.open(dataModelId),
+        ),
+      ),
+      this.session.ended$.pipe(map(() => true)),
+    )
       .pipe(
-        map(([dataModelId, diagramId]) => [+dataModelId, +diagramId] as const),
-        switchMap(([dataModelId, diagramId]) => {
-          if (isNaN(dataModelId) || isNaN(diagramId)) {
-            return this.redirectTo404();
-          }
+        switchMap(forceReload => {
+          const [dataModelId, diagramId] = ids();
 
-          return this.store.loadModel(dataModelId).pipe(
+          return this.store.loadModel(dataModelId, forceReload).pipe(
             switchMap(model => (model ? this.store.loadDiagram(diagramId) : this.redirectTo404())),
             mergeMap(diagram => {
               if (!diagram) {
@@ -129,6 +141,25 @@ export class DataModelerComponent {
     });
   }
 
+  private disableConnectModeWhenViewing(): void {
+    effect(() => {
+      if (!this.session.canEdit()) {
+        this.state.disableConnectMode();
+      }
+    });
+  }
+
+  private saveLayoutBeforeSessionEnds(): void {
+    const save = () => this.saveUnsavedPositions();
+    this.session.saveBeforeEnd = save;
+
+    this.destroyRef.onDestroy(() => {
+      if (this.session.saveBeforeEnd === save) {
+        this.session.saveBeforeEnd = null;
+      }
+    });
+  }
+
   onConnectNodes({ from, to }: SchemaDiagramConnectNodes): void {
     this.state.disableConnectMode();
 
@@ -160,7 +191,7 @@ export class DataModelerComponent {
   onDeletePressed(): void {
     const selection = this.state.currentSelection();
 
-    if (!selection) {
+    if (!selection || !this.session.canEdit()) {
       return;
     }
 
@@ -215,14 +246,7 @@ export class DataModelerComponent {
   }
 
   savePositions(): void {
-    const diagram = this.diagram();
-
-    if (!diagram || !this.diagramState.hasUnsavedPositions()) {
-      return;
-    }
-
-    this.diagramState
-      .savePositions(diagram.snapshotDiagramPositions())
+    this.saveUnsavedPositions()
       .pipe(
         catchError(() => {
           this.dialogs.openSavePositionsErrorDialog();
@@ -232,6 +256,14 @@ export class DataModelerComponent {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
+  }
+
+  private saveUnsavedPositions(): Observable<unknown> {
+    const diagram = this.diagram();
+
+    return diagram && this.diagramState.hasUnsavedPositions() && this.session.canEdit()
+      ? this.diagramState.savePositions(diagram.snapshotDiagramPositions())
+      : of(null);
   }
 
   private redirectTo404(): Observable<never> {

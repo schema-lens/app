@@ -4,6 +4,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 import { DataModelerState } from '../data-modeler.state';
 import { TranslatePipe } from '../../../core/translate/translate.pipe';
+import { DataModelEditSessionService } from '../../edit-session/data-model-edit-session.service';
 
 @Component({
   selector: 'app-data-modeler-save-action',
@@ -11,7 +12,7 @@ import { TranslatePipe } from '../../../core/translate/translate.pipe';
   template: `
     <button
       mat-icon-button
-      [disabled]="loading() || !hasUnsavedPositions()"
+      [disabled]="loading() || !hasUnsavedPositions() || !canEdit()"
       [matTooltip]="('GENERIC.SAVE_LABEL' | translate)()"
       (click)="save.emit()"
     >
@@ -22,6 +23,7 @@ import { TranslatePipe } from '../../../core/translate/translate.pipe';
 })
 export class DataModelerSaveActionComponent {
   loading = inject(DataModelerState).loading;
+  canEdit = inject(DataModelEditSessionService).canEdit;
   hasUnsavedPositions = input.required<boolean>();
   save = output();
 }

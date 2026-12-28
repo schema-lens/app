@@ -52,6 +52,8 @@
     }
 
     <app-save-delete-control
+      [saveVisible]="canEdit()"
+      [deleteVisible]="canEdit()"
       [deleteLoading]="deleteLoading()"
       [saveLoading]="updateLoading()"
       [deleteDisabled]="loading()"

@@ -1,6 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { defer, Observable, of, tap } from 'rxjs';
-import { DataModel } from '../models/data-model.model';
+import { DataModel, DataModelProperties } from '../models/data-model.model';
 import { DataModelHttpClientService } from './data-model-http-client.service';
 
 @Injectable({
@@ -24,13 +24,13 @@ export class DataModelService {
     return defer(() => of(this._dataModels().find(dataModel => dataModel.id === dataModelId)!));
   }
 
-  createDataModel(dataModel: DataModel): Observable<DataModel> {
+  createDataModel(dataModel: DataModelProperties): Observable<DataModel> {
     return this.dataModelHttpClient
       .createDataModel(dataModel)
       .pipe(tap(model => this._dataModels.update(models => [...models, model])));
   }
 
-  updateDataModel(dataModel: DataModel): Observable<DataModel> {
+  updateDataModel(dataModel: DataModelProperties): Observable<DataModel> {
     return this.dataModelHttpClient.updateDataModel(dataModel).pipe(tap(model => this.updateExistingModels(model)));
   }
 
