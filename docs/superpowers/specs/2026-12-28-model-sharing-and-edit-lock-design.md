@@ -38,8 +38,8 @@ people outside a project.
 - One row per model: user, session id (random per page load), location, expiry.
 - Every change of a model happens under the existing row lock on the model. The lock check runs at that same point, so
   no write path can skip it. A write without the lock is answered with `423 Locked`.
-- Opening any page of a model (diagram, table, relationship, data type, properties) tries to take the lock. Moving
-  between those pages keeps it, leaving them releases it.
+- Opening a model or one of its diagrams tries to take the lock. Moving between its pages (diagram, table, relationship,
+  data type, properties) keeps it, leaving them releases it.
 - Closing or reloading the window releases it. A reload takes it over from its own previous page load.
 - A lock past its expiry can be taken by anybody. Until somebody takes it, its holder may continue, which is how a
   short loss of connection is survived with unsaved changes intact.

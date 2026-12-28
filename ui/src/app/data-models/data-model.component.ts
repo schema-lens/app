@@ -60,10 +60,10 @@ export class DataModelComponent {
     const session = inject(DataModelEditSessionService);
 
     merge(
-      toObservable(this.numericDataModelId).pipe(switchMap(id => session.open(id))),
-      session.ended$.pipe(map(() => true)),
+      toObservable(this.numericDataModelId).pipe(map(id => this.store.openModel(id, session.open(id)))),
+      session.ended$.pipe(map(() => this.store.loadModel(this.numericDataModelId(), true))),
     ).pipe(
-      switchMap(forceReload => this.store.loadModel(this.numericDataModelId(), forceReload)),
+      switchMap(model$ => model$),
       tap(model => {
         if (model === null) {
           this.redirectTo404();

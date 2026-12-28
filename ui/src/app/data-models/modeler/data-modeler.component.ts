@@ -88,18 +88,18 @@ export class DataModelerComponent {
 
     merge(
       toObservable(ids).pipe(
-        switchMap(([dataModelId, diagramId]) =>
-          isNaN(dataModelId) || isNaN(diagramId) ? this.redirectTo404() : this.session.open(dataModelId),
+        map(([dataModelId, diagramId]) =>
+          isNaN(dataModelId) || isNaN(diagramId)
+            ? this.redirectTo404()
+            : this.store.openModel(dataModelId, this.session.open(dataModelId)),
         ),
       ),
-      this.session.ended$.pipe(map(() => true)),
+      this.session.ended$.pipe(map(() => this.store.loadModel(ids()[0], true))),
     )
       .pipe(
-        switchMap(forceReload => {
-          const [dataModelId, diagramId] = ids();
-
-          return this.store.loadModel(dataModelId, forceReload).pipe(
-            switchMap(model => (model ? this.store.loadDiagram(diagramId) : this.redirectTo404())),
+        switchMap(model$ => {
+          return model$.pipe(
+            switchMap(model => (model ? this.store.loadDiagram(ids()[1]) : this.redirectTo404())),
             mergeMap(diagram => {
               if (!diagram) {
                 return this.redirectTo404();

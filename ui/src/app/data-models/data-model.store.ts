@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { Observable, tap, of, finalize, defer, forkJoin, map } from 'rxjs';
+import { Observable, tap, of, finalize, defer, forkJoin, map, switchMap } from 'rxjs';
 import { DataModel, DataModelDetails, DataModelModification, DataModelProperties } from './models/data-model.model';
 import { DataModelEdge } from './models/data-model-edge.model';
 import { DataModelNodeSummary, DataModelNodeDefinitionUpdate } from './models/data-model-node.model';
@@ -40,6 +40,25 @@ export class DataModelStore {
     const model = this._model();
     return model ? model.diagrams.filter(d => d.type !== 'oracle' || model.enabledContexts.oracleEnabled) : [];
   });
+
+  /**
+   * Loads the model once `open$` emits whether it has to be reloaded. A model that is not loaded yet counts as loading
+   * from the start, its pages would otherwise be rendered without it and redirect away.
+   */
+  openModel(dataModelId: number, open$: Observable<boolean>): Observable<DataModelDetails | null> {
+    return defer(() => {
+      if (this.dataModelId !== dataModelId) {
+        this._model.set(null);
+        this._error.set(null);
+        this._loading.set(true);
+      }
+
+      return open$.pipe(
+        switchMap(forceReload => this.loadModel(dataModelId, forceReload)),
+        finalize(() => this._loading.set(false)),
+      );
+    });
+  }
 
   loadModel(dataModelId: number, forceReload = false): Observable<DataModelDetails | null> {
     return defer(() => {
