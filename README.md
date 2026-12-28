@@ -21,5 +21,8 @@ We recommend using IntelliJ IDEA Ultimate Edition for development with project f
 > [!NOTE]
 > You may need to adjust a path in `api/src/main/resources/application.properties` if your working directory is not the root of this repository when launching the API.
 
+> [!NOTE]
+> Only one user can edit a data model at a time. Timing of these editing sessions (refresh, expiration, inactivity) is configured by `data-model.edit-lock.*` in `api/src/main/resources/application.properties`.
+
 > [!WARNING]
 > By default, when the application is started for first time, then admin user with username `admin` and password `adminpass` is created. You should change password of this user as soon as possible.

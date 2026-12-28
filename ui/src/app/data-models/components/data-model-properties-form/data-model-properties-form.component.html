@@ -19,7 +19,7 @@
     <app-section [title]="('DATA_MODEL.PROPERTIES.SHARING_SECTION_LABEL' | translate)()" icon="group">
       <mat-form-field class="w-100">
         <mat-label>{{ ('DATA_MODEL.PROPERTIES.PROJECT_LABEL' | translate)() }}</mat-label>
-        <mat-select formControlName="projectId">
+        <mat-select formControlName="projectId" [canSelectNullableOptions]="true">
           <mat-option [value]="null">{{ ('DATA_MODEL.PROPERTIES.PROJECT_NONE_LABEL' | translate)() }}</mat-option>
           @for (project of projectOptions(); track project.id) {
             <mat-option [value]="project.id">{{ project.name }}</mat-option>
