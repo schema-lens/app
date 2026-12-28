@@ -1,6 +1,7 @@
 package dev.zemco.schemalens.modeling.models
 
 import dev.zemco.schemalens.ResourceNotFoundException
+import dev.zemco.schemalens.modeling.lock.DataModelEditLockGuard
 import dev.zemco.schemalens.modeling.nodes.DataModelNode
 import jakarta.persistence.EntityManager
 import jakarta.persistence.LockModeType
@@ -15,13 +16,14 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 
 enum class DataModelAccess {
     READ, // transaction must be SERIALIZABLE, so that Oracle answers all of its queries from one snapshot
-    WRITE,
+    WRITE, // requires the edit lock of the model
 }
 
 @Component
 @Transactional(propagation = Propagation.MANDATORY)
 class DataModelLoader(
     private val entityManager: EntityManager,
+    private val editLockGuard: DataModelEditLockGuard,
 ) {
 
     fun load(modelId: Long, access: DataModelAccess): DataModel {
@@ -32,8 +34,14 @@ class DataModelLoader(
             entityManager.flush()
         }
 
-        return entityManager.find(DataModel::class.java, modelId, lockMode)
+        val model = entityManager.find(DataModel::class.java, modelId, lockMode)
             ?: throw ResourceNotFoundException.withId("Data model", modelId)
+
+        if (access == DataModelAccess.WRITE) {
+            editLockGuard.requireHeld(modelId)
+        }
+
+        return model
     }
 
     fun loadTree(modelId: Long, access: DataModelAccess): DataModel {
