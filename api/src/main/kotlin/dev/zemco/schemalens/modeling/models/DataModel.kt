@@ -6,6 +6,7 @@ import dev.zemco.schemalens.modeling.diagrams.DataModelDiagram
 import dev.zemco.schemalens.modeling.edges.DataModelEdge
 import dev.zemco.schemalens.modeling.nodes.DataModelNode
 import dev.zemco.schemalens.modeling.types.DataModelDataType
+import dev.zemco.schemalens.projects.Project
 import jakarta.persistence.CascadeType
 import jakarta.persistence.Column
 import jakarta.persistence.Embedded
@@ -40,6 +41,13 @@ class DataModel(
     @JoinColumn(name = "owner_id", nullable = false, insertable = false, updatable = false)
     var owner: User,
 
+    @Column(name = "project_id")
+    var projectId: Long? = null,
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "project_id", insertable = false, updatable = false)
+    var project: Project? = null,
+
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "model", cascade = [CascadeType.REMOVE], orphanRemoval = true)
     var dataTypes: MutableSet<DataModelDataType> = mutableSetOf(),
 
@@ -52,6 +60,11 @@ class DataModel(
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "model", cascade = [CascadeType.REMOVE], orphanRemoval = true)
     var diagrams: MutableSet<DataModelDiagram> = mutableSetOf(),
 ) {
+    fun shareWith(project: Project?) {
+        projectId = project?.id
+        this.project = project
+    }
+
     fun findNodeOrNull(nodeId: Long): DataModelNode? =
         nodes.firstOrNull { it.id == nodeId }
 

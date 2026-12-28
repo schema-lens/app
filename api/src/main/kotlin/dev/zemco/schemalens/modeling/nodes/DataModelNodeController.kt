@@ -2,7 +2,7 @@ package dev.zemco.schemalens.modeling.nodes
 
 import dev.zemco.schemalens.modeling.fields.DataModelNodeFieldEditRequestInvalidException
 import dev.zemco.schemalens.modeling.models.DataModelModificationDto
-import dev.zemco.schemalens.modeling.models.OwnedDataModel
+import dev.zemco.schemalens.modeling.models.EditableDataModel
 import dev.zemco.schemalens.validation.OnCreate
 import dev.zemco.schemalens.validation.OnUpdate
 import org.springframework.http.HttpStatus
@@ -26,13 +26,13 @@ class DataModelNodeController(
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     fun createNode(
-        @PathVariable model: OwnedDataModel,
+        @PathVariable model: EditableDataModel,
         @RequestBody @Validated(OnCreate::class) dto: DataModelNodeDefinitionInputDto,
     ): DataModelNodeDto = service.createNode(model.id, dto)
 
     @PutMapping("/{nodeId}/definition")
     fun updateNodeDefinition(
-        @PathVariable model: OwnedDataModel,
+        @PathVariable model: EditableDataModel,
         @PathVariable nodeId: Long,
         @RequestBody @Validated(OnUpdate::class) dto: DataModelNodeDefinitionInputDto,
     ): ResponseEntity<DataModelModificationDto> =
@@ -44,7 +44,7 @@ class DataModelNodeController(
 
     @DeleteMapping("/{nodeId}")
     fun deleteNode(
-        @PathVariable model: OwnedDataModel,
+        @PathVariable model: EditableDataModel,
         @PathVariable nodeId: Long,
     ): DataModelModificationDto = service.deleteNode(model.id, nodeId)
 }
