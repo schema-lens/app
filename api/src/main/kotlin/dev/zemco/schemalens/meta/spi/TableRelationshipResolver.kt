@@ -6,4 +6,5 @@ import javax.sql.DataSource
 interface TableRelationshipResolver {
     fun readTableRelationships(dataSource: DataSource, tableName: String): TableRelationshipsMetadata
     fun readTableRelationships(dataSource: DataSource, tableNames: Set<String>): TableRelationshipsMetadata
+    fun readDeclaredRelationships(dataSource: DataSource, tableNames: Set<String>): TableRelationshipsMetadata
 }

@@ -17,6 +17,7 @@ class OracleDatabaseMetadataModule(
     private val tableRelationshipMetadataReader: OracleTableRelationshipMetadataReader,
     private val tableRelationshipResolver: OracleTableRelationshipResolver,
     private val oracleSqlFormatter: OracleSqlFormatter,
+    private val physicalDataTypeParser: OraclePhysicalDataTypeParser,
 ) : DatabaseMetadataModule {
 
     override fun canResolveFor(connectionInfo: ProjectConnectionInfo): Boolean =
@@ -33,6 +34,7 @@ class OracleDatabaseMetadataModule(
             TableRelationshipMetadataReader::class -> tableRelationshipMetadataReader as T
             TableRelationshipResolver::class -> tableRelationshipResolver as T
             SqlFormatter::class -> oracleSqlFormatter as T
+            PhysicalDataTypeParser::class -> physicalDataTypeParser as T
             else -> null
         }
 

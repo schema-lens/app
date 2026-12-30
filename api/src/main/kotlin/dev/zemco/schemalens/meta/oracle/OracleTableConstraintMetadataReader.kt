@@ -94,10 +94,11 @@ class OracleTableConstraintMetadataReader : TableConstraintMetadataReader {
     private companion object {
         private val GET_CONSTRAINTS_SQL_QUERY = """
             SELECT con.table_name, con.constraint_name, con.constraint_type, con.search_condition, DECODE(con.status, 'ENABLED', 1, 0) as status, DECODE(con.INVALID, 'INVALID', 1, 0) as invalid,
-                col.column_name, con.r_constraint_name ref_constraint_name, ref_col.table_name ref_table_name, ref_col.column_name ref_column_name
+                col.column_name, con.r_constraint_name ref_constraint_name, ref_col.column_name ref_column_name,
+                CASE WHEN con.r_owner <> con.owner THEN con.r_owner || '.' || ref_col.table_name ELSE ref_col.table_name END ref_table_name
             FROM user_constraints con
                 LEFT JOIN user_cons_columns col ON con.constraint_name = col.constraint_name
-                LEFT JOIN user_cons_columns ref_col ON con.r_constraint_name = ref_col.constraint_name
+                LEFT JOIN all_cons_columns ref_col ON con.r_owner = ref_col.owner AND con.r_constraint_name = ref_col.constraint_name
                     AND col.position = ref_col.position
             WHERE con.table_name IN (:table_names) AND con.constraint_type IN ('P', 'R', 'U', 'C')
             ORDER BY DECODE(con.constraint_type, 'P', 1, 'R', 2, 'U', 3, 'C', 4, 5), con.constraint_name

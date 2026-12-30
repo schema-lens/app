@@ -57,10 +57,11 @@ class OracleTableColumnMetadataReader : TableColumnMetadataReader {
 
             "NUMBER" -> {
                 val precision = getNullableInt("data_precision")
-                val scale = getNullableInt("data_scale") ?: DEFAULT_NUMBER_SCALE
+                val declaredScale = getNullableInt("data_scale")
+                val scale = declaredScale ?: DEFAULT_NUMBER_SCALE
 
                 if (precision == null) {
-                    "NUMBER"
+                    if (declaredScale != null) "NUMBER(*,$declaredScale)" else "NUMBER"
                 } else if (scale == DEFAULT_NUMBER_SCALE) {
                     "NUMBER($precision)"
                 } else {

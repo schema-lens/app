@@ -9,5 +9,6 @@ interface TableService {
     fun getTableDetails(project: Project, tableName: String): TableMetadata?
     fun getRelationshipsOfTable(project: Project, tableName: String): TableRelationshipsMetadata?
     fun getRelationshipsOfTables(project: Project, tableNames: List<String>): TableRelationshipsMetadata?
+    fun getDeclaredRelationshipsOfTables(project: Project, tableNames: List<String>): TableRelationshipsMetadata?
     fun generateDdlForTable(project: Project, tableName: String): String?
 }

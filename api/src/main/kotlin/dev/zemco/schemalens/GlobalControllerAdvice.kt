@@ -8,6 +8,8 @@ import dev.zemco.schemalens.modeling.fields.FieldDataTypeParameterExistsExceptio
 import dev.zemco.schemalens.modeling.fields.FieldDataTypeParameterUnknownException
 import dev.zemco.schemalens.modeling.fields.FieldNameInvalidException
 import dev.zemco.schemalens.modeling.fields.FieldNameNotUniqueException
+import dev.zemco.schemalens.modeling.imports.DataModelImportTypeDecisionInvalidException
+import dev.zemco.schemalens.modeling.imports.DataModelImportTypeDecisionMissingException
 import dev.zemco.schemalens.modeling.nodes.NodeExistsException
 import dev.zemco.schemalens.modeling.types.DataTypeExistsException
 import dev.zemco.schemalens.modeling.types.DataTypeInUseException
@@ -34,6 +36,13 @@ class GlobalControllerAdvice {
 
     @ExceptionHandler(FieldNameInvalidException::class)
     fun handleInvalidFieldNameException(ex: FieldNameInvalidException) =
+        ResponseEntity.badRequest().body(ex.message)
+
+    @ExceptionHandler(
+        DataModelImportTypeDecisionMissingException::class,
+        DataModelImportTypeDecisionInvalidException::class,
+    )
+    fun handleInvalidImportRequestException(ex: RuntimeException) =
         ResponseEntity.badRequest().body(ex.message)
 
     @ExceptionHandler(

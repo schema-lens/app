@@ -90,6 +90,10 @@ export class DataModelDialogService {
     });
   }
 
+  openImportDiagramErrorDialog(): void {
+    this.dialogService.openErrorDialog('DATA_MODEL.IMPORT.DIAGRAM_ERROR_TITLE', 'GENERIC.ERROR_LABEL');
+  }
+
   openDeleteNodeConfirmationDialog(): Observable<boolean | null> {
     return this.dialogService.openConfirmationDialog(
       'DATA_MODEL.NODE.DELETE_TITLE',

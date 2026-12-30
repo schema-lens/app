@@ -1,0 +1,112 @@
+<div class="data-model-import-type-mapping">
+  <p class="data-model-import-type-mapping__description">{{ ('DATA_MODEL.IMPORT.TYPE_MAPPING.DESCRIPTION' | translate)() }}</p>
+
+  @if (missingRows().length > 0) {
+    <app-section
+      icon="add_circle"
+      size="small"
+      [title]="('DATA_MODEL.IMPORT.TYPE_MAPPING.MISSING_GROUP_LABEL' | translate: { count: missingRows().length })()"
+    >
+      <p class="data-model-import-type-mapping__group-description">{{ ('DATA_MODEL.IMPORT.TYPE_MAPPING.MISSING_GROUP_DESCRIPTION' | translate)() }}</p>
+      <ng-container *ngTemplateOutlet="rowsTable; context: { $implicit: missingRows() }" />
+    </app-section>
+  }
+
+  @if (matchedRows().length > 0) {
+    <mat-expansion-panel class="data-model-import-type-mapping__matched mat-elevation-z0" [(expanded)]="matchedExpanded">
+      <mat-expansion-panel-header>
+        <mat-panel-title class="data-model-import-type-mapping__matched-title">
+          <mat-icon>check_circle</mat-icon>
+          {{ ('DATA_MODEL.IMPORT.TYPE_MAPPING.MATCHED_GROUP_LABEL' | translate: { count: matchedRows().length })() }}
+        </mat-panel-title>
+      </mat-expansion-panel-header>
+      <ng-template matExpansionPanelContent>
+        <p class="data-model-import-type-mapping__group-description">{{ ('DATA_MODEL.IMPORT.TYPE_MAPPING.MATCHED_GROUP_DESCRIPTION' | translate)() }}</p>
+        <ng-container *ngTemplateOutlet="rowsTable; context: { $implicit: matchedRows() }" />
+      </ng-template>
+    </mat-expansion-panel>
+  }
+
+  <ng-template #rowsTable let-groupRows>
+    <table class="data-model-import-type-mapping__table">
+      <thead>
+        <tr>
+          <th>{{ ('DATA_MODEL.IMPORT.TYPE_MAPPING.PHYSICAL_TYPE_LABEL' | translate)() }}</th>
+          <th>{{ ('DATA_MODEL.IMPORT.TYPE_MAPPING.COLUMN_COUNT_LABEL' | translate)() }}</th>
+          <th>{{ ('DATA_MODEL.IMPORT.TYPE_MAPPING.ACTION_LABEL' | translate)() }}</th>
+          <th>{{ ('DATA_MODEL.IMPORT.TYPE_MAPPING.DATA_TYPE_LABEL' | translate)() }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of groupRows; track row.physicalType.physicalType) {
+          @let action = row.form.controls.action.value;
+          @let replacedPhysical = replacedPhysicalType(row);
+
+          <tr [formGroup]="row.form">
+            <td>
+              <span class="text-code">{{ row.physicalType.physicalType }}</span>
+              @if (row.physicalType.familyTemplate) {
+                <div class="data-model-import-type-mapping__family text-code">{{ row.physicalType.familyTemplate }}</div>
+              }
+            </td>
+            <td>{{ row.physicalType.columnCount }}</td>
+            <td>
+              <mat-form-field class="w-100" subscriptSizing="dynamic">
+                <mat-select formControlName="action" (selectionChange)="onActionChange(row)">
+                  @for (option of actions; track option) {
+                    <mat-option [value]="option" [disabled]="!isActionAvailable(row, option)">
+                      {{ ('DATA_MODEL.IMPORT.TYPE_MAPPING.ACTIONS.' + option | translate)() }}
+                    </mat-option>
+                  }
+                </mat-select>
+                @if (row.form.controls.action.invalid) {
+                  <mat-error>{{ (row.form.controls.action.errors | formatGenericValidationErrors)() }}</mat-error>
+                }
+              </mat-form-field>
+            </td>
+            <td>
+              @if (action === 'EXISTING') {
+                <mat-form-field class="w-100" subscriptSizing="dynamic">
+                  @let selectedTypeId = row.form.controls.typeId.value;
+                  <mat-select formControlName="typeId">
+                    <mat-select-trigger
+                      [class.data-model-import-type-mapping__type--matching]="isMatchingType(row, selectedTypeId)">
+                      {{ typeName(selectedTypeId) }}
+                    </mat-select-trigger>
+                    @for (dataType of row.typeOptions; track dataType.typeId) {
+                      <mat-option
+                        [value]="dataType.typeId"
+                        [class.data-model-import-type-mapping__type--matching]="isMatchingType(row, dataType.typeId)"
+                        [matTooltip]="dataType.physicalType ?? ('DATA_MODEL.DATA_TYPE.NO_MAPPING_LABEL' | translate)()"
+                        matTooltipPosition="right"
+                      >{{ dataType.name }}</mat-option>
+                    }
+                  </mat-select>
+                  @if (row.form.controls.typeId.invalid) {
+                    <mat-error>{{ (row.form.controls.typeId.errors | formatGenericValidationErrors)() }}</mat-error>
+                  }
+                </mat-form-field>
+                @if (replacedPhysical !== null) {
+                  <div class="data-model-import-type-mapping__warning">
+                    <mat-icon class="data-model-import-type-mapping__warning-icon">warning</mat-icon>
+                    <span class="data-model-import-type-mapping__warning-text">
+                      {{ ('DATA_MODEL.IMPORT.TYPE_MAPPING.PHYSICAL_CHANGE_LABEL' | translate: { physical: replacedPhysical })() }}
+                    </span>
+                  </div>
+                }
+              } @else if (action !== null) {
+                <mat-form-field class="w-100" subscriptSizing="dynamic">
+                  <mat-label>{{ ('DATA_MODEL.IMPORT.TYPE_MAPPING.NEW_TYPE_NAME_LABEL' | translate)() }}</mat-label>
+                  <input matInput formControlName="newTypeName" required>
+                  @if (row.form.controls.newTypeName.invalid) {
+                    <mat-error>{{ (row.form.controls.newTypeName.errors | formatGenericValidationErrors)() }}</mat-error>
+                  }
+                </mat-form-field>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </ng-template>
+</div>

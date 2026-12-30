@@ -1,10 +1,18 @@
-<app-section icon="table" [title]="('TABLES.LIST_LABEL' | translate)()">
+@if (showHeader()) {
+  <app-section icon="table" [title]="('TABLES.LIST_LABEL' | translate)()">
+    <ng-container [ngTemplateOutlet]="list" />
+  </app-section>
+} @else {
+  <ng-container [ngTemplateOutlet]="list" />
+}
+
+<ng-template #list>
   <ng-content />
 
   <mat-selection-list
     [disabled]="disabled()"
-    [ngModel]="selectedTableNames"
-    (ngModelChange)="onSelectionChange($event)"
+    [ngModel]="selectedTableNames()"
+    (selectionChange)="onSelectionChange($event)"
     (focusin)="onInteraction()"
     (focusout)="onInteraction()"
   >
@@ -12,4 +20,4 @@
       <mat-list-option togglePosition="before" [value]="tableName">{{ tableName }}</mat-list-option>
     }
   </mat-selection-list>
-</app-section>
+</ng-template>

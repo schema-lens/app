@@ -38,6 +38,12 @@ export const appRoutes: Route[] = [
     canActivate: [authGuard],
   },
   {
+    path: 'model/import',
+    loadComponent: () =>
+      import('./data-models/components/data-model-import/data-model-import.component').then(c => c.DataModelImportComponent),
+    canActivate: [authGuard],
+  },
+  {
     path: 'model/:dataModelId',
     loadComponent: () => import('./data-models/data-model.component').then(c => c.DataModelComponent),
     canActivate: [authGuard],

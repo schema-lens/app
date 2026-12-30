@@ -57,6 +57,18 @@ class TableServiceImpl(
         }
     }
 
+    override fun getDeclaredRelationshipsOfTables(project: Project, tableNames: List<String>): TableRelationshipsMetadata? {
+        val tableReader = databaseMetadataService.getForConnection<TableMetadataReader>(project.connectionInfo)
+        val relationshipResolver = databaseMetadataService.getForConnection<TableRelationshipResolver>(project.connectionInfo)
+        val tableNamesSet = tableNames.toSet()
+
+        return connectionService.withDataSource(project.connectionInfo) {
+            if (tableReader.allTablesExists(it, tableNamesSet)) {
+                relationshipResolver.readDeclaredRelationships(it, tableNamesSet)
+            } else null
+        }
+    }
+
     override fun generateDdlForTable(project: Project, tableName: String): String? {
         val tableReader = databaseMetadataService.getForConnection<TableMetadataReader>(project.connectionInfo)
         val ddlGenerator = databaseMetadataService.getForConnection<TableDdlGenerator>(project.connectionInfo)

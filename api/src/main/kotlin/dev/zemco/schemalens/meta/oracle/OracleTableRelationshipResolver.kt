@@ -26,6 +26,9 @@ class OracleTableRelationshipResolver(
         return internalReadDetailsOfTables(tables)
     }
 
+    override fun readDeclaredRelationships(dataSource: DataSource, tableNames: Set<String>): TableRelationshipsMetadata =
+        internalReadDetailsOfTables(tableMetadataReader.readTableDetails(dataSource, tableNames))
+
     private fun internalReadDetailsOfTables(tables: Map<String, TableMetadata>): TableRelationshipsMetadata {
         val relationships = tables.values.flatMap { table ->
             val primaryKeyColumnNames = extractPrimaryKeyColumnNames(table.constraints)

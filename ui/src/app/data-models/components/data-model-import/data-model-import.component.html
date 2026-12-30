@@ -1,0 +1,164 @@
+<app-content-card>
+  <app-layout-header-and-content class="data-model-import" [title]="('DATA_MODEL.IMPORT.TITLE' | translate)()">
+    <p class="data-model-import__description">{{ ('DATA_MODEL.IMPORT.DESCRIPTION' | translate)() }}</p>
+
+    <div class="data-model-import__layout">
+      <app-section icon="database" [title]="('DATA_MODEL.IMPORT.SOURCE_TITLE' | translate)()">
+        <mat-form-field class="w-100">
+          <mat-label>{{ ('DATA_MODEL.IMPORT.PROJECT_LABEL' | translate)() }}</mat-label>
+          <mat-select [formControl]="projectControl">
+            @for (project of projects(); track project.id) {
+              <mat-option [value]="project.id">{{ project.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field class="w-100">
+          <mat-label>{{ ('DATA_MODEL.IMPORT.MODEL_NAME_LABEL' | translate)() }}</mat-label>
+          <input matInput [formControl]="modelNameControl" required>
+          @if (modelNameControl.invalid) {
+            <mat-error>{{ (modelNameControl.errors | formatGenericValidationErrors)() }}</mat-error>
+          }
+        </mat-form-field>
+      </app-section>
+
+      @if (projectControl.value) {
+        <app-section icon="table" [title]="('DATA_MODEL.IMPORT.TABLES_TITLE' | translate)()">
+          @if (selectedTableNames().length > 0) {
+            <span sectionAction class="data-model-import__header-note">
+              {{ ('DATA_MODEL.IMPORT.SELECTED_TABLES_LABEL' | translate: { count: selectedTableNames().length })() }}
+            </span>
+          }
+
+          @if (tableNamesResource.isLoading()) {
+            <app-progress-spinner class="d-block pt-1" [center]="true" />
+          } @else if (tableNamesResource.error()) {
+            <app-project-connection-error-alert class="d-block pt-1" [error]="tableNamesResource.error()" />
+          } @else {
+            <p class="data-model-import__tables-description">{{ ('DATA_MODEL.IMPORT.TABLES_DESCRIPTION' | translate)() }}</p>
+
+            <mat-form-field class="w-100" subscriptSizing="dynamic">
+              <mat-icon matPrefix>search</mat-icon>
+              <mat-label>{{ ('DATA_MODEL.IMPORT.SEARCH_TABLES_LABEL' | translate)() }}</mat-label>
+              <input matInput [formControl]="tableSearchControl">
+              @if (tableSearch()) {
+                <button
+                  matSuffix
+                  mat-icon-button
+                  type="button"
+                  [matTooltip]="('DATA_MODEL.IMPORT.CLEAR_SEARCH_LABEL' | translate)()"
+                  (click)="tableSearchControl.setValue('')"
+                >
+                  <mat-icon>close</mat-icon>
+                </button>
+              }
+            </mat-form-field>
+
+            <div class="data-model-import__source-actions">
+              <button mat-button [disabled]="filteredTableNames().length === 0" (click)="selectAllTables()">
+                {{ ((tableSearch() ? 'DATA_MODEL.IMPORT.SELECT_FOUND_LABEL' : 'DATA_MODEL.IMPORT.SELECT_ALL_LABEL') | translate)() }}
+              </button>
+              <button mat-button [disabled]="tablesControl.invalid || relatedLoading()" (click)="selectRelatedTables()">
+                {{ ('DATA_MODEL.IMPORT.SELECT_RELATED_LABEL' | translate)() }}
+              </button>
+            </div>
+
+            @if (filteredTableNames().length === 0) {
+              <p class="data-model-import__tables-description">
+                {{ ('DATA_MODEL.IMPORT.NO_TABLES_FOUND_LABEL' | translate: { search: tableSearch() })() }}
+              </p>
+            } @else {
+              <app-table-selection-list
+                [showHeader]="false"
+                [tableNames]="filteredTableNames()"
+                [ngModel]="visibleSelectedTableNames()"
+                (ngModelChange)="onVisibleSelectionChange($event)"
+              />
+            }
+          }
+        </app-section>
+      }
+
+      <section class="data-model-import__content" [class.data-model-import__content--loading]="previewLoading() && preview() !== null">
+        @if (limitReached()) {
+          <app-alert class="d-block" type="error">{{ ('DATA_MODEL.LIMIT_REACHED' | translate)() }}</app-alert>
+        } @else if (error()) {
+          <app-project-connection-error-alert class="d-block" [error]="error()" />
+        }
+
+        @if (selectedTableNames().length > 0) {
+          @if (previewError()) {
+            <app-project-connection-error-alert class="d-block" [error]="previewError()" />
+          } @else if (preview() === null) {
+            <app-progress-spinner class="d-block pt-1" [center]="true" />
+          } @else {
+            @if (physicalTypes().length > 0) {
+              <app-section icon="category" [title]="('DATA_MODEL.IMPORT.TYPE_MAPPING.TITLE' | translate)()">
+                @if (decisions() === null) {
+                  <span sectionAction class="data-model-import__header-note data-model-import__header-note--invalid">
+                    {{ ('DATA_MODEL.IMPORT.TYPE_MAPPING.INCOMPLETE_LABEL' | translate)() }}
+                  </span>
+                }
+
+                <app-data-model-import-type-mapping
+                  [physicalTypes]="physicalTypes()"
+                  [dataTypes]="preview()?.dataTypes ?? []"
+                  [drafts]="typeDrafts()"
+                  (draftsChange)="onTypeDraftsChange($event)"
+                  (decisionsChange)="decisions.set($event)"
+                />
+              </app-section>
+            }
+
+            <app-section icon="checklist" [title]="('DATA_MODEL.IMPORT.SUMMARY.TITLE' | translate)()">
+              <div class="data-model-import__summary">
+                <p class="data-model-import__description">
+                  {{ ('DATA_MODEL.IMPORT.SUMMARY.TABLES_DESCRIPTION' | translate: { count: importedTables().length })() }}
+                  @if (decisions() !== null && physicalTypes().length > 0) {
+                    {{ ('DATA_MODEL.IMPORT.SUMMARY.TYPES_DESCRIPTION' | translate: { reused: reusedTypeCount(), created: createdTypeCount() })() }}
+                  }
+                </p>
+
+                @if (warnings().length > 0) {
+                  <app-alert class="data-model-import__warnings" type="warning">
+                    <ul class="data-model-import__list">
+                      @for (warning of warnings(); track $index) {
+                        <li>{{ ('DATA_MODEL.IMPORT.WARNINGS.' + warning.code | translate: warningParams(warning))() }}</li>
+                      }
+                    </ul>
+                  </app-alert>
+                }
+
+                <div class="data-model-import__diagram">
+                  <mat-checkbox [formControl]="createDiagramControl">
+                    {{ ('DATA_MODEL.IMPORT.SUMMARY.CREATE_DIAGRAM_LABEL' | translate)() }}
+                  </mat-checkbox>
+                  @if (createDiagramControl.value) {
+                    <mat-form-field class="w-100 data-model-import__diagram-name">
+                      <mat-label>{{ ('DATA_MODEL.DIAGRAM.CREATE.LABEL' | translate)() }}</mat-label>
+                      <input matInput [formControl]="diagramNameControl" required>
+                      @if (diagramNameControl.invalid) {
+                        <mat-error>{{ (diagramNameControl.errors | formatGenericValidationErrors)() }}</mat-error>
+                      }
+                    </mat-form-field>
+                  }
+                </div>
+
+                <div class="data-model-import__actions">
+                  <button mat-flat-button [disabled]="!canImport()" (click)="importTables()">
+                    <mat-icon>download</mat-icon>
+                    @if (importing()) {
+                      <app-progress-spinner [center]="true" size="small" />
+                    } @else {
+                      {{ ('DATA_MODEL.IMPORT.IMPORT_LABEL' | translate)() }}
+                    }
+                  </button>
+                </div>
+              </div>
+            </app-section>
+          }
+        }
+      </section>
+    </div>
+  </app-layout-header-and-content>
+</app-content-card>

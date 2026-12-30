@@ -18,6 +18,7 @@ GENERIC:
   SUCCESS_LABEL: Vaša požiadavka bola úspešne vykonaná.
   ERROR_LABEL: Došlo k chybe pri spracovaní vašej požiadavky. Skúste to prosím neskôr.
   TOOLTIP_INFO_LABEL: Informácia
+  TOOLTIP_WARNING_LABEL: Upozornenie
   TOOLTIP_ERROR_LABEL: Chyba
   VALIDATION:
     REQUIRED: Toto pole je povinné.
@@ -338,3 +339,63 @@ ADMIN:
     REGISTRATION_CAPTCHA_ENABLED_LABEL: Vyžadovať pri registrácii overenie CAPTCHA
     LANDING_PAGE_ENABLED_LABEL: Povoliť úvodnú stránku
     REGISTRATION_ENABLED_LABEL: Povoliť registráciu nových používateľov
+
+DATA_MODEL:
+  LIMIT_REACHED: Dosiahli ste limit počtu modelov.
+  BUTTON_IMPORT: Import z databázy
+  DIAGRAM:
+    CREATE:
+      LABEL: Názov diagramu
+  DATA_TYPE:
+    NO_MAPPING_LABEL: Bez mapovania
+  IMPORT:
+    TITLE: Import z databázy
+    DESCRIPTION: Vytvorte nový model zo štruktúry existujúcej databázy. Vyberte projekt a jeho tabuľky. Tabuľky sa stanú tabuľkami modelu, primárne a cudzie kľúče sa stanú vzťahmi a typy stĺpcov sa namapujú na dátové typy modelu.
+    SOURCE_TITLE: Zdroj
+    TABLES_TITLE: Tabuľky
+    SELECTED_TABLES_LABEL: "{count, plural, one {# vybraná tabuľka} few {# vybrané tabuľky} other {# vybraných tabuliek}}"
+    PROJECT_LABEL: Projekt
+    MODEL_NAME_LABEL: Názov modelu
+    TABLES_DESCRIPTION: Vyberte tabuľky na import.
+    SEARCH_TABLES_LABEL: Hľadať tabuľky
+    CLEAR_SEARCH_LABEL: Vymazať hľadanie
+    NO_TABLES_FOUND_LABEL: "Hľadaniu \"{search}\" nezodpovedá žiadna tabuľka."
+    SELECT_ALL_LABEL: Vybrať všetky
+    SELECT_FOUND_LABEL: Vybrať nájdené
+    SELECT_RELATED_LABEL: Pridať súvisiace tabuľky
+    IMPORT_LABEL: Importovať
+    DIAGRAM_ERROR_TITLE: Chyba pri vytváraní diagramu
+    SUMMARY:
+      TITLE: Súhrn
+      TABLES_DESCRIPTION: "Importovaných tabuliek: {count}."
+      TYPES_DESCRIPTION: "Opätovne použité existujúce dátové typy: {reused}, nové dátové typy: {created}."
+      CREATE_DIAGRAM_LABEL: Vytvoriť Oracle diagram s importovanými tabuľkami
+    TYPE_MAPPING:
+      TITLE: Mapovanie dátových typov
+      DESCRIPTION: Každý stĺpec modelu potrebuje dátový typ. Vyberte, ako sa namapuje každý fyzický dátový typ importovaných stĺpcov. Stĺpce zdedené cez vzťahy preberajú dátový typ odkazovaného stĺpca.
+      MISSING_GROUP_LABEL: "Nové dátové typy ({count})"
+      MISSING_GROUP_DESCRIPTION: Týmto fyzickým dátovým typom nezodpovedá žiadny predvolený dátový typ, preto sa pre ne vytvoria nové dátové typy.
+      MATCHED_GROUP_LABEL: "Predvolené dátové typy ({count})"
+      MATCHED_GROUP_DESCRIPTION: Tieto fyzické dátové typy zodpovedajú predvoleným dátovým typom, ktoré sa pre ne použijú.
+      INCOMPLETE_LABEL: Niektoré dátové typy ešte nie sú namapované
+      PHYSICAL_TYPE_LABEL: Fyzický dátový typ
+      COLUMN_COUNT_LABEL: Stĺpce
+      ACTION_LABEL: Mapovanie
+      DATA_TYPE_LABEL: Dátový typ
+      ACTIONS:
+        EXISTING: Použiť predvolený dátový typ
+        CREATE_EXACT: Vytvoriť presný dátový typ
+        CREATE_PARAMETERIZED: Vytvoriť parametrizovaný dátový typ
+      NEW_TYPE_NAME_LABEL: Názov nového dátového typu
+      PHYSICAL_CHANGE_LABEL: "Stĺpce použijú fyzický dátový typ {physical}."
+    WARNINGS:
+      NAME_SHORTENED: Názov {subject} v tabuľke {table} je príliš dlhý alebo nie je jedinečný a bude zmenený na {detail}.
+      RELATIONSHIP_OUTSIDE_SELECTION: Cudzí kľúč tabuľky {table} ({detail}) odkazuje na tabuľku {subject}, ktorá sa neimportuje. Jeho stĺpce sa importujú ako bežné stĺpce.
+      RELATIONSHIP_NOT_PRIMARY_KEY: Cudzí kľúč tabuľky {table} ({detail}) neodkazuje na primárny kľúč tabuľky {subject}. Jeho stĺpce sa importujú ako bežné stĺpce.
+      RELATIONSHIP_PARTIAL_PRIMARY_KEY: Cudzí kľúč tabuľky {table} ({detail}) na tabuľku {subject} je len čiastočne súčasťou primárneho kľúča. Jeho stĺpce sa importujú ako bežné stĺpce.
+      RELATIONSHIP_IDENTIFYING_CYCLE: Cudzí kľúč tabuľky {table} ({detail}) na tabuľku {subject} by vytvoril cyklus identifikujúcich vzťahov. Jeho stĺpce sa importujú ako bežné stĺpce.
+      RELATIONSHIP_OVERLAPPING_COLUMNS: Cudzí kľúč tabuľky {table} ({detail}) na tabuľku {subject} zdieľa stĺpce s iným vzťahom iného pôvodu. Jeho ostatné stĺpce sa importujú ako bežné stĺpce.
+      RELATIONSHIP_SELF_MANDATORY: Vzťah tabuľky {table} na seba samu ({detail}) nemôže byť povinný a importuje sa ako nepovinný.
+      COLUMN_NULLABILITY_CHANGED: Stĺpce tabuľky {table} ({detail}) sú NOT NULL, ale importujú sa ako nepovinné, pretože ich cudzí kľúč obsahuje aj nepovinné stĺpce.
+      COLUMN_TYPE_CHANGED: Stĺpec {subject} tabuľky {table} preberá fyzický dátový typ {detail} odkazovaného stĺpca.
+      TYPE_PHYSICAL_CHANGED: Stĺpce typu {subject} použijú dátový typ {detail}, ktorý má iný fyzický dátový typ.

@@ -355,6 +355,7 @@ DATA_MODEL:
   LIST_LABEL: Models
   LIST_EMPTY: There are no models available! You can create one by clicking "Create model" button.
   BUTTON_CREATE: Create model
+  BUTTON_IMPORT: Import from database
   CREATE_TITLE: Create a new model
   CREATION_ERROR_TITLE: Creation error
   LIST_COLUMN:
@@ -447,6 +448,57 @@ DATA_MODEL:
     MANDATORY_SELF_RELATIONSHIP_TOOLTIP: A relationship to the same {layer, select, logical {entity} other {table}} cannot be mandatory.
     DELETE_TITLE: Delete Relationship
     DELETE_DESCRIPTION: Are you sure you want to delete this relationship? It will also remove all of its {layer, select, logical {attributes} other {columns}} that are inherited by {layer, select, logical {entities} other {tables}}.
+  IMPORT:
+    TITLE: Import from Database
+    DESCRIPTION: Create a new model from the structure of an existing database. Choose a project and its tables. Tables become tables of the model, primary keys and foreign keys become relationships, and column types are mapped to data types of the model.
+    SOURCE_TITLE: Source
+    TABLES_TITLE: Tables
+    SELECTED_TABLES_LABEL: "{count, plural, one {# table selected} other {# tables selected}}"
+    PROJECT_LABEL: Project
+    MODEL_NAME_LABEL: Model name
+    TABLES_DESCRIPTION: Select tables to import.
+    SEARCH_TABLES_LABEL: Search tables
+    CLEAR_SEARCH_LABEL: Clear search
+    NO_TABLES_FOUND_LABEL: "No table matches \"{search}\"."
+    SELECT_ALL_LABEL: Select all
+    SELECT_FOUND_LABEL: Select found
+    SELECT_RELATED_LABEL: Add related tables
+    IMPORT_LABEL: Import
+    DIAGRAM_ERROR_TITLE: Diagram creation error
+    SUMMARY:
+      TITLE: Summary
+      TABLES_DESCRIPTION: "{count, plural, one {# table is} other {# tables are}} imported."
+      TYPES_DESCRIPTION: "{reused, plural, one {# existing data type is} other {# existing data types are}} reused and {created, plural, one {# new data type is} other {# new data types are}} created."
+      CREATE_DIAGRAM_LABEL: Create an Oracle diagram with the imported tables
+    TYPE_MAPPING:
+      TITLE: Map Data Types
+      DESCRIPTION: Every column of the model needs a data type. Choose how each physical data type of the imported columns is mapped. Columns inherited through relationships take the data type of the referenced column.
+      MISSING_GROUP_LABEL: "New data types ({count})"
+      MISSING_GROUP_DESCRIPTION: No default data type matches these physical data types, so new data types are created for them.
+      MATCHED_GROUP_LABEL: "Default data types ({count})"
+      MATCHED_GROUP_DESCRIPTION: These physical data types match default data types, which are used for them.
+      INCOMPLETE_LABEL: Some data types are not mapped yet
+      PHYSICAL_TYPE_LABEL: Physical data type
+      COLUMN_COUNT_LABEL: Columns
+      ACTION_LABEL: Mapping
+      DATA_TYPE_LABEL: Data type
+      ACTIONS:
+        EXISTING: Use default data type
+        CREATE_EXACT: Create exact data type
+        CREATE_PARAMETERIZED: Create parameterized data type
+      NEW_TYPE_NAME_LABEL: New data type name
+      PHYSICAL_CHANGE_LABEL: "Columns will use the physical data type {physical}."
+    WARNINGS:
+      NAME_SHORTENED: Name {subject} in table {table} is too long or not unique and is changed to {detail}.
+      RELATIONSHIP_OUTSIDE_SELECTION: Foreign key of table {table} ({detail}) references table {subject}, which is not imported. Its columns are imported as plain columns.
+      RELATIONSHIP_NOT_PRIMARY_KEY: Foreign key of table {table} ({detail}) does not reference the primary key of table {subject}. Its columns are imported as plain columns.
+      RELATIONSHIP_PARTIAL_PRIMARY_KEY: Foreign key of table {table} ({detail}) to table {subject} is only partly a part of the primary key. Its columns are imported as plain columns.
+      RELATIONSHIP_IDENTIFYING_CYCLE: Foreign key of table {table} ({detail}) to table {subject} would create a cycle of identifying relationships. Its columns are imported as plain columns.
+      RELATIONSHIP_OVERLAPPING_COLUMNS: Foreign key of table {table} ({detail}) to table {subject} shares columns with another relationship of a different origin. Its other columns are imported as plain columns.
+      RELATIONSHIP_SELF_MANDATORY: Relationship of table {table} to itself ({detail}) cannot be mandatory and is imported as optional.
+      COLUMN_NULLABILITY_CHANGED: Columns of table {table} ({detail}) are NOT NULL, but are imported as nullable, because their foreign key also contains nullable columns.
+      COLUMN_TYPE_CHANGED: Column {subject} of table {table} takes the physical data type {detail} of the column it references.
+      TYPE_PHYSICAL_CHANGED: Columns of type {subject} use the data type {detail}, which has a different physical data type.
   MODELER:
     ACTIONS:
       ADD_NODE_TOOLTIP: Add {layer, select, logical {entity} other {table}}
