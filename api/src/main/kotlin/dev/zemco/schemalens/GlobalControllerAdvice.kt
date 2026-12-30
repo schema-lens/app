@@ -8,6 +8,7 @@ import dev.zemco.schemalens.modeling.fields.FieldDataTypeParameterExistsExceptio
 import dev.zemco.schemalens.modeling.fields.FieldDataTypeParameterUnknownException
 import dev.zemco.schemalens.modeling.fields.FieldNameInvalidException
 import dev.zemco.schemalens.modeling.fields.FieldNameNotUniqueException
+import dev.zemco.schemalens.modeling.lock.DataModelNotLockedException
 import dev.zemco.schemalens.modeling.nodes.NodeExistsException
 import dev.zemco.schemalens.modeling.types.DataTypeExistsException
 import dev.zemco.schemalens.modeling.types.DataTypeInUseException
@@ -51,6 +52,10 @@ class GlobalControllerAdvice {
     )
     fun handleConflictException(ex: RuntimeException) =
         ResponseEntity.status(HttpStatus.CONFLICT).body(ex.message)
+
+    @ExceptionHandler(DataModelNotLockedException::class)
+    fun handleDataModelNotLockedException(ex: DataModelNotLockedException) =
+        ResponseEntity.status(HttpStatus.LOCKED).body(ex.message)
 
     @ExceptionHandler(ProjectConnectionException::class)
     fun handleProjectConnectionException(ex: ProjectConnectionException) = ex.also { ex.printStackTrace() }.run {

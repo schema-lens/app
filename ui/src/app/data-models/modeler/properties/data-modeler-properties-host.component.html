@@ -1,8 +1,8 @@
 <app-content-card
   class="data-modeler__properties-host"
   [background]="'dim'"
-  [cdkTrapFocus]="formInvalid()"
-  [appTrapClicks]="formInvalid()"
+  [cdkTrapFocus]="formInvalid() && canEdit()"
+  [appTrapClicks]="formInvalid() && canEdit()"
   appFocusLeft
   [allowOverlayFocus]="true"
   (clickTrapped)="notifyUserOfInvalidForm()"

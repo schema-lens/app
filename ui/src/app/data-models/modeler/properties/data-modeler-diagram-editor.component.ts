@@ -15,6 +15,7 @@ import { dataModelDiagramNameValidators } from '../../validators/data-model-name
 import { TranslatePipe } from '../../../core/translate/translate.pipe';
 import { SectionComponent } from '../../../shared/components/section/section.component';
 import { FormatGenericValidationErrorsPipe } from '../../../shared/pipes/format-generic-validation-errors.pipe';
+import { DataModelEditSessionService } from '../../edit-session/data-model-edit-session.service';
 
 @Component({
   selector: 'app-data-modeler-diagram-editor',
@@ -23,6 +24,7 @@ import { FormatGenericValidationErrorsPipe } from '../../../shared/pipes/format-
   imports: [ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatButton, MatError, TranslatePipe, FormatGenericValidationErrorsPipe, SectionComponent],
 })
 export class DataModelerDiagramEditorComponent implements DataModelEditor {
+  canEdit = inject(DataModelEditSessionService).canEdit;
   private store = inject(DataModelStore);
   private state = inject(DataModelerDiagramState);
   private dialogs = inject(DataModelerDialogService);

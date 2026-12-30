@@ -9,7 +9,7 @@
     class="data-modeler"
     appFullscreen
     #fullscreenHost="appFullscreen"
-    [appBlockExit]="diagramState.hasUnsavedPositions()"
+    [appBlockExit]="diagramState.hasUnsavedPositions() && session.canEdit()"
   >
     <app-layout-content-with-sidebar [reverse]="true">
       <app-data-modeler-properties-host ngProjectAs="sidebar" />
@@ -27,6 +27,8 @@
             <mat-icon>arrow_back</mat-icon>
           </a>
 
+          <app-data-model-edit-status ngProjectAs="header-action" />
+
           <app-data-modeler-actions
             [diagramHost]="schemaDiagram.diagramHost()"
             [fullscreenHost]="fullscreenHost"
@@ -38,6 +40,7 @@
             <app-schema-diagram
               #schemaDiagram
               [connectMode]="state.connectMode()"
+              [readOnly]="!session.canEdit()"
               [patches$]="diagramState.patches$"
               (connectNodes)="onConnectNodes($event)"
               (selectionChanged)="state.setCurrentSelection($event)"

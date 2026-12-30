@@ -6,11 +6,9 @@
 
   <ng-container matColumnDef="owner">
     <mat-header-cell *matHeaderCellDef>{{ ('DATA_MODEL.LIST_COLUMN.OWNER_LABEL' | translate)() }}</mat-header-cell>
-    <mat-cell *matCellDef>
-      @if (currentUser(); as user) {
-        <app-profile-picture class="selectable-list-table__profile-picture" [username]="user.username" />
-        {{ user.username }}
-      }
+    <mat-cell *matCellDef="let dataModel">
+      <app-profile-picture class="selectable-list-table__profile-picture" [username]="dataModel.owner" />
+      {{ dataModel.owner }}
     </mat-cell>
   </ng-container>
 

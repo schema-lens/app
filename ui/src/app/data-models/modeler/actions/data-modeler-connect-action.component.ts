@@ -4,6 +4,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 import { TranslatePipe } from '../../../core/translate/translate.pipe';
 import { DataModelerState } from '../data-modeler.state';
+import { DataModelEditSessionService } from '../../edit-session/data-model-edit-session.service';
 
 @Component({
   selector: 'app-data-modeler-connect-action',
@@ -12,6 +13,7 @@ import { DataModelerState } from '../data-modeler.state';
     <button
       mat-icon-button
       class="data-modeler__connect-action"
+      [disabled]="!canEdit()"
       [class.toggled]="state.connectMode()"
       [matTooltip]="('DATA_MODEL.MODELER.ACTIONS.CONNECT_NODES_TOOLTIP' | translate)()"
       (click)="state.setConnectMode(!state.connectMode())"
@@ -23,4 +25,5 @@ import { DataModelerState } from '../data-modeler.state';
 })
 export class DataModelerConnectActionComponent {
   state = inject(DataModelerState);
+  canEdit = inject(DataModelEditSessionService).canEdit;
 }

@@ -10,6 +10,7 @@ import { DataModelerDiagramState } from '../data-modeler-diagram.state';
 import { DataModelerDialogService } from '../data-modeler-dialog.service';
 import { DataModelStore } from '../../data-model.store';
 import { TranslatePipe } from '../../../core/translate/translate.pipe';
+import { DataModelEditSessionService } from '../../edit-session/data-model-edit-session.service';
 
 @Component({
   selector: 'app-data-modeler-add-action',
@@ -17,6 +18,7 @@ import { TranslatePipe } from '../../../core/translate/translate.pipe';
   template: `
     <button
       mat-icon-button
+      [disabled]="!canEdit()"
       [matTooltip]="('DATA_MODEL.MODELER.ACTIONS.ADD_NODE_TOOLTIP' | translate)()"
       [matMenuTriggerFor]="addMenu">
       <mat-icon>add_box</mat-icon>
@@ -36,6 +38,7 @@ import { TranslatePipe } from '../../../core/translate/translate.pipe';
   imports: [MatIconButton, MatIcon, MatMenu, MatMenuItem, MatMenuTrigger, MatTooltip, TranslatePipe],
 })
 export class DataModelerAddActionComponent {
+  canEdit = inject(DataModelEditSessionService).canEdit;
   private state = inject(DataModelerState);
   private diagramState = inject(DataModelerDiagramState);
   private dialogs = inject(DataModelerDialogService);

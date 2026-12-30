@@ -66,6 +66,7 @@ export class DataModelNodeFieldsTableComponent {
   fields = input.required<ResolvedField[]>();
   dataTypes = input.required<DataModelDataType[]>();
   compact = input<boolean>(false);
+  readOnly = input<boolean>(false);
   orderChanged = output<ResolvedField[]>();
   editDirectField = output<DirectResolvedField>();
   deleteDirectField = output<DirectResolvedField>();
@@ -77,9 +78,10 @@ export class DataModelNodeFieldsTableComponent {
 
   private readonly destroyRef = inject(DestroyRef);
 
-  displayedColumns = computed(() =>
-    this.compact() ? ['drag', 'name', 'actions'] : ['drag', 'name', 'type', 'nullable', 'actions'],
-  );
+  displayedColumns = computed(() => {
+    const columns = this.compact() ? ['name', 'actions'] : ['name', 'type', 'nullable', 'actions'];
+    return this.readOnly() ? columns : ['drag', ...columns];
+  });
 
   unificationOptions(field: InheritedResolvedField): InheritedResolvedField[] {
     return this.fields().filter((row): row is InheritedResolvedField =>

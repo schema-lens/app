@@ -35,6 +35,7 @@ import { DataModelEdge } from '../../models/data-model-edge.model';
 import { DataModelNodeFieldResolver } from '../../services/data-model-node-field.resolver';
 import { filter, finalize, Observable, tap } from 'rxjs';
 import { DataModelStore } from '../../data-model.store';
+import { DataModelEditSessionService } from '../../edit-session/data-model-edit-session.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconButton } from '@angular/material/button';
 import { MatTooltip } from '@angular/material/tooltip';
@@ -75,6 +76,7 @@ export class DataModelNodeEditorComponent implements DataModelEditor {
   private readonly addFieldButton = viewChild.required(MatIconButton);
 
   store = inject(DataModelStore);
+  canEdit = inject(DataModelEditSessionService).canEdit;
   private goToEdgeHandler = inject(GO_TO_EDGE_HANDLER);
   private fieldResolver = inject(DataModelNodeFieldResolver);
   private fb = inject(FormBuilder);

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, signal }
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { DataModelService } from '../../services/data-model.service';
 import { DataModelStore } from '../../data-model.store';
+import { DataModelEditSessionService } from '../../edit-session/data-model-edit-session.service';
 import { catchError, filter, finalize, of, switchMap, tap } from 'rxjs';
 import { DataModelPropertiesFormComponent } from '../data-model-properties-form/data-model-properties-form.component';
 import { TranslatePipe } from '../../../core/translate/translate.pipe';
@@ -9,7 +10,7 @@ import { DialogService } from '../../../core/dialog.service';
 import { ProgressSpinnerComponent } from '../../../shared/components/progress-spinner/progress-spinner.component';
 import { LayoutHeaderAndContentComponent } from '../../../core/layouts/layout-header-and-content.component';
 import { AlertComponent } from '../../../shared/components/alert/alert.component';
-import { DataModel } from '../../models/data-model.model';
+import { DataModel, DataModelProperties } from '../../models/data-model.model';
 import { Router } from '@angular/router';
 
 @Component({
@@ -22,7 +23,8 @@ import { Router } from '@angular/router';
       } @else if (error()) {
         <app-alert type="error">{{ ('GENERIC.ERROR_LABEL' | translate)() }}</app-alert>
       } @else {
-        <app-data-model-properties-form [properties]="properties()" (delete)="deleteDataModel()"
+        <app-data-model-properties-form [properties]="properties()" [readOnly]="!canEdit()"
+                                        (delete)="deleteDataModel()"
                                         (save)="updateProperties($event)" />
       }
     </app-layout-header-and-content>
@@ -42,6 +44,7 @@ export class DataModelPropertiesEditComponent {
   loading = signal<boolean>(true);
   error = signal<boolean>(false);
 
+  canEdit = inject(DataModelEditSessionService).canEdit;
   private dialogService = inject(DialogService);
   private dataModelService = inject(DataModelService);
   private dataModelStore = inject(DataModelStore);
@@ -69,7 +72,7 @@ export class DataModelPropertiesEditComponent {
     });
   }
 
-  updateProperties(properties: DataModel): void {
+  updateProperties(properties: DataModelProperties): void {
     this.loading.set(true);
 
     this.dataModelStore

@@ -3,12 +3,14 @@ import { LayoutContentWithSidebarComponent } from '../core/layouts/layout-conten
 import { ContentCardComponent } from '../shared/components/content-card/content-card.component';
 import { DataModelNavComponent } from './components/data-model-nav/data-model-nav.component';
 import { Router, RouterOutlet } from '@angular/router';
-import { switchMap, tap } from 'rxjs';
+import { map, merge, switchMap, tap } from 'rxjs';
 import { ProgressSpinnerComponent } from '../shared/components/progress-spinner/progress-spinner.component';
 import { AlertComponent } from '../shared/components/alert/alert.component';
 import { TranslatePipe } from '../core/translate/translate.pipe';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { DataModelStore } from './data-model.store';
+import { DataModelEditSessionService } from './edit-session/data-model-edit-session.service';
+import { DataModelEditStatusComponent } from './edit-session/data-model-edit-status.component';
 import {
   GO_TO_NODE_HANDLER,
   DefaultDataModelGoToNodeHandler,
@@ -26,6 +28,7 @@ import {
     LayoutContentWithSidebarComponent,
     ContentCardComponent,
     DataModelNavComponent,
+    DataModelEditStatusComponent,
     RouterOutlet,
     ProgressSpinnerComponent,
     AlertComponent,
@@ -54,8 +57,13 @@ export class DataModelComponent {
   private router = inject(Router);
 
   constructor() {
-    toObservable(this.numericDataModelId).pipe(
-      switchMap(id => this.store.loadModel(id)),
+    const session = inject(DataModelEditSessionService);
+
+    merge(
+      toObservable(this.numericDataModelId).pipe(map(id => this.store.openModel(id, session.open(id)))),
+      session.ended$.pipe(map(() => this.store.loadModel(this.numericDataModelId(), true))),
+    ).pipe(
+      switchMap(model$ => model$),
       tap(model => {
         if (model === null) {
           this.redirectTo404();

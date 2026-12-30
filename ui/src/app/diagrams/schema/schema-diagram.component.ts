@@ -44,6 +44,7 @@ import { SchemaDiagramPositionSnapshot } from './model/schema-diagram-position-s
 import { SchemaDiagramSelection } from './model/schema-diagram-selection.model';
 import { SchemaDiagramConnectNodes } from './model/schema-diagram-connect-nodes.model';
 import { AngularDisableShapeMoveWhenModuleFactory } from '../angular/angular-disable-shape-move-when.module';
+import { DisableDraggingWhenModuleFactory } from '../util/disable-dragging-when.module';
 import { ModuleDeclaration } from 'didi';
 
 interface NodeEntry {
@@ -59,7 +60,7 @@ interface EdgeEntry {
 @Component({
   selector: 'app-schema-diagram',
   template: `
-    <div class="schema-diagram" [class.connect-mode]="connectMode()">
+    <div class="schema-diagram" [class.connect-mode]="connectMode()" [class.read-only]="readOnly()">
       <app-diagram-host [modules]="allModules()" (elementsChanged)="onElementsChanged()" />
     </div>
   `,
@@ -72,6 +73,7 @@ export class SchemaDiagramComponent implements AfterViewInit {
   diagramModified = output();
   diagramHost = viewChild.required(DiagramHostComponent);
 
+  readOnly = input<boolean>(false);
   connectMode = input<boolean>(false);
   connectNodes = output<SchemaDiagramConnectNodes>();
 
@@ -97,6 +99,7 @@ export class SchemaDiagramComponent implements AfterViewInit {
       },
     }),
     AngularDisableShapeMoveWhenModuleFactory.when(() => this.connectMode()),
+    DisableDraggingWhenModuleFactory.when(() => this.readOnly()),
     SchemaDiagramNodeModule,
     SchemaDiagramEdgeModule,
     NoMultiSelectModule,
@@ -175,7 +178,7 @@ export class SchemaDiagramComponent implements AfterViewInit {
   }
 
   onElementsChanged(): void {
-    if (!this.isApplyingPatch) {
+    if (!this.isApplyingPatch && !this.readOnly()) {
       this.diagramModified.emit();
     }
   }

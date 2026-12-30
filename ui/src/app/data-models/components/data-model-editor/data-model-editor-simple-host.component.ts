@@ -21,6 +21,7 @@ import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { filter, finalize, map, mergeMap, tap } from 'rxjs';
 import { Router } from '@angular/router';
 import { DataModelStore } from '../../data-model.store';
+import { DataModelEditSessionService } from '../../edit-session/data-model-edit-session.service';
 import { DataModelEditorSimpleHostConfig } from './data-model-editor-simple-host.config';
 
 @Component({
@@ -55,6 +56,8 @@ export class DataModelEditorSimpleHostComponent<O, E extends DataModelEditor> {
   updateLoading = signal<boolean>(false);
   deleteLoading = signal<boolean>(false);
   loading = computed<boolean>(() => this.updateLoading() || this.deleteLoading());
+  canEdit = inject(DataModelEditSessionService).canEdit;
+  private disabled = computed<boolean>(() => this.loading() || !this.canEdit());
   error = signal<boolean>(false);
 
   private store = inject(DataModelStore);
@@ -78,7 +81,10 @@ export class DataModelEditorSimpleHostComponent<O, E extends DataModelEditor> {
         }),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(ref => (this.currentEditorRef = ref));
+      .subscribe(ref => {
+        this.currentEditorRef = ref;
+        ref?.instance.setDisabled(this.disabled());
+      });
 
     effect(() => {
       if (this.currentObject() === null) {
@@ -87,8 +93,8 @@ export class DataModelEditorSimpleHostComponent<O, E extends DataModelEditor> {
     });
 
     effect(() => {
-      const loading = this.loading();
-      this.currentEditorRef?.instance.setDisabled(loading);
+      const disabled = this.disabled();
+      this.currentEditorRef?.instance.setDisabled(disabled);
     });
   }
 

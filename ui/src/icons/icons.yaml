@@ -31,6 +31,7 @@ default:
   - function
   - grid_off
   - grid_on
+  - group
   - help
   - help_outline
   - image
@@ -63,6 +64,7 @@ default:
   - toggle_on
   - tune
   - verified
+  - visibility
   - warning
   - zoom_in
   - zoom_out

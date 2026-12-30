@@ -338,3 +338,28 @@ ADMIN:
     REGISTRATION_CAPTCHA_ENABLED_LABEL: Vyžadovať pri registrácii overenie CAPTCHA
     LANDING_PAGE_ENABLED_LABEL: Povoliť úvodnú stránku
     REGISTRATION_ENABLED_LABEL: Povoliť registráciu nových používateľov
+DATA_MODEL:
+  EDIT_SESSION:
+    STATUS:
+      EDITING: Upravujete
+      VIEWING: Len na čítanie
+      CONNECTION_LOST: Spojenie sa prerušilo, obnovuje sa…
+      VIEWER_ROLE: vaša rola v projekte je Pozorovateľ
+      RELOAD_TO_EDIT: Znova načítať a upravovať
+      EDITED_BY: "{place, select, THIS_DIAGRAM {{username} upravuje tento diagram} DIAGRAM {{username} upravuje diagram „{name}“} NODE {{layer, select, logical {{username} upravuje entitu „{name}“} other {{username} upravuje tabuľku „{name}“}}} EDGE {{username} upravuje vzťah „{name}“} DATA_TYPE {{layer, select, logical {{username} upravuje doménu „{name}“} other {{username} upravuje dátový typ „{name}“}}} PROPERTIES {{username} upravuje vlastnosti modelu} other {{username} upravuje model}}"
+      EDITED_BY_YOU: "{place, select, THIS_DIAGRAM {tento diagram upravujete v inom okne} DIAGRAM {v inom okne upravujete diagram „{name}“} NODE {{layer, select, logical {v inom okne upravujete entitu „{name}“} other {v inom okne upravujete tabuľku „{name}“}}} EDGE {v inom okne upravujete vzťah „{name}“} DATA_TYPE {{layer, select, logical {v inom okne upravujete doménu „{name}“} other {v inom okne upravujete dátový typ „{name}“}}} PROPERTIES {v inom okne upravujete vlastnosti modelu} other {model upravujete v inom okne}}"
+    INACTIVITY:
+      TITLE: Ste ešte tu?
+      DESCRIPTION: "Vaša relácia úprav sa z dôvodu nečinnosti skončí o {seconds} s."
+      KEEP_EDITING: Pokračovať v úpravách
+    ENDED:
+      TITLE: Relácia úprav sa skončila
+      TAKEN_OVER: Tento model už neupravujete, pretože sa prerušilo vaše spojenie a model začal upravovať niekto iný. Neuložené zmeny vrátane rozloženia diagramu nie je možné uložiť.
+      NO_ACCESS: Váš prístup k tomuto modelu sa zmenil a už ho nemôžete upravovať. Neuložené zmeny vrátane rozloženia diagramu nie je možné uložiť.
+      INACTIVE: Vaša relácia úprav sa skončila z dôvodu nečinnosti. Rozloženie diagramu bolo uložené. Ak chcete pokračovať v úpravách, znova načítajte stránku.
+      INACTIVE_NOT_SAVED: Vaša relácia úprav sa skončila z dôvodu nečinnosti. Rozloženie diagramu sa nepodarilo uložiť. Ak chcete pokračovať v úpravách, znova načítajte stránku.
+  PROPERTIES:
+    SHARING_SECTION_LABEL: Zdieľanie
+    PROJECT_LABEL: Projekt
+    PROJECT_NONE_LABEL: Nezdieľaný
+    PROJECT_HINT: Spolupracovníci projektu môžu tento model otvoriť. Pozorovatelia projektu si ho môžu len prezerať.

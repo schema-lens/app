@@ -1,6 +1,7 @@
 package dev.zemco.schemalens.modeling.diagrams
 
-import dev.zemco.schemalens.modeling.models.OwnedDataModel
+import dev.zemco.schemalens.modeling.models.AccessibleDataModel
+import dev.zemco.schemalens.modeling.models.EditableDataModel
 import dev.zemco.schemalens.validation.OnCreate
 import dev.zemco.schemalens.validation.OnUpdate
 import org.springframework.http.HttpStatus
@@ -22,25 +23,25 @@ class DataModelDiagramController(
 ) {
 
     @GetMapping
-    fun getAllDiagrams(@PathVariable model: OwnedDataModel): List<DataModelDiagramSimpleDto> =
+    fun getAllDiagrams(@PathVariable model: AccessibleDataModel): List<DataModelDiagramSimpleDto> =
         diagramService.getAllDiagrams(model.id)
 
     @GetMapping("/{diagramId}")
     fun getDiagram(
-        @PathVariable model: OwnedDataModel,
+        @PathVariable model: AccessibleDataModel,
         @PathVariable diagramId: Long,
     ): DataModelDiagramDto = diagramService.getDiagram(model.id, diagramId)
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     fun createDiagram(
-        @PathVariable model: OwnedDataModel,
+        @PathVariable model: EditableDataModel,
         @RequestBody @Validated(OnCreate::class) dto: DataModelDiagramInputDto,
     ): DataModelDiagramDto = diagramService.createDiagram(model.id, dto)
 
     @PutMapping("/{diagramId}")
     fun updateDiagram(
-        @PathVariable model: OwnedDataModel,
+        @PathVariable model: EditableDataModel,
         @PathVariable diagramId: Long,
         @RequestBody @Validated(OnUpdate::class) dto: DataModelDiagramInputDto,
     ): DataModelDiagramDto = diagramService.updateDiagram(model.id, diagramId, dto)
@@ -48,7 +49,7 @@ class DataModelDiagramController(
     @DeleteMapping("/{diagramId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun deleteDiagram(
-        @PathVariable model: OwnedDataModel,
+        @PathVariable model: EditableDataModel,
         @PathVariable diagramId: Long,
     ) {
         diagramService.deleteDiagram(model.id, diagramId)

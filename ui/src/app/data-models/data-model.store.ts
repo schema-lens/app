@@ -1,6 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { Observable, tap, of, finalize, defer, map } from 'rxjs';
-import { DataModel, DataModelDetails, DataModelModification } from './models/data-model.model';
+import { Observable, tap, of, finalize, defer, forkJoin, map, switchMap } from 'rxjs';
+import { DataModel, DataModelDetails, DataModelModification, DataModelProperties } from './models/data-model.model';
 import { DataModelEdge } from './models/data-model-edge.model';
 import { DataModelNodeSummary, DataModelNodeDefinitionUpdate } from './models/data-model-node.model';
 import { DataModelDataType } from './models/data-model-data-type.model';
@@ -41,23 +41,55 @@ export class DataModelStore {
     return model ? model.diagrams.filter(d => d.type !== 'oracle' || model.enabledContexts.oracleEnabled) : [];
   });
 
-  loadModel(dataModelId: number): Observable<DataModelDetails | null> {
+  /**
+   * Loads the model once `open$` emits whether it has to be reloaded. A model that is not loaded yet counts as loading
+   * from the start, its pages would otherwise be rendered without it and redirect away.
+   */
+  openModel(dataModelId: number, open$: Observable<boolean>): Observable<DataModelDetails | null> {
     return defer(() => {
-      if (this.dataModelId === dataModelId) {
+      if (this.dataModelId !== dataModelId) {
+        this._model.set(null);
+        this._error.set(null);
+        this._loading.set(true);
+      }
+
+      return open$.pipe(
+        switchMap(forceReload => this.loadModel(dataModelId, forceReload)),
+        finalize(() => this._loading.set(false)),
+      );
+    });
+  }
+
+  loadModel(dataModelId: number, forceReload = false): Observable<DataModelDetails | null> {
+    return defer(() => {
+      const alreadyLoaded = this.dataModelId === dataModelId;
+
+      if (alreadyLoaded && !forceReload) {
         return of(this._model());
       }
 
-      this._model.set(null);
+      if (!alreadyLoaded) {
+        this._model.set(null);
+      }
       this._loading.set(true);
       this._error.set(null);
 
-      return this.dataModelDetailsService.getDataModelDetails(dataModelId).pipe(
+      // properties of the model could have been changed by its other editors too
+      return forkJoin([
+        this.dataModelDetailsService.getDataModelDetails(dataModelId),
+        this.dataModelService.loadDataModels(),
+      ]).pipe(
+        map(([model]) => model),
         tap({
           next: model => {
             this.dataModelId = dataModelId;
             this._model.set(model);
           },
-          error: err => this._error.set(err),
+          error: err => {
+            this.dataModelId = -1;
+            this._model.set(null);
+            this._error.set(err);
+          },
         }),
         finalize(() => this._loading.set(false)),
       );
@@ -76,7 +108,7 @@ export class DataModelStore {
     });
   }
 
-  updateProperties(dataModel: DataModel): Observable<DataModel> {
+  updateProperties(dataModel: DataModelProperties): Observable<DataModel> {
     return this.dataModelService.updateDataModel(dataModel).pipe(
       tap(updated => this._model.update(m => m && this.dataModelId === updated.id ? { ...m, enabledContexts: updated.enabledContexts } : m)),
     );

@@ -7,21 +7,43 @@ import dev.zemco.schemalens.modeling.types.DataModelDataTypeDto
 import dev.zemco.schemalens.validation.OnCreate
 import dev.zemco.schemalens.validation.OnUpdate
 import jakarta.validation.constraints.NotBlank
+import java.util.UUID
 
 data class DataModelDto(
     val id: Long? = null,
     val name: String,
     val enabledContexts: DataModelEnabledContextsDto,
+    val owner: String,
+    val project: DataModelProjectDto?,
+    val role: DataModelRole,
 ) {
     companion object {
-        fun from(model: DataModel): DataModelDto =
+        fun from(model: DataModel, role: DataModelRole): DataModelDto =
             DataModelDto(
                 id = model.id,
                 name = model.name,
                 enabledContexts = DataModelEnabledContextsDto.from(model.enabledContexts),
+                owner = model.owner.username,
+                project = model.project?.let { DataModelProjectDto(id = it.uuid, name = it.name) },
+                role = role,
+            )
+
+        fun from(entry: DataModelListEntry, role: DataModelRole): DataModelDto =
+            DataModelDto(
+                id = entry.id,
+                name = entry.name,
+                enabledContexts = DataModelEnabledContextsDto(oracleEnabled = entry.oracleEnabled),
+                owner = entry.ownerUsername,
+                project = entry.projectUuid?.let { DataModelProjectDto(id = it, name = entry.projectName!!) },
+                role = role,
             )
     }
 }
+
+data class DataModelProjectDto(
+    val id: UUID,
+    val name: String,
+)
 
 data class DataModelEnabledContextsDto(
     val oracleEnabled: Boolean = true,
@@ -44,6 +66,7 @@ data class DataModelInputDto(
     @field:NotBlank(groups = [OnCreate::class, OnUpdate::class])
     val name: String,
     val enabledContexts: DataModelEnabledContextsDto = DataModelEnabledContextsDto(),
+    val projectId: UUID? = null,
 )
 
 data class DataModelDetailsDto(
